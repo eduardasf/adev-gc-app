@@ -1,5 +1,5 @@
 {
-  "name": "adev-grande-colorado",
+  "name": "adev",
   "compatibility_date": "2025-10-01",
   "assets": {
     "directory": "./dist/adev-gc-app/browser",
