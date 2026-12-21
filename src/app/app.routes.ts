@@ -16,26 +16,32 @@ export const routes: Routes = [
         path: '',
         component: InicioComponent,
         pathMatch: 'full',
+        title: 'ADEV Grande Colorado | Igreja Assembleia de Deus em Sobradinho - DF',
       },
       {
         path: 'sobre',
         component: SobreComponent,
+        title: 'Sobre Nós | ADEV Grande Colorado',
       },
       {
         path: 'eventos',
         component: EventosComponent,
+        title: 'Horários de Culto e Eventos | ADEV Grande Colorado',
       },
       {
         path: 'ministerios',
         component: MinisteriosComponent,
+        title: 'Ministérios | ADEV Grande Colorado',
       },
       {
         path: 'contribua',
         component: ContribuaComponent,
+        title: 'Contribua (Dízimos, Ofertas e Doações) | ADEV Grande Colorado',
       },
       {
         path: 'contato',
         component: ContatoComponent,
+        title: 'Contato e Localização | ADEV Grande Colorado',
       },
     ],
   },

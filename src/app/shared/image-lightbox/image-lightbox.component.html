@@ -1,0 +1,87 @@
+@if (aberto && slideAtual) {
+  <div
+    class="lightbox-backdrop"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="slideAtual.titulo"
+    (click)="fecharModal()"
+  >
+    <div class="lightbox-card" (click)="$event.stopPropagation()">
+      <!-- Botão X para fechar -->
+      <button
+        type="button"
+        class="lightbox-close-btn"
+        (click)="fecharModal()"
+        aria-label="Fechar visualização"
+        title="Fechar (Esc)"
+      >
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <!-- Área da imagem ampliada -->
+      <div class="lightbox-stage">
+        <img
+          [src]="slideAtual.imagem"
+          [alt]="slideAtual.titulo"
+          class="lightbox-img"
+        />
+
+        @if (slides.length > 1) {
+          <button
+            type="button"
+            class="lightbox-nav-btn lightbox-prev"
+            (click)="anterior()"
+            aria-label="Imagem anterior"
+            title="Anterior"
+          >
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+
+          <button
+            type="button"
+            class="lightbox-nav-btn lightbox-next"
+            (click)="proximo()"
+            aria-label="Próxima imagem"
+            title="Próxima"
+          >
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        }
+      </div>
+
+      <!-- Rodapé com informações da imagem -->
+      <div class="lightbox-footer">
+        <div class="lightbox-info">
+          <div class="lightbox-meta d-flex align-items-center flex-wrap gap-2 mb-1">
+            @if (slideAtual.tag) {
+              <span class="lightbox-tag font-poppins">{{ slideAtual.tag }}</span>
+            }
+            @if (slides.length > 1) {
+              <span class="lightbox-counter font-poppins">
+                {{ indiceAtual + 1 }} / {{ slides.length }}
+              </span>
+            }
+          </div>
+          <h4 class="lightbox-title font-poppins mb-0">{{ slideAtual.titulo }}</h4>
+          @if (slideAtual.descricao) {
+            <p class="lightbox-desc mb-0">{{ slideAtual.descricao }}</p>
+          }
+        </div>
+
+        @if (slides.length > 1) {
+          <div class="lightbox-dots">
+            @for (slide of slides; track slide.imagem; let i = $index) {
+              <button
+                type="button"
+                class="lightbox-dot"
+                [class.active]="i === indiceAtual"
+                (click)="irPara(i)"
+                [attr.aria-label]="'Ver foto ' + (i + 1)"
+              ></button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}

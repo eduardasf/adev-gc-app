@@ -19,12 +19,9 @@
     <div class="row g-4 g-lg-5 align-items-stretch">
       <!-- Coluna Esquerda: Próximos Eventos e Horários -->
       <div class="col-12 col-lg-6">
-        <!-- Tag amarela da seção -->
         <div class="titulo-secao mb-2">
           <h5 class="tag-texto font-poppins">PRÓXIMOS EVENTOS</h5>
         </div>
-
-        <!-- Título e subtítulo -->
         <h3 class="secao-titulo font-poppins mb-2">
           Participe dos nossos eventos
         </h3>
@@ -32,7 +29,7 @@
           Juntos em adoração, comunhão e crescimento na Palavra de Deus.
         </p>
 
-        <!-- Abas de filtro (Segmentado em 2 colunas no mobile, sem arrastar) -->
+        <!-- Abas de filtro -->
         <div class="filter-tabs d-flex align-items-center gap-2 mb-4">
           <button type="button" class="tab-btn font-poppins" [class.active]="abaAtiva === 'horarios'"
             (click)="setAba('horarios')">
@@ -244,7 +241,8 @@
               <!-- Slides de Fotos -->
               <div class="card-slider-track">
                 @for (slide of slidesIgreja; track slide.imagem; let i = $index) {
-                <div class="card-slide" [class.active]="i === slideIgrejaAtual">
+                <div class="card-slide" [class.active]="i === slideIgrejaAtual" (click)="abrirLightbox(i)"
+                  title="Clique para ampliar">
                   <img [src]="slide.imagem" [alt]="slide.titulo" class="card-slider-img" />
 
                   <!-- Selo de identificação da foto -->
@@ -257,6 +255,11 @@
                 }
               </div>
 
+              <button type="button" class="card-zoom-btn" (click)="abrirLightbox(slideIgrejaAtual)"
+                aria-label="Ampliar imagem" title="Ampliar imagem">
+                <i class="fa-solid fa-expand"></i>
+              </button>
+
               <!-- Setas de navegação do slider -->
               <button type="button" class="card-slider-btn card-slider-prev" (click)="anteriorSlideIgreja()"
                 aria-label="Foto anterior" title="Foto anterior">
@@ -268,12 +271,11 @@
                 <i class="fa-solid fa-chevron-right"></i>
               </button>
 
-              <!-- Indicadores de bolinhas do slider -->
-              <div class="card-slider-dots d-flex justify-content-center align-items-center gap-1">
-                @for (slide of slidesIgreja; track slide.imagem; let i = $index) {
-                <button type="button" class="card-slider-dot" [class.active]="i === slideIgrejaAtual"
-                  (click)="irParaSlideIgreja(i)" [attr.aria-label]="'Foto ' + (i + 1)"></button>
-                }
+              <!-- Indicador numérico compacto do slider -->
+              <div class="card-slider-counter font-poppins" aria-live="polite">
+                <span class="counter-current">{{ slideIgrejaAtual + 1 }}</span>
+                <span class="counter-sep">-</span>
+                <span class="counter-total">{{ slidesIgreja.length }}</span>
               </div>
             </div>
           </div>
@@ -371,3 +373,6 @@
     <div class="whatsapp-pulse-ring"></div>
   </a>
 </aside>
+
+<app-image-lightbox [aberto]="lightboxAberto" [slides]="slidesIgreja" [indiceInicial]="lightboxIndice"
+  (fechar)="fecharLightbox()"></app-image-lightbox>

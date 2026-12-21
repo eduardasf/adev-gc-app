@@ -45,7 +45,7 @@ export class EventosComponent implements OnInit {
     {
       dia: 'QUA',
       frequencia: 'Quarta-feira',
-      titulo: 'Tarde de Milagres',
+      titulo: 'Tarde da Bênção',
       horario: '15:00H',
       descricao:
         'Clamor com orações de cura, libertação e manifestação do poder e da graça de Deus.',
@@ -66,7 +66,7 @@ export class EventosComponent implements OnInit {
       titulo: 'Escola Bíblica Dominical (EBD)',
       horario: '09:00H',
       descricao:
-        'Classes bíblicas divididas por faixas etárias (crianças, jovens e adultos) com ensino dinâmico da Palavra de Deus.',
+        'Classes bíblicas divididas por faixas etárias (crianças, adolescentes, jovens e adultos) com ensino dinâmico da Palavra de Deus.',
       aberto: false,
     },
     {
@@ -83,13 +83,24 @@ export class EventosComponent implements OnInit {
   // Eventos que Ocorrem na Igreja
   eventos: EventoIgreja[] = [
     {
-      data: '17-18',
-      mes: 'OUT',
-      frequencia: '17 e 18 de Outubro',
-      titulo: '30º Aniversário da Igreja',
-      horario: '19:30H',
+      data: '31',
+      mes: 'DEZ',
+      frequencia: '31 de Dezembro',
+      titulo: 'Jantar da Virada - Ano Novo',
+      horario: '21H',
       descricao:
-        'Três décadas de fé, milagres e proclamação do Evangelho no Grande Colorado. Dois dias especiais com preletores e louvores convidados.',
+        'Vamos celebrar a chegada do novo ano em comunhão, agradecendo a Deus por mais um ciclo. Quem desejar participar, pedimos que traga um prato para compartilhar com os irmãos.',
+      destaque: true,
+      aberto: false,
+    },
+    {
+      data: '10',
+      mes: 'JAN',
+      frequencia: 'Segundo domingo do mês',
+      titulo: 'Ceia do Senhor',
+      horario: '19H',
+      descricao:
+        'Um momento especial de comunhão, reflexão e gratidão, em memória do sacrifício de Jesus Cristo por nós. Venha participar conosco deste momento de fé e unidade como igreja.',
       destaque: true,
       aberto: false,
     },

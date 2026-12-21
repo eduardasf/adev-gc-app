@@ -1,5 +1,7 @@
 import { Component, OnInit, OnDestroy, HostListener, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser, CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { ImageLightboxComponent } from '../../shared/image-lightbox/image-lightbox.component';
 
 export interface SlideIgreja {
   imagem: string;
@@ -19,7 +21,7 @@ export interface MembroEquipe {
 @Component({
   selector: 'app-sobre',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink, ImageLightboxComponent],
   templateUrl: './sobre.component.html',
   styleUrl: './sobre.component.scss'
 })
@@ -32,19 +34,82 @@ export class SobreComponent implements OnInit, OnDestroy {
       imagem: 'assets/img/igreja.png',
       tag: 'NOSSO TEMPLO',
       titulo: 'ADEV Grande Colorado',
-      descricao: 'Assembleia de Deus - Ministério Edificar Vidas'
+      descricao: 'Há 30 anos, levando a Palavra de Deus à nossa comunidade.'
     },
     {
-      imagem: 'assets/img/igreja_culto.png',
-      tag: 'ADORAÇÃO',
-      titulo: 'Comunhão e Fé',
-      descricao: 'Momentos inspiradores de louvor e ensino bíblico.'
+      imagem: 'assets/img/igreja/louvor.jpg',
+      tag: 'LOUVOR',
+      titulo: 'Adoração ao Senhor',
+      descricao: 'Celebrando a presença de Deus através do louvor e da adoração.'
     },
+    {
+      imagem: 'assets/img/igreja/louvor2.jpg',
+      tag: 'LOUVOR',
+      titulo: 'Uma Igreja que Adora',
+      descricao: 'Unidos em um só propósito: glorificar o nome do Senhor.'
+    },
+    {
+      imagem: 'assets/img/igreja/apresentacao.jpg',
+      tag: 'ACOLHIMENTO',
+      titulo: 'Seja Bem-vindo',
+      descricao: 'Um momento de boas-vindas e acolhimento àqueles que chegam à nossa igreja.'
+    },
+    {
+      imagem: 'assets/img/igreja/apresentacao2.jpg',
+      tag: 'ACOLHIMENTO',
+      titulo: 'Recebidos com Amor',
+      descricao: 'Celebramos a alegria de receber novas vidas em nossa família de fé.'
+    },
+    {
+      imagem: 'assets/img/igreja/irmaos.jpg',
+      tag: 'COMUNHÃO',
+      titulo: 'Família de Fé',
+      descricao: 'Unidos pelo amor de Cristo e fortalecidos pela comunhão.'
+    },
+    {
+      imagem: 'assets/img/igreja/louvor3.jpg',
+      tag: 'ADORAÇÃO',
+      titulo: 'Louvores ao Rei',
+      descricao: 'Expressando nossa gratidão a Deus por meio da música e da adoração.'
+    },
+    {
+      imagem: 'assets/img/igreja/mulheres.jpg',
+      tag: 'MULHERES',
+      titulo: 'Mulheres em Adoração',
+      descricao: 'Mulheres que glorificam o nome do Senhor através do louvor.'
+    },
+    {
+      imagem: 'assets/img/igreja/cantata-natal.jpg',
+      tag: 'CANTATA DE NATAL',
+      titulo: 'O Nascimento de Jesus',
+      descricao: 'Celebrando o verdadeiro significado do Natal: o nascimento do nosso Salvador.'
+    },
+    {
+      imagem: 'assets/img/igreja/jovens.jpg',
+      tag: 'JUVENTUDE',
+      titulo: 'Jovens para Cristo',
+      descricao: 'Uma geração que busca a Deus e se dedica à Sua obra.'
+    },
+    {
+      imagem: 'assets/img/igreja/igreja2.jpg',
+      tag: 'NOSSA IGREJA',
+      titulo: 'Um Lugar de Comunhão',
+      descricao: 'Um espaço de acolhimento, oração e crescimento espiritual.'
+    },
+    {
+      imagem: 'assets/img/igreja/niver.jpg',
+      tag: 'CELEBRAÇÃO',
+      titulo: '30 Anos de Gratidão',
+      descricao: 'Três décadas de fé, milagres e proclamação do Evangelho no Grande Colorado.'
+    }
   ];
 
   slideIgrejaAtual: number = 0;
   private autoPlayTimer: any = null;
   isAutoPlayPausado: boolean = false;
+  historiaNoFim: boolean = false;
+  lightboxAberto: boolean = false;
+  lightboxIndice: number = 0;
 
   // =========================================================================
   // 3. CARROSSEL DE PESSOAS E CARGOS
@@ -156,7 +221,29 @@ export class SobreComponent implements OnInit, OnDestroy {
   }
 
   retomarAutoPlay(): void {
+    if (!this.lightboxAberto) {
+      this.isAutoPlayPausado = false;
+    }
+  }
+
+  abrirLightbox(index: number): void {
+    this.lightboxIndice = index;
+    this.lightboxAberto = true;
+    this.isAutoPlayPausado = true;
+  }
+
+  fecharLightbox(): void {
+    this.lightboxAberto = false;
     this.isAutoPlayPausado = false;
+  }
+
+  onHistoriaScroll(event: Event): void {
+    const el = event.target as HTMLElement;
+    this.historiaNoFim = el.scrollTop + el.clientHeight >= el.scrollHeight - 8;
+  }
+
+  rolarHistoria(el: HTMLElement): void {
+    el.scrollBy({ top: 140, behavior: 'smooth' });
   }
 
   // --- LÓGICA DO CARROSSEL DE EQUIPE (PESSOAS E CARGOS) ---

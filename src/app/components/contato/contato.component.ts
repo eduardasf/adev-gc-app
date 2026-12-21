@@ -12,9 +12,9 @@ import { environment } from '../../../environments/environment';
 })
 export class ContatoComponent {
   readonly whatsappNumero = environment.whatsappNumero;
-  readonly whatsappFormatado = '(61) 99999-9999';
-  readonly telefoneFixo = '556133333333';
-  readonly telefoneFixoFormatado = '(61) 3333-3333';
+  readonly whatsappFormatado = '(61) 9 9606-8505';
+  readonly telefoneFixo = '556134535404';
+  readonly telefoneFixoFormatado = '(61) 3453-5404';
   readonly instagramUrl = 'https://www.instagram.com/adevgrandecolorado/';
   readonly youtubeUrl = 'https://www.youtube.com/@AdevGrandeColorado/videos';
   readonly mapsUrl = 'https://maps.app.goo.gl/WzZqagbht1sHD5tr6';

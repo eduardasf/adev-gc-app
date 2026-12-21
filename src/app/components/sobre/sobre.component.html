@@ -3,7 +3,6 @@
 <!-- ========================================================================= -->
 <section class="section-sobre-detalhes pt-4 pt-md-5 pb-2 pb-md-3">
   <div class="container">
-    <!-- Cabeçalho da Seção (Alinhado à esquerda em todas as telas) -->
     <div class="row mb-3 mb-md-4">
       <div class="col-12 text-start">
         <div class="titulo-secao mb-2">
@@ -18,23 +17,20 @@
       </div>
     </div>
 
-    <!-- Bloco Principal de História (com slider de fotos da igreja no lado esquerdo) -->
     <div class="about-card mb-3 mb-md-4">
       <div class="row align-items-center g-4 g-lg-5 position-relative" style="z-index: 1;">
-        <!-- Coluna da Esquerda: Slider de Fotos da Igreja -->
         <div class="col-12 col-lg-6 about-img-col">
           <div class="about-img-wrapper">
             <div class="about-decor-shape"></div>
 
             <div class="card-image-slider position-relative" (mouseenter)="pausarAutoPlay()"
               (mouseleave)="retomarAutoPlay()" aria-label="Galeria de fotos da igreja">
-              <!-- Slides de Fotos -->
               <div class="card-slider-track">
                 @for (slide of slidesIgreja; track slide.imagem; let i = $index) {
-                <div class="card-slide" [class.active]="i === slideIgrejaAtual">
+                <div class="card-slide" [class.active]="i === slideIgrejaAtual" (click)="abrirLightbox(i)"
+                  title="Clique para ampliar">
                   <img [src]="slide.imagem" [alt]="slide.titulo" class="card-slider-img" />
 
-                  <!-- Selo de identificação da foto -->
                   <div class="card-slide-badge font-poppins">
                     <span class="badge-tag me-1">{{ slide.tag }}</span>
                     <span class="badge-dot mx-1">•</span>
@@ -44,7 +40,11 @@
                 }
               </div>
 
-              <!-- Setas de navegação do slider -->
+              <button type="button" class="card-zoom-btn" (click)="abrirLightbox(slideIgrejaAtual)"
+                aria-label="Ampliar imagem" title="Ampliar imagem">
+                <i class="fa-solid fa-expand"></i>
+              </button>
+
               <button type="button" class="card-slider-btn card-slider-prev" (click)="anteriorSlideIgreja()"
                 aria-label="Foto anterior" title="Foto anterior">
                 <i class="fa-solid fa-chevron-left"></i>
@@ -55,38 +55,64 @@
                 <i class="fa-solid fa-chevron-right"></i>
               </button>
 
-              <!-- Indicadores de bolinhas do slider -->
-              <div class="card-slider-dots d-flex justify-content-center align-items-center gap-1">
-                @for (slide of slidesIgreja; track slide.imagem; let i = $index) {
-                <button type="button" class="card-slider-dot" [class.active]="i === slideIgrejaAtual"
-                  (click)="irParaSlideIgreja(i)" [attr.aria-label]="'Foto ' + (i + 1)"></button>
-                }
+              <!-- Indicador numérico compacto do slider -->
+              <div class="card-slider-counter font-poppins" aria-live="polite">
+                <span class="counter-current">{{ slideIgrejaAtual + 1 }}</span>
+                <span class="counter-sep">-</span>
+                <span class="counter-total">{{ slidesIgreja.length }}</span>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Coluna da Direita: Conteúdo de História -->
         <div class="col-12 col-lg-6 about-content">
           <h3 class="about-story-title font-poppins mb-3">
-            Nascida com um propósito divino no Grande Colorado
+            Uma igreja com propósito no Grande Colorado
           </h3>
 
-          <p class="about-desc mb-3">
-            A <strong>ADEV Grande Colorado</strong> é uma igreja cristã evangélica pertencente à
-            Assembleia de Deus - Ministério Edificar Vidas. Nascemos da visão e do desejo ardente
-            de levar a mensagem transformadora do Evangelho a cada família da região do Grande Colorado
-            e arredores, em Sobradinho/DF.
-          </p>
+          <div class="about-story-scroll-wrapper mb-4">
+            <div #storyScroll class="about-story-scroll" [class.is-end]="historiaNoFim"
+              (scroll)="onHistoriaScroll($event)">
+              <p class="about-desc mb-3">
+                A <strong>ADEV Grande Colorado</strong> é uma igreja cristã evangélica que, há 30
+                anos, faz parte da comunidade do Grande Colorado, levando a mensagem do Evangelho e proclamando as boas
+                novas de Jesus Cristo..
+              </p>
 
-          <p class="about-desc mb-4">
-            Desde a nossa fundação, temos sido um ambiente acolhedor, onde vidas são restauradas,
-            laços de amizade sincera são fortalecidos e a fé em Jesus Cristo é nutrida dia após dia.
-            Não somos apenas um prédio ou uma congregação: somos uma <em>família de fé</em>, unida
-            pelo amor e comprometida em proclamar as boas novas com integridade e paixão.
-          </p>
+              <p class="about-desc mb-3">
+                Pertencemos à Assembleia de Deus – Ministério Edificar Vidas, ligados à Igreja Sede de Sobradinho I, na
+                Quadra 06, sob a presidência do Pr. Samuel Soares.
+              </p>
 
-          <!-- 3 Pilares com Divisores (Padrão exato da Home) -->
+              <p class="about-desc mb-3">
+                Ao longo dessas três décadas, temos acompanhado o crescimento da nossa comunidade, testemunhado milagres
+                e
+                orado para que a paz, as bênçãos de Deus e a comunhão estejam presentes em cada família.
+              </p>
+
+              <p class="about-desc mb-3">
+                Somos uma igreja comprometida com o fortalecimento das famílias, fundamentada na Palavra de Deus e
+                dedicada
+                a resgatar e reconciliar vidas para o Seu Reino, acolhendo a todos com amor e respeito.
+              </p>
+
+              <p class="about-desc mb-0">
+                Aqui, você encontrará um ambiente de comunhão, restauração da alma, fortalecimento da fé e a paz que só
+                Jesus pode proporcionar. Mais do que uma congregação, somos uma família de fé que deseja viver cada dia
+                mais
+                perto do nosso Criador.
+              </p>
+            </div>
+
+            <div class="about-story-scroll-hint" [class.hidden]="historiaNoFim">
+              <button type="button" class="scroll-hint-btn font-poppins" (click)="rolarHistoria(storyScroll)">
+                <span>Role para continuar lendo</span>
+                <i class="fa-solid fa-chevron-down"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3 Pilares com Divisores -->
           <div class="about-features d-flex align-items-center gap-2 gap-sm-3 pt-1">
             <div class="feature-item d-flex align-items-center gap-2">
               <div class="feature-icon">
@@ -125,14 +151,12 @@
         </div>
       </div>
 
-      <!-- Fundo decorativo curvo no canto inferior direito -->
       <svg class="about-decor-corner" viewBox="0 0 320 220" preserveAspectRatio="none" fill="none"
         xmlns="http://www.w3.org/2000/svg">
         <path d="M320,0 C260,110 160,190 0,220 L320,220 Z" fill="#fdf5e7" />
       </svg>
     </div>
 
-    <!-- Cards de Missão, Visão e Propósitos (Design Limpo e Objetivo) -->
     <div class="row g-3 g-md-4 mb-2">
       <!-- 01. Missão -->
       <div class="col-12 col-md-4">
@@ -182,9 +206,8 @@
 <!-- ========================================================================= -->
 <!-- 2. PESSOAS E CARGOS DA IGREJA (CARROSSEL DA EQUIPE / LIDERANÇA) -->
 <!-- ========================================================================= -->
-<section class="section-equipe pt-2 pt-md-3 pb-4 pb-md-4">
+<!-- <section class="section-equipe pt-2 pt-md-3 pb-4 pb-md-4">
   <div class="container">
-    <!-- Cabeçalho e Controles da Equipe (Alinhado à esquerda) -->
     <div class="row align-items-end mb-3">
       <div class="col-12 col-md-8 text-start">
         <div class="titulo-secao mb-2">
@@ -198,7 +221,6 @@
         </p>
       </div>
 
-      <!-- Setas no Header: visíveis apenas no Desktop (d-none d-md-flex) -->
       <div class="col-12 col-md-4 mt-3 mt-md-0 d-none d-md-flex justify-content-md-end align-items-center gap-2">
         <button type="button" class="team-nav-btn team-nav-prev" (click)="anteriorEquipe()"
           aria-label="Pessoas anteriores" title="Ver membros anteriores">
@@ -212,15 +234,12 @@
       </div>
     </div>
 
-    <!-- Container do Carrossel da Equipe com Setas nas Bordas no Mobile -->
     <div class="team-carousel-outer position-relative">
-      <!-- Botão Anterior no Mobile (centro da borda esquerda do card) -->
       <button type="button" class="team-card-arrow team-card-prev d-md-none" (click)="anteriorEquipe()"
         aria-label="Membro anterior" title="Membro anterior">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
 
-      <!-- Botão Próximo no Mobile (centro da borda direita do card) -->
       <button type="button" class="team-card-arrow team-card-next d-md-none" (click)="proximoEquipe()"
         aria-label="Próximo membro" title="Próximo membro">
         <i class="fa-solid fa-chevron-right"></i>
@@ -232,17 +251,15 @@
           <div class="team-card-col" [style.flex]="'0 0 ' + (100 / itensPorVez) + '%'"
             [style.max-width]="(100 / itensPorVez) + '%'">
             <div class="team-card text-center h-100">
-              <!-- Foto em Formato Circular com Borda de Destaque -->
               <div class="team-photo-container mx-auto mb-3">
                 <div class="team-photo-ring">
                   <img [src]="membro.foto" [alt]="membro.nome + ' - ' + membro.cargo" class="team-avatar-img" />
                 </div>
-                <!-- <div class="team-badge-icon">
+                <div class="team-badge-icon">
                   <i class="fa-solid fa-cross"></i>
-                </div> -->
+                </div>
               </div>
 
-              <!-- Informações da Pessoa -->
               <div class="team-info">
                 <span class="team-dept-badge font-poppins mb-2 d-inline-block">
                   {{ membro.departamento }}
@@ -267,7 +284,6 @@
       </div>
     </div>
 
-    <!-- Indicadores Inferiores da Equipe -->
     <div class="team-indicators-bar d-flex justify-content-center align-items-center gap-2 mt-3">
       @for (pagina of getPaginasEquipe(); track pagina; let p = $index) {
       <button type="button" class="team-dot" [class.active]="p === indiceEquipe" (click)="irParaEquipe(p)"
@@ -275,12 +291,12 @@
       }
     </div>
   </div>
-</section>
+</section> -->
 
 <!-- ========================================================================= -->
 <!-- 3. CHAMADA PARA PARTICIPAÇÃO (CONVITE) -->
 <!-- ========================================================================= -->
-<!-- <section class="section-convite pb-5">
+<section class="section-convite pb-5">
   <div class="container">
     <div class="invite-card text-center">
       <div class="invite-decor-circle"></div>
@@ -289,13 +305,14 @@
           <i class="fa-solid fa-heart"></i>
         </div>
         <h3 class="invite-title font-poppins mb-2">
-          Venha viver essa experiência conosco!
+          Venha viver essa experiência de fé com a gente!
         </h3>
         <p class="invite-subtitle text-muted mb-4 mx-auto">
-          Estamos de portas e corações abertos para receber você e sua família em nossos cultos e programações.
+          Estamos à disposição para orar por você e sua família ou realizar uma visita ao seu lar. Venha nos conhecer e
+          participar de nossas programações. Será uma alegria recebê-lo!
         </p>
         <div class="d-flex flex-wrap justify-content-center gap-3">
-          <a routerLink="/" class="btn-yellow-solid">
+          <a routerLink="/eventos" class="btn-yellow-solid">
             <span>VER NOSSOS HORÁRIOS DE CULTO</span>
             <i class="fa-solid fa-calendar-days ms-2"></i>
           </a>
@@ -307,4 +324,7 @@
       </div>
     </div>
   </div>
-</section> -->
+</section>
+
+<app-image-lightbox [aberto]="lightboxAberto" [slides]="slidesIgreja" [indiceInicial]="lightboxIndice"
+  (fechar)="fecharLightbox()"></app-image-lightbox>

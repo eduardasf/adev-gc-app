@@ -33,7 +33,7 @@ export class MinisteriosComponent {
       categoriaBadge: 'Música & Artes',
       icone: 'fa-solid fa-music',
       encontros: 'Quintas 19:30 e Domingos 19:00',
-      lider: 'Camila Silva',
+      lider: 'Ricardo Borges',
       descricao: 'Condução musical dos cultos, unindo cantores e instrumentistas no louvor congregacional com fundamentação bíblica.'
     },
     {
@@ -43,17 +43,17 @@ export class MinisteriosComponent {
       categoriaBadge: 'Jovens',
       icone: 'fa-solid fa-fire',
       encontros: 'Sábados às 19:30',
-      lider: 'Lucas Gabriel',
+      lider: 'Irenildes, Stael José e Dinaelle',
       descricao: 'Comunhão, discipulado e encontros dinâmicos para fortalecer a fé de jovens e adolescentes no Evangelho.'
     },
     {
       id: 'mulheres',
-      nome: 'Ministério Feminino',
+      nome: 'Ministério das Mulheres',
       categoria: 'geracoes',
       categoriaBadge: 'Mulheres',
       icone: 'fa-solid fa-heart',
       encontros: 'Terças 19:30 e encontros mensais',
-      lider: 'Pra. Débora Andrade',
+      lider: 'Pra. Rosemary Aquino',
       descricao: 'Acolhimento, mentoria bíblica e intercessão contínua pelas famílias e pelas necessidades da comunidade.'
     },
     {
@@ -63,7 +63,7 @@ export class MinisteriosComponent {
       categoriaBadge: 'Homens',
       icone: 'fa-solid fa-shield-halved',
       encontros: '1º sábado do mês às 08:00',
-      lider: 'Pr. Carlos Andrade',
+      lider: 'Adilce Xavier',
       descricao: 'Encorajamento e comunhão masculina, desenvolvendo o sacerdócio no lar e a integridade na caminhada cristã.'
     },
     {
@@ -73,28 +73,8 @@ export class MinisteriosComponent {
       categoriaBadge: 'Infantil',
       icone: 'fa-solid fa-child-reaching',
       encontros: 'Domingos às 09:00 e 19:00',
-      lider: 'Educadoras ADEV Kids',
-      descricao: 'Cuidado seguro e ensino didático das Sagradas Escrituras em salinhas preparadas com carinho para cada faixa etária.'
-    },
-    {
-      id: 'diaconia',
-      nome: 'Ação Social & Diaconia',
-      categoria: 'ministerios',
-      categoriaBadge: 'Serviço',
-      icone: 'fa-solid fa-hand-holding-heart',
-      encontros: 'Recepção nos cultos e ações sociais',
-      lider: 'Diácono André Santos',
-      descricao: 'Acolhimento afetuoso nos cultos, suporte operacional e assistência com cestas básicas às famílias da comunidade.'
-    },
-    {
-      id: 'ensino',
-      nome: 'Escola Dominical (EBD)',
-      categoria: 'ministerios',
-      categoriaBadge: 'Ensino Bíblico',
-      icone: 'fa-solid fa-book-bible',
-      encontros: 'Domingos das 09:00 às 10:30',
-      lider: 'Pr. Marcos Oliveira',
-      descricao: 'Classes temáticas e estudo bíblico sistemático para todas as idades, promovendo discernimento e maturidade cristã.'
+      lider: 'Magda',
+      descricao: 'Cuidado seguro e ensino didático das Sagradas Escrituras em salinhas preparadas com carinho.'
     },
     {
       id: 'comunicacao',
@@ -104,18 +84,38 @@ export class MinisteriosComponent {
       icone: 'fa-solid fa-camera',
       encontros: 'Escalas nos cultos e transmissões',
       lider: 'Equipe de Mídia ADEV',
-      descricao: 'Transmissão ao vivo no YouTube, sonorização, fotografia e expansão da mensagem de Cristo nas redes sociais.'
+      descricao: 'Sonorização, projeção, fotografia e expansão da mensagem de Cristo nas redes sociais.'
     },
-    {
-      id: 'oracao',
-      nome: 'Intercessão & Oração',
-      categoria: 'ministerios',
-      categoriaBadge: 'Oração',
-      icone: 'fa-solid fa-hands-praying',
-      encontros: 'Vigílias e clamor semanal',
-      lider: 'Equipe Pastoral & Obreiros',
-      descricao: 'Ministério dedicado a clamar pela igreja, pela liderança, pelos lares, enfermos e pelo avivamento da comunidade.'
-    }
+    // {
+    //   id: 'diaconia',
+    //   nome: 'Ação Social & Diaconia',
+    //   categoria: 'ministerios',
+    //   categoriaBadge: 'Serviço',
+    //   icone: 'fa-solid fa-hand-holding-heart',
+    //   encontros: 'Recepção nos cultos e ações sociais',
+    //   lider: 'Equipe Social',
+    //   descricao: 'Acolhimento afetuoso nos cultos, suporte operacional e assistência com cestas básicas às famílias da comunidade.'
+    // },
+    // {
+    //   id: 'ensino',
+    //   nome: 'Escola Dominical (EBD)',
+    //   categoria: 'ministerios',
+    //   categoriaBadge: 'Ensino Bíblico',
+    //   icone: 'fa-solid fa-book-bible',
+    //   encontros: 'Domingos das 09:00 às 10:30',
+    //   lider: 'Pr. Marcos Oliveira',
+    //   descricao: 'Classes temáticas e estudo bíblico sistemático para todas as idades, promovendo discernimento e maturidade cristã.'
+    // },
+    // {
+    //   id: 'oracao',
+    //   nome: 'Intercessão & Oração',
+    //   categoria: 'ministerios',
+    //   categoriaBadge: 'Oração',
+    //   icone: 'fa-solid fa-hands-praying',
+    //   encontros: 'Vigílias e clamor semanal',
+    //   lider: 'Equipe Pastoral & Obreiros',
+    //   descricao: 'Ministério dedicado a clamar pela igreja, pela liderança, pelos lares, enfermos e pelo avivamento da comunidade.'
+    // }
   ];
 
   get ministeriosFiltrados(): Ministerio[] {
