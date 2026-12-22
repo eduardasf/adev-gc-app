@@ -13,7 +13,7 @@
   <meta name="description"
     content="Igreja Evangélica Assembleia de Deus - ADEV Grande Colorado (Ministério Edificar Vidas), em Sobradinho - DF. Há 30 anos proclamando o Evangelho. Confira horários de cultos, eventos, ministérios e como chegar.">
   <meta name="keywords"
-    content="ADEV Grande Colorado, ADEVGC, ADEV-GC, Igreja Assembleia de Deus Grande Colorado, Assembleia de Deus Sobradinho DF, Ministério Edificar Vidas, igreja evangélica Grande Colorado, igreja em Sobradinho DF, cultos Grande Colorado, Escola Bíblica Dominical, EBD, Culto da Família, Tarde da Bênção, Culto de Ensino, Culto de Oração, igreja cristã Brasília DF">
+    content="ADEV, ADEV Grande Colorado, ADEVGC, ADEV-GC, ADEV GC, ADEV Colorado, ADEV Sobradinho, ADEV DF, Igreja ADEV, Igreja ADEV Grande Colorado, Igreja Assembleia de Deus Grande Colorado, Assembleia de Deus Grande Colorado, Assembleia de Deus Sobradinho DF, Assembleia de Deus Sobradinho, Assembleia de Deus Brasília DF, Assembleia de Deus DF, Ministério Edificar Vidas, Igreja Evangélica Assembleia de Deus, igreja evangélica Grande Colorado, igreja no Grande Colorado, igreja Grande Colorado, igreja em Sobradinho DF, igreja evangélica Sobradinho, igreja cristã Grande Colorado, igreja cristã Brasília DF, cultos Grande Colorado, horário de culto Grande Colorado, cultos em Sobradinho, Escola Bíblica Dominical, EBD Grande Colorado, Culto da Família, Tarde da Bênção, Culto de Ensino, Culto de Oração, Ceia do Senhor, ministério de jovens, ministério infantil, ministério de mulheres, ministério de louvor, pedido de oração, doação de alimentos Grande Colorado">
   <meta name="author" content="ADEV Grande Colorado - Assembleia de Deus Ministério Edificar Vidas">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#0e2032">
@@ -38,37 +38,73 @@
     content="Igreja Evangélica Assembleia de Deus no Grande Colorado, Sobradinho - DF. Cultos semanais, EBD, eventos e ministérios.">
   <meta name="twitter:image" content="https://adev.grandecolorado.workers.dev/assets/img/og-adev.jpg">
 
-  <!-- Dados Estruturados para Google (Igreja Local) -->
+  <!-- Dados Estruturados para Google (Site Name + Igreja Local) -->
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Church",
-      "name": "ADEV Grande Colorado",
-      "alternateName": ["ADEVGC", "ADEV-GC", "Assembleia de Deus Ministério Edificar Vidas"],
-      "url": "https://adev.grandecolorado.workers.dev/",
-      "image": "https://adev.grandecolorado.workers.dev/assets/img/og-adev.jpg",
-      "description": "Igreja Evangélica Assembleia de Deus – Ministério Edificar Vidas, há 30 anos na comunidade do Grande Colorado, Sobradinho - DF.",
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "Sobradinho",
-        "addressRegion": "DF",
-        "addressCountry": "BR",
-        "streetAddress": "Grande Colorado, Sobradinho - DF"
-      },
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": -15.6690609,
-        "longitude": -47.8469841
-      },
-      "hasMap": "https://maps.app.goo.gl/WzZqagbht1sHD5tr6",
-      "sameAs": [
-        "https://www.instagram.com/adevgrandecolorado/",
-        "https://www.youtube.com/@AdevGrandeColorado/videos"
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "name": "ADEV Grande Colorado",
+          "alternateName": [
+            "ADEV",
+            "ADEVGC",
+            "ADEV-GC",
+            "ADEV GC",
+            "ADEV Colorado",
+            "Igreja ADEV Grande Colorado",
+            "Assembleia de Deus Grande Colorado"
+          ],
+          "url": "https://adev.grandecolorado.workers.dev/"
+        },
+        {
+          "@type": "Church",
+          "name": "ADEV Grande Colorado",
+          "alternateName": [
+            "ADEV",
+            "ADEVGC",
+            "ADEV-GC",
+            "ADEV GC",
+            "ADEV Colorado",
+            "ADEV Sobradinho",
+            "Igreja ADEV Grande Colorado",
+            "Assembleia de Deus Grande Colorado",
+            "Assembleia de Deus Sobradinho DF",
+            "Assembleia de Deus Ministério Edificar Vidas",
+            "Igreja Evangélica Grande Colorado"
+          ],
+          "url": "https://adev.grandecolorado.workers.dev/",
+          "logo": "https://adev.grandecolorado.workers.dev/assets/img/favicon-192x192.png",
+          "image": "https://adev.grandecolorado.workers.dev/assets/img/og-adev.jpg",
+          "description": "Igreja Evangélica Assembleia de Deus – Ministério Edificar Vidas, há 30 anos na comunidade do Grande Colorado, Sobradinho - DF.",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Sobradinho",
+            "addressRegion": "DF",
+            "addressCountry": "BR",
+            "streetAddress": "Grande Colorado, Sobradinho - DF"
+          },
+          "geo": {
+            "@type": "GeoCoordinates",
+            "latitude": -15.6690609,
+            "longitude": -47.8469841
+          },
+          "hasMap": "https://maps.app.goo.gl/WzZqagbht1sHD5tr6",
+          "sameAs": [
+            "https://www.instagram.com/adevgrandecolorado/",
+            "https://www.youtube.com/@AdevGrandeColorado/videos"
+          ]
+        }
       ]
     }
   </script>
 
-  <link rel="icon" type="image/png" href="assets/img/logo3.png">
+  <!-- Favicons no padrão oficial do Google (múltiplos de 48px) -->
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/assets/img/favicon-96x96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png">
 </head>
 
 <body>
