@@ -1,21 +1,194 @@
-<div class="container py-5">
-  <div class="card shadow-sm border-0">
-    <div class="card-body p-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-      <div>
-        <span class="badge bg-primary mb-2">{{ authService.usuarioLogado()?.perfil }}</span>
-        <h1 class="h4 fw-bold mb-1">
-          Olá, {{ authService.usuarioLogado()?.nome }}!
-        </h1>
-        <p class="text-muted small mb-0">
-          Logado como {{ authService.usuarioLogado()?.email }}
-        </p>
-      </div>
+<div class="d-flex flex-column gap-4">
+  <!-- Cabeçalho de Boas-vindas -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+    <div>
+      <h1 class="h4 fw-bold mb-1 font-poppins">Olá, {{ authService.usuarioLogado()?.nome }}!</h1>
+      <p class="text-muted small mb-0">Acompanhe os dados da igreja, próximos eventos e anotações internas.</p>
+    </div>
 
-      <div class="d-flex gap-2">
-        <a routerLink="/" class="btn btn-outline-secondary btn-sm">Ver site</a>
-        <button type="button" class="btn btn-danger btn-sm" (click)="sair()">
-          Sair
-        </button>
+    @if (authService.temPermissao('informacoes')) {
+      <a routerLink="/admin/informacoes" class="btn btn-adev-primary btn-sm">
+        <i class="fa-solid fa-pen-to-square me-1"></i> Editar Informações da Igreja
+      </a>
+    }
+  </div>
+
+  <!-- Informações Rápidas Editáveis -->
+  @if (informacoes(); as info) {
+    <div class="row g-3">
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <small class="text-muted d-block mb-1"><i class="fa-brands fa-whatsapp text-success me-1"></i> WhatsApp</small>
+            <strong class="d-block text-dark">{{ info.whatsappFormatado }}</strong>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <small class="text-muted d-block mb-1"><i class="fa-solid fa-phone text-primary me-1"></i> Telefone Fixo</small>
+            <strong class="d-block text-dark">{{ info.telefoneFixoFormatado }}</strong>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <small class="text-muted d-block mb-1"><i class="fa-solid fa-pix text-warning me-1"></i> Chave Pix</small>
+            <strong class="d-block text-dark text-truncate" [title]="info.pixChave">{{ info.pixChave }}</strong>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <small class="text-muted d-block mb-1"><i class="fa-solid fa-location-dot text-danger me-1"></i> Localização</small>
+            <strong class="d-block text-dark text-truncate">{{ info.localizacaoCidade }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Calendário Interativo + Resumo de Eventos -->
+  <div class="row g-4">
+    <!-- Calendário Interno (Anotações privadas dos gestores) -->
+    <div class="col-12 col-xl-8">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h2 class="h6 fw-bold mb-0 font-poppins">Calendário Administrativo (Anotações Internas)</h2>
+              <small class="text-muted">Visível apenas no painel administrativo</small>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" class="btn btn-outline-secondary btn-sm" (click)="mudarMes(-1)" aria-label="Mês anterior">
+                <i class="fa-solid fa-chevron-left"></i>
+              </button>
+              <span class="fw-semibold text-capitalize small px-2">{{ nomeMesAtual() }}</span>
+              <button type="button" class="btn btn-outline-secondary btn-sm" (click)="mudarMes(1)" aria-label="Próximo mês">
+                <i class="fa-solid fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="calendario-grid mb-3">
+            <div class="cal-semana">Dom</div>
+            <div class="cal-semana">Seg</div>
+            <div class="cal-semana">Ter</div>
+            <div class="cal-semana">Qua</div>
+            <div class="cal-semana">Qui</div>
+            <div class="cal-semana">Sex</div>
+            <div class="cal-semana">Sáb</div>
+
+            @for (vazio of espacosVaziosInicio(); track vazio) {
+              <div class="cal-dia cal-vazio"></div>
+            }
+
+            @for (dia of diasDoMes(); track dia.dataIso) {
+              <button
+                type="button"
+                class="cal-dia"
+                [class.hoje]="dia.ehHoje"
+                [class.selecionado]="dia.dataIso === diaSelecionadoIso()"
+                (click)="selecionarDia(dia.dataIso)"
+              >
+                <span class="cal-num">{{ dia.numero }}</span>
+                <div class="cal-dots">
+                  @for (anot of dia.anotacoes.slice(0, 3); track anot.id) {
+                    <span class="cal-dot" [style.background-color]="anot.cor" [title]="anot.titulo"></span>
+                  }
+                </div>
+              </button>
+            }
+          </div>
+
+          <!-- Painel do Dia Selecionado -->
+          <div class="border-top pt-3">
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <h3 class="h6 fw-bold mb-2">Anotações de {{ diaSelecionadoIso() | date: 'dd/MM/yyyy' }}</h3>
+                @for (anot of anotacoesDoDiaSelecionado(); track anot.id) {
+                  <div class="border rounded-3 p-2 mb-2 bg-light d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                      <div class="d-flex align-items-center gap-2">
+                        <span class="cal-dot" [style.background-color]="anot.cor"></span>
+                        <strong class="small">{{ anot.titulo }}</strong>
+                      </div>
+                      @if (anot.descricao) {
+                        <p class="small text-muted mb-1 mt-1">{{ anot.descricao }}</p>
+                      }
+                      <small class="text-muted" style="font-size: 0.72rem;">Por {{ anot.criadoPorNome }}</small>
+                    </div>
+                    <div class="d-flex gap-1">
+                      <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" (click)="editarAnotacao(anot)" title="Editar">
+                        <i class="fa-solid fa-pen"></i>
+                      </button>
+                      <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" (click)="excluirAnotacao(anot.id)" title="Excluir">
+                        <i class="fa-solid fa-trash"></i>
+                      </button>
+                    </div>
+                  </div>
+                } @empty {
+                  <p class="text-muted small mb-0">Nenhuma anotação interna para este dia.</p>
+                }
+              </div>
+
+              <div class="col-12 col-md-6">
+                <h3 class="h6 fw-bold mb-2">{{ editandoId() ? 'Editar Anotação' : 'Nova Anotação Interna' }}</h3>
+                <form [formGroup]="formAnotacao" (ngSubmit)="salvarAnotacao()" class="d-flex flex-column gap-2">
+                  <input type="text" class="form-control form-control-sm" formControlName="titulo" placeholder="Título da anotação" />
+                  <textarea rows="2" class="form-control form-control-sm" formControlName="descricao" placeholder="Detalhes (opcional)"></textarea>
+                  <div class="d-flex align-items-center gap-2">
+                    <select class="form-select form-select-sm" formControlName="cor">
+                      @for (cor of coresDisponiveis; track cor.valor) {
+                        <option [value]="cor.valor">{{ cor.nome }}</option>
+                      }
+                    </select>
+                    <button type="submit" class="btn btn-adev-primary btn-sm text-nowrap" [disabled]="salvandoAnotacao()">
+                      {{ editandoId() ? 'Salvar' : 'Adicionar' }}
+                    </button>
+                    @if (editandoId()) {
+                      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="cancelarEdicao()">Cancelar</button>
+                    }
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Resumo dos Próximos Eventos -->
+    <div class="col-12 col-xl-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h6 fw-bold mb-0 font-poppins">Resumo de Eventos</h2>
+            @if (authService.temPermissao('eventos')) {
+              <a routerLink="/admin/eventos" class="small text-decoration-none">Ver todos</a>
+            }
+          </div>
+
+          <div class="d-flex flex-column gap-2 flex-grow-1">
+            @for (ev of proximosEventos(); track ev.id) {
+              <div class="border rounded-3 p-2">
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="badge" [class.bg-warning]="ev.tipo === 2" [class.text-dark]="ev.tipo === 2" [class.bg-secondary]="ev.tipo === 1">
+                    {{ ev.tipo === 1 ? 'Recorrente' : 'Evento Pontual' }}
+                  </span>
+                  <small class="text-muted fw-semibold">{{ ev.horario }}</small>
+                </div>
+                <strong class="d-block small mt-1">{{ ev.titulo }}</strong>
+                <small class="text-muted">{{ ev.frequencia }}</small>
+              </div>
+            } @empty {
+              <p class="text-muted small">Nenhum evento ativo cadastrado.</p>
+            }
+          </div>
+        </div>
       </div>
     </div>
   </div>

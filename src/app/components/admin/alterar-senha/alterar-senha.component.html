@@ -1,0 +1,35 @@
+<div class="row justify-content-center">
+  <div class="col-12 col-md-7 col-lg-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h5 fw-bold mb-1 font-poppins">Alterar Minha Senha</h1>
+        <p class="text-muted small mb-4">Altere apenas a senha da sua própria conta com segurança.</p>
+
+        @if (sucesso()) {
+          <div class="alert alert-success py-2 small">{{ sucesso() }}</div>
+        }
+        @if (erro()) {
+          <div class="alert alert-danger py-2 small">{{ erro() }}</div>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="salvar()" class="d-flex flex-column gap-3">
+          <div>
+            <label class="form-label small fw-semibold">Senha Atual</label>
+            <input type="password" class="form-control form-control-sm" formControlName="senhaAtual" />
+          </div>
+          <div>
+            <label class="form-label small fw-semibold">Nova Senha (mínimo 6 caracteres)</label>
+            <input type="password" class="form-control form-control-sm" formControlName="novaSenha" />
+          </div>
+          <div>
+            <label class="form-label small fw-semibold">Confirmar Nova Senha</label>
+            <input type="password" class="form-control form-control-sm" formControlName="confirmacaoNovaSenha" />
+          </div>
+          <button type="submit" class="btn btn-dark btn-sm" [disabled]="salvando()">
+            {{ salvando() ? 'Alterando...' : 'Alterar Senha' }}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
