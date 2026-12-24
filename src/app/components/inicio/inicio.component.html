@@ -207,7 +207,7 @@
               </div>
               <div>
                 <strong class="d-block location-church-name font-poppins">
-                  ADEVGC - IGREJA ASSEMBLEIA DE DEUS
+                  {{ informacoes()?.localizacaoNome ?? 'ADEVGC - IGREJA ASSEMBLEIA DE DEUS' }}
                 </strong>
                 <span class="d-block location-church-slogan text-muted">
                   Igreja unida, servindo a Deus e às pessoas.
@@ -215,7 +215,7 @@
               </div>
             </div>
 
-            <a href="https://maps.app.goo.gl/WzZqagbht1sHD5tr6" target="_blank" rel="noopener noreferrer"
+            <a [href]="informacoes()?.mapsUrl ?? 'https://maps.app.goo.gl/WzZqagbht1sHD5tr6'" target="_blank" rel="noopener noreferrer"
               class="btn-pill-yellow">
               <span>COMO CHEGAR</span>
               <i class="fa-solid fa-arrow-right"></i>
@@ -288,13 +288,11 @@
           </div>
 
           <h3 class="secao-titulo mb-3">
-            Um lugar para adorar a Deus e crescer na fé.
+            {{ informacoes()?.sobreTitulo ?? 'Um lugar para adorar a Deus e crescer na fé.' }}
           </h3>
 
           <p class="about-desc mb-4">
-            Acreditamos que a igreja é um lugar de acolhimento, comunhão e
-            crescimento espiritual. Aqui, todos são bem-vindos! Venha fazer
-            parte da nossa família e caminhar conosco nessa jornada de fé.
+            {{ sobreRecorte() }}
           </p>
 
           <!-- 3 Pilares com Divisores -->
@@ -353,7 +351,7 @@
 
 <!-- Botão Flutuante do WhatsApp (Pedido de Oração) -->
 <aside class="whatsapp-float-container" aria-label="Atendimento e Pedido de Oração">
-  <a [href]="whatsappUrl" target="_blank" rel="noopener noreferrer" class="whatsapp-float-btn"
+  <a [href]="whatsappUrl()" target="_blank" rel="noopener noreferrer" class="whatsapp-float-btn"
     aria-label="Fazer pedido de oração no WhatsApp">
     <!-- Tooltip / Balão de Pedido de Oração -->
     <div class="whatsapp-tooltip font-poppins" [class.initial-show]="mostrarTooltipInicial">

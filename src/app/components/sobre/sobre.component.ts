@@ -1,6 +1,7 @@
-import { Component, OnInit, OnDestroy, HostListener, Inject, PLATFORM_ID } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, Inject, PLATFORM_ID, inject, computed } from '@angular/core';
 import { isPlatformBrowser, CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { SitePublicoService } from '../../services/site-publico.service';
 import { ImageLightboxComponent } from '../../shared/image-lightbox/image-lightbox.component';
 
 export interface SlideIgreja {
@@ -159,6 +160,14 @@ export class SobreComponent implements OnInit, OnDestroy {
     }
   ];
 
+  private sitePublicoService = inject(SitePublicoService);
+  informacoes = computed(() => this.sitePublicoService.dados()?.informacoes);
+  paragrafosSobre = computed(() => {
+    const conteudo = this.informacoes()?.sobreConteudo;
+    if (!conteudo) return [];
+    return conteudo.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  });
+
   indiceEquipe: number = 0;
   itensPorVez: number = 4;
   private isBrowser: boolean;
@@ -168,6 +177,7 @@ export class SobreComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.sitePublicoService.carregar();
     if (this.isBrowser) {
       this.atualizarItensPorVez();
       this.iniciarAutoPlay();

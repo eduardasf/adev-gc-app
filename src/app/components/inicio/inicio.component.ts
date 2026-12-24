@@ -1,6 +1,9 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import {
   Component,
+  computed,
+  effect,
+  inject,
   Inject,
   OnDestroy,
   OnInit,
@@ -8,6 +11,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
+import { SitePublicoService } from '../../services/site-publico.service';
 import { ImageLightboxComponent } from '../../shared/image-lightbox/image-lightbox.component';
 
 export interface HorarioCulto {
@@ -45,8 +49,62 @@ export interface SlideIgreja {
   styleUrl: './inicio.component.scss',
 })
 export class InicioComponent implements OnInit, OnDestroy {
-  // Configurações do WhatsApp a partir das variáveis de ambiente
-  whatsappUrl: string = `https://wa.me/${environment.whatsappNumero}?text=${encodeURIComponent(environment.whatsappMensagemOracao)}`;
+  private sitePublicoService = inject(SitePublicoService);
+  dadosSite = this.sitePublicoService.dados;
+  informacoes = computed(() => this.dadosSite()?.informacoes);
+
+  // Recorte do texto "Sobre a igreja" para o card da tela inicial
+  sobreRecorte = computed(() => {
+    const texto = this.informacoes()?.sobreConteudo;
+    if (!texto) {
+      return 'Acreditamos que a igreja é um lugar de acolhimento, comunhão e crescimento espiritual. Aqui, todos são bem-vindos! Venha fazer parte da nossa família e caminhar conosco nessa jornada de fé.';
+    }
+    return texto.length > 210 ? texto.slice(0, 210).trimEnd() + '...' : texto;
+  });
+
+  // Configurações do WhatsApp dinâmicas com fallback
+  whatsappUrl = computed(() => {
+    const numero = this.informacoes()?.whatsappNumero ?? environment.whatsappNumero;
+    const msg = this.informacoes()?.whatsappMensagemOracao ?? environment.whatsappMensagemOracao;
+    return `https://wa.me/${numero}?text=${encodeURIComponent(msg)}`;
+  });
+
+  constructor(@Inject(PLATFORM_ID) platformId: Object) {
+    this.isBrowser = isPlatformBrowser(platformId);
+
+    effect(() => {
+      const dados = this.dadosSite();
+      if (!dados) return;
+
+      this.horarios = dados.horariosFixos.map((h) => ({
+        dia: h.diaSemanaSigla ?? '',
+        frequencia: h.frequencia,
+        titulo: h.titulo,
+        horario: h.horario,
+        descricao: h.descricao,
+        aberto: false,
+      }));
+
+      this.eventosEspeciais = dados.eventosEspeciais.map((ev) => ({
+        data: ev.dia ?? '',
+        mes: ev.mes ?? '',
+        frequencia: ev.frequencia,
+        titulo: ev.titulo,
+        horario: ev.horario,
+        descricao: ev.descricao,
+        destaque: ev.destaque,
+        aberto: false,
+      }));
+    });
+  }
+
+  ngOnInit(): void {
+    this.sitePublicoService.carregar();
+    if (this.isBrowser) {
+      this.iniciarAutoPlay();
+      this.iniciarTimerTooltip();
+    }
+  }
 
   // Slides do Card da Igreja
   slidesIgreja: SlideIgreja[] = [
@@ -132,17 +190,6 @@ export class InicioComponent implements OnInit, OnDestroy {
   mostrarTooltipInicial: boolean = true;
   private tooltipTimer: any = null;
   private isBrowser: boolean;
-
-  constructor(@Inject(PLATFORM_ID) platformId: Object) {
-    this.isBrowser = isPlatformBrowser(platformId);
-  }
-
-  ngOnInit(): void {
-    if (this.isBrowser) {
-      this.iniciarAutoPlay();
-      this.iniciarTimerTooltip();
-    }
-  }
 
   ngOnDestroy(): void {
     this.pararAutoPlay();

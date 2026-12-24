@@ -70,8 +70,8 @@
                 </div>
                 <div class="flex-grow-1 min-w-0">
                   <span class="channel-label font-poppins text-muted small d-block">Nosso Endereço</span>
-                  <strong class="channel-value font-poppins d-block">ADEVGC - Assembleia de Deus</strong>
-                  <span class="text-muted small d-block mb-2">Grande Colorado, Sobradinho – DF</span>
+                  <strong class="channel-value font-poppins d-block">{{ localizacaoNome }}</strong>
+                  <span class="text-muted small d-block mb-2">{{ localizacaoCidade }}</span>
                   <a [href]="mapsUrl" target="_blank" rel="noopener noreferrer"
                     class="btn-como-chegar-outline font-poppins btn-sm" title="Abrir no Google Maps">
                     <i class="fa-solid fa-diamond-turn-right me-1"></i>
@@ -90,17 +90,25 @@
                 <div class="flex-grow-1 min-w-0">
                   <span class="channel-label font-poppins text-muted small d-block">Redes Sociais</span>
                   <strong class="channel-value font-poppins d-block mb-2">&#64;adevgrandecolorado</strong>
-                  <div class="d-flex align-items-center gap-2">
-                    <a [href]="instagramUrl" target="_blank" rel="noopener noreferrer"
-                      class="btn-social-chip btn-instagram" title="Instagram da ADEV">
-                      <i class="fa-brands fa-instagram me-1"></i>
-                      <span>Instagram</span>
-                    </a>
-                    <a [href]="youtubeUrl" target="_blank" rel="noopener noreferrer" class="btn-social-chip btn-youtube"
-                      title="YouTube da ADEV">
-                      <i class="fa-brands fa-youtube me-1"></i>
-                      <span>YouTube</span>
-                    </a>
+                  <div class="d-flex align-items-center flex-wrap gap-2">
+                    @for (rede of redesSociais(); track rede.id) {
+                      <a [href]="rede.url" target="_blank" rel="noopener noreferrer"
+                        class="btn-social-chip" [title]="rede.nome">
+                        <i [class]="rede.icone" class="me-1"></i>
+                        <span>{{ rede.nome }}</span>
+                      </a>
+                    } @empty {
+                      <a [href]="instagramUrl" target="_blank" rel="noopener noreferrer"
+                        class="btn-social-chip btn-instagram" title="Instagram da ADEV">
+                        <i class="fa-brands fa-instagram me-1"></i>
+                        <span>Instagram</span>
+                      </a>
+                      <a [href]="youtubeUrl" target="_blank" rel="noopener noreferrer" class="btn-social-chip btn-youtube"
+                        title="YouTube da ADEV">
+                        <i class="fa-brands fa-youtube me-1"></i>
+                        <span>YouTube</span>
+                      </a>
+                    }
                   </div>
                 </div>
               </div>

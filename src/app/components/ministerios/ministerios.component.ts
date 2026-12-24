@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, effect, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { environment } from '../../../environments/environment';
+import { SitePublicoService } from '../../services/site-publico.service';
 
 export interface Ministerio {
   id: string;
@@ -20,10 +21,39 @@ export interface Ministerio {
   templateUrl: './ministerios.component.html',
   styleUrl: './ministerios.component.scss'
 })
-export class MinisteriosComponent {
+export class MinisteriosComponent implements OnInit {
+  private sitePublicoService = inject(SitePublicoService);
   categoriaAtiva: 'todos' | 'geracoes' | 'ministerios' = 'todos';
 
-  readonly whatsappNumero = environment.whatsappNumero;
+  whatsappNumero = environment.whatsappNumero;
+
+  constructor() {
+    effect(() => {
+      const dados = this.sitePublicoService.dados();
+      if (!dados) return;
+
+      if (dados.informacoes?.whatsappNumero) {
+        this.whatsappNumero = dados.informacoes.whatsappNumero;
+      }
+
+      if (dados.ministerios.length > 0) {
+        this.ministerios = dados.ministerios.map((m) => ({
+          id: m.id,
+          nome: m.nome,
+          categoria: m.categoria === 1 ? 'geracoes' : 'ministerios',
+          categoriaBadge: m.categoriaBadge,
+          icone: m.icone,
+          encontros: m.encontros,
+          lider: m.lider,
+          descricao: m.descricao,
+        }));
+      }
+    });
+  }
+
+  ngOnInit(): void {
+    this.sitePublicoService.carregar();
+  }
 
   ministerios: Ministerio[] = [
     {

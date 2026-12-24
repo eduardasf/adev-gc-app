@@ -1,5 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, effect, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { SitePublicoService } from '../../services/site-publico.service';
 
 export interface HorarioCulto {
   dia: string;
@@ -29,7 +30,35 @@ export interface EventoIgreja {
   styleUrl: './eventos.component.scss',
 })
 export class EventosComponent implements OnInit {
+  private sitePublicoService = inject(SitePublicoService);
   abaAtiva: 'todos' | 'horarios' | 'eventos' = 'todos';
+
+  constructor() {
+    effect(() => {
+      const dados = this.sitePublicoService.dados();
+      if (!dados) return;
+
+      this.horarios = dados.horariosFixos.map((h) => ({
+        dia: h.diaSemanaSigla ?? '',
+        frequencia: h.frequencia,
+        titulo: h.titulo,
+        horario: h.horario,
+        descricao: h.descricao,
+        aberto: false,
+      }));
+
+      this.eventos = dados.eventosEspeciais.map((ev) => ({
+        data: ev.dia ?? '',
+        mes: ev.mes ?? '',
+        frequencia: ev.frequencia,
+        titulo: ev.titulo,
+        horario: ev.horario,
+        descricao: ev.descricao,
+        destaque: ev.destaque,
+        aberto: false,
+      }));
+    });
+  }
 
   // Horários Fixos da Semana
   horarios: HorarioCulto[] = [
@@ -107,6 +136,7 @@ export class EventosComponent implements OnInit {
   ];
 
   ngOnInit(): void {
+    this.sitePublicoService.carregar();
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }

@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject, OnInit } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { SitePublicoService } from '../../../services/site-publico.service';
 
 export interface NavLink {
   label: string;
@@ -14,9 +15,16 @@ export interface NavLink {
   templateUrl: './anonimo.component.html',
   styleUrl: './anonimo.component.scss',
 })
-export class AnonimoComponent {
+export class AnonimoComponent implements OnInit {
+  private sitePublicoService = inject(SitePublicoService);
+
   isMenuOpen = false;
   currentYear: number = new Date().getFullYear();
+
+  dadosSite = this.sitePublicoService.dados;
+  redesSociais = computed(() => this.dadosSite()?.redesSociais ?? []);
+  horariosFooter = computed(() => this.dadosSite()?.horariosFooter ?? []);
+  informacoes = computed(() => this.dadosSite()?.informacoes);
 
   navLinks: NavLink[] = [
     { label: 'Início', path: '/', exact: true },
@@ -26,6 +34,10 @@ export class AnonimoComponent {
     { label: 'Contribua', path: '/contribua' },
     { label: 'Contato', path: '/contato' },
   ];
+
+  ngOnInit(): void {
+    this.sitePublicoService.carregar();
+  }
 
   toggleMenu(): void {
     this.isMenuOpen = !this.isMenuOpen;
