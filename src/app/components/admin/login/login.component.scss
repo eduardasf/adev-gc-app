@@ -1,0 +1,118 @@
+$navy_blue: #0e2032;
+$yellow: #f9a728;
+
+.login-page {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(249, 167, 40, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 88% 82%, rgba(14, 32, 50, 0.06) 0%, transparent 50%),
+    #f6f6f6;
+  overflow: hidden;
+}
+
+.login-waves {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.login-card {
+  max-width: 440px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 16px 40px rgba(14, 32, 50, 0.12);
+  z-index: 1;
+}
+
+.login-card-accent {
+  height: 5px;
+  background: linear-gradient(90deg, $navy_blue 0%, $yellow 100%);
+}
+
+.login-logo {
+  width: 44px;
+  height: auto;
+  object-fit: contain;
+}
+
+.login-brand-divider {
+  width: 2px;
+  height: 32px;
+  background: linear-gradient(
+    180deg,
+    rgba(14, 32, 50, 0.15) 0%,
+    $navy_blue 50%,
+    rgba(14, 32, 50, 0.15) 100%
+  );
+  border-radius: 2px;
+}
+
+.login-brand-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: $navy_blue;
+  letter-spacing: 0.04em;
+}
+
+.login-brand-subtitle {
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: $navy_blue;
+  letter-spacing: 0.14em;
+  opacity: 0.8;
+  margin-top: 2px;
+}
+
+.form-label {
+  color: $navy_blue;
+}
+
+.form-control:focus {
+  border-color: $yellow;
+  box-shadow: 0 0 0 0.2rem rgba(249, 167, 40, 0.2);
+}
+
+.btn-toggle-senha {
+  border-color: #dee2e6;
+  color: #6c757d;
+
+  &:hover {
+    background-color: #f8f9fa;
+    color: $navy_blue;
+  }
+}
+
+.btn-adev {
+  background-color: $navy_blue;
+  color: #ffffff;
+  padding: 0.68rem 1.25rem;
+  border-radius: 10px;
+  border: none;
+  letter-spacing: 0.04em;
+  transition: all 0.22s ease;
+
+  &:hover:not(:disabled) {
+    background-color: $yellow;
+    color: $navy_blue;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(249, 167, 40, 0.3);
+  }
+
+  &:disabled {
+    opacity: 0.7;
+  }
+}
+
+.back-link {
+  color: rgba(14, 32, 50, 0.65);
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: $yellow;
+  }
+}

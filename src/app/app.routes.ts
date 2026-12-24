@@ -6,6 +6,9 @@ import { EventosComponent } from './components/eventos/eventos.component';
 import { MinisteriosComponent } from './components/ministerios/ministerios.component';
 import { ContribuaComponent } from './components/contribua/contribua.component';
 import { ContatoComponent } from './components/contato/contato.component';
+import { LoginComponent } from './components/admin/login/login.component';
+import { PainelComponent } from './components/admin/painel/painel.component';
+import { authGuard, guestGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -44,6 +47,18 @@ export const routes: Routes = [
         title: 'Contato e Localização | ADEV Grande Colorado',
       },
     ],
+  },
+  {
+    path: 'admin/login',
+    component: LoginComponent,
+    canActivate: [guestGuard],
+    title: 'Login Administrativo | ADEV Grande Colorado',
+  },
+  {
+    path: 'admin',
+    component: PainelComponent,
+    canActivate: [authGuard],
+    title: 'Painel Administrativo | ADEV Grande Colorado',
   },
 ];
 

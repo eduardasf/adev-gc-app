@@ -1,0 +1,22 @@
+<div class="container py-5">
+  <div class="card shadow-sm border-0">
+    <div class="card-body p-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+      <div>
+        <span class="badge bg-primary mb-2">{{ authService.usuarioLogado()?.perfil }}</span>
+        <h1 class="h4 fw-bold mb-1">
+          Olá, {{ authService.usuarioLogado()?.nome }}!
+        </h1>
+        <p class="text-muted small mb-0">
+          Logado como {{ authService.usuarioLogado()?.email }}
+        </p>
+      </div>
+
+      <div class="d-flex gap-2">
+        <a routerLink="/" class="btn btn-outline-secondary btn-sm">Ver site</a>
+        <button type="button" class="btn btn-danger btn-sm" (click)="sair()">
+          Sair
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

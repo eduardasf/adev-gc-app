@@ -1,0 +1,63 @@
+import { HttpClient } from "@angular/common/http";
+import { computed, inject, Injectable, signal } from "@angular/core";
+import { Router } from "@angular/router";
+import { environment } from "../../environments/environment";
+import { LoginRequest, LoginResponse, UsuarioLogado } from "../models/auth.models";
+import { Observable, tap } from "rxjs";
+
+@Injectable({
+    providedIn: 'root',
+})
+export class AuthService {
+    private http = inject(HttpClient);
+    private router = inject(Router);
+
+    private readonly apiUrl = `${environment.apiUrl}/auth`;
+    private readonly TOKEN_KEY = "adev_gc_token";
+    private readonly USER_KEY = "adev_gc_user";
+
+    private _usuarioLogado = signal<UsuarioLogado | null>(this.carregarUsuarioDoStorage());
+
+
+    readonly usuarioLogado = this._usuarioLogado.asReadonly();
+    readonly estaLogado = computed(() => this._usuarioLogado() !== null && !!this.obterToken());
+    readonly ehAdministrador = computed(() => this._usuarioLogado()?.perfil == "Administrador");
+
+    login(dados: LoginRequest): Observable<LoginResponse> {
+        return this.http.post<LoginResponse>(`${this.apiUrl}/login`, dados).pipe(
+            tap((resposta) => {
+                localStorage.setItem(this.TOKEN_KEY, resposta.token);
+
+                const usuario: UsuarioLogado = {
+                    nome: resposta.nome,
+                    email: resposta.email,
+                    perfil: resposta.perfil,
+                };
+                localStorage.setItem(this.USER_KEY, JSON.stringify(usuario));
+
+                this._usuarioLogado.set(usuario);
+            }));
+    }
+
+    logout(): void {
+        localStorage.removeItem(this.TOKEN_KEY);
+        localStorage.removeItem(this.USER_KEY);
+        this._usuarioLogado.set(null);
+        this.router.navigate(['/admin/login']);
+    }
+
+    obterToken(): string | null {
+        return localStorage.getItem(this.TOKEN_KEY);
+    }
+
+    private carregarUsuarioDoStorage(): UsuarioLogado | null {
+        const json = localStorage.getItem(this.USER_KEY);
+        if (!json) return null;
+
+        try {
+            return JSON.parse(json) as UsuarioLogado;
+        } catch {
+            return null;
+        }
+    }
+}

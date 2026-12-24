@@ -803,5 +803,18 @@ $gray: #f6f6f6;
       color: rgba(255, 255, 255, 0.5);
       font-size: 0.8rem;
     }
+
+    .footer-admin-link {
+      color: rgba(255, 255, 255, 0.55);
+      font-size: 0.78rem;
+      text-decoration: none;
+      padding-left: 0.75rem;
+      border-left: 1px solid rgba(255, 255, 255, 0.16);
+      transition: color 0.2s ease;
+
+      &:hover {
+        color: $yellow;
+      }
+    }
   }
 }
