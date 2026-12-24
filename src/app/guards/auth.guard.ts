@@ -23,3 +23,27 @@ export const guestGuard: CanActivateFn = () => {
 
   return true;
 };
+
+export const adminOnlyGuard: CanActivateFn = () => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
+
+  if (authService.ehAdministrador()) {
+    return true;
+  }
+
+  return router.createUrlTree(['/admin']);
+};
+
+export function permissaoGuard(modulo: string): CanActivateFn {
+  return () => {
+    const authService = inject(AuthService);
+    const router = inject(Router);
+
+    if (authService.temPermissao(modulo)) {
+      return true;
+    }
+
+    return router.createUrlTree(['/admin']);
+  };
+}

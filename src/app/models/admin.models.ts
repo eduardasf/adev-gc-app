@@ -1,0 +1,180 @@
+export type TipoEvento = 1 | 2; // 1 = ProgramacaoRecorrente, 2 = EventoPontual
+export type CategoriaMinisterio = 1 | 2; // 1 = Geracoes, 2 = Ministerios
+
+export interface EventoDto {
+  id: string;
+  tipo: TipoEvento;
+  titulo: string;
+  horario: string;
+  frequencia: string;
+  diaSemanaSigla?: string | null;
+  dataEvento?: string | null;
+  dia?: string | null;
+  mes?: string | null;
+  descricao: string;
+  destaque: boolean;
+  exibirNoFooter: boolean;
+  ordem: number;
+  ativo: boolean;
+}
+
+export interface SalvarEventoRequest {
+  tipo: TipoEvento;
+  titulo: string;
+  horario: string;
+  frequencia: string;
+  diaSemanaSigla?: string | null;
+  dataEvento?: string | null;
+  dia?: string | null;
+  mes?: string | null;
+  descricao: string;
+  destaque: boolean;
+  exibirNoFooter: boolean;
+  ordem: number;
+  ativo: boolean;
+}
+
+export interface InformacaoIgrejaDto {
+  localizacaoNome: string;
+  localizacaoCidade: string;
+  mapsUrl: string;
+  whatsappNumero: string;
+  whatsappFormatado: string;
+  whatsappMensagemOracao: string;
+  telefoneFixo: string;
+  telefoneFixoFormatado: string;
+  sobreTitulo: string;
+  sobreSubtitulo: string;
+  sobreHistoriaTitulo: string;
+  sobreConteudo: string;
+  pixChave: string;
+  pixTipoChave: string;
+  pixBanco: string;
+  pixAgencia: string;
+  pixConta: string;
+  pixTitular: string;
+  atualizadoEm?: string;
+}
+
+export interface RedeSocialDto {
+  id: string;
+  nome: string;
+  url: string;
+  icone: string;
+  ordem: number;
+  ativo: boolean;
+}
+
+export interface SalvarRedeSocialRequest {
+  nome: string;
+  url: string;
+  icone: string;
+  ordem: number;
+  ativo: boolean;
+}
+
+export interface MinisterioDto {
+  id: string;
+  nome: string;
+  categoria: CategoriaMinisterio;
+  categoriaBadge: string;
+  icone: string;
+  encontros: string;
+  lider: string;
+  descricao: string;
+  ordem: number;
+  ativo: boolean;
+}
+
+export interface SalvarMinisterioRequest {
+  nome: string;
+  categoria: CategoriaMinisterio;
+  categoriaBadge: string;
+  icone: string;
+  encontros: string;
+  lider: string;
+  descricao: string;
+  ordem: number;
+  ativo: boolean;
+}
+
+export interface MembroEquipeDto {
+  id: string;
+  nome: string;
+  cargo: string;
+  departamento: string;
+  fotoUrl: string;
+  descricao: string;
+  ordem: number;
+  ativo: boolean;
+}
+
+export interface SalvarMembroEquipeRequest {
+  nome: string;
+  cargo: string;
+  departamento: string;
+  fotoUrl: string;
+  descricao: string;
+  ordem: number;
+  ativo: boolean;
+}
+
+export interface AnotacaoCalendarioDto {
+  id: string;
+  titulo: string;
+  descricao: string;
+  data: string;
+  cor: string;
+  criadoPorNome: string;
+  criadoEm: string;
+}
+
+export interface SalvarAnotacaoCalendarioRequest {
+  titulo: string;
+  descricao: string;
+  data: string;
+  cor: string;
+}
+
+export interface UsuarioAdminDto {
+  id: string;
+  nome: string;
+  email: string;
+  perfil: 'Administrador' | 'Editor';
+  permissoes: string[];
+  ativo: boolean;
+  dataCriacao: string;
+  dataDesativacao?: string | null;
+}
+
+export interface CriarUsuarioRequest {
+  nome: string;
+  email: string;
+  senha: string;
+  perfil: 1 | 2;
+  permissoes: string[];
+}
+
+export interface AtualizarUsuarioRequest {
+  nome: string;
+  email: string;
+  perfil: 1 | 2;
+  permissoes: string[];
+}
+
+export interface SitePublicoResponse {
+  informacoes: InformacaoIgrejaDto | null;
+  horariosFixos: EventoDto[];
+  horariosFooter: EventoDto[];
+  eventosEspeciais: EventoDto[];
+  redesSociais: RedeSocialDto[];
+  ministerios: MinisterioDto[];
+}
+
+export const MODULOS_PERMISSAO = [
+  { chave: 'eventos', label: 'Eventos e Horários' },
+  { chave: 'informacoes', label: 'Informações, Sobre e Contribua' },
+  { chave: 'redes-sociais', label: 'Redes Sociais' },
+  { chave: 'ministerios', label: 'Ministérios' },
+  { chave: 'pessoas', label: 'Pessoas da Igreja' },
+] as const;
