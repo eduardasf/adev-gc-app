@@ -56,6 +56,15 @@ export class AuthService {
     return this.http.put<{ mensagem: string }>(`${this.apiUrl}/alterar-senha`, dados);
   }
 
+  atualizarDadosSessao(dados: Partial<UsuarioLogado>): void {
+    const atual = this._usuarioLogado();
+    if (!atual) return;
+
+    const atualizado: UsuarioLogado = { ...atual, ...dados };
+    localStorage.setItem(this.USER_KEY, JSON.stringify(atualizado));
+    this._usuarioLogado.set(atualizado);
+  }
+
   logout(): void {
     localStorage.removeItem(this.TOKEN_KEY);
     localStorage.removeItem(this.USER_KEY);

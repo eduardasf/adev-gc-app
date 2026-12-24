@@ -1,17 +1,25 @@
-<div class="admin-shell d-flex min-vh-100">
+<div class="admin-shell d-flex min-vh-100 position-relative">
+  <!-- Ondas decorativas sutis no mesmo estilo do site público -->
+  <div class="admin-waves-bg" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M-100 180 C 260 80, 560 280, 920 140 C 1220 30, 1380 160, 1600 100" stroke="rgba(249, 167, 40, 0.14)" stroke-width="1.5" />
+      <path d="M-100 700 C 340 600, 700 800, 1100 680 C 1340 600, 1480 720, 1600 670" stroke="rgba(249, 167, 40, 0.12)" stroke-width="1.5" />
+    </svg>
+  </div>
+
   @if (sidebarAberta()) {
     <div class="sidebar-backdrop d-lg-none" (click)="fecharSidebar()"></div>
   }
 
   <!-- Sidebar Lateral -->
   <aside class="admin-sidebar d-flex flex-column" [class.open]="sidebarAberta()">
-    <div class="sidebar-header d-flex align-items-center justify-content-between px-4 py-3">
-      <a routerLink="/admin" class="d-flex align-items-center gap-2 text-decoration-none" (click)="fecharSidebar()">
+    <div class="sidebar-header d-flex align-items-center justify-content-between px-4 py-4">
+      <a routerLink="/admin" class="d-flex align-items-center gap-3 text-decoration-none" (click)="fecharSidebar()">
         <img src="assets/img/logo-branca.png" alt="Logo ADEV" class="sidebar-logo" />
         <div class="sidebar-divider"></div>
         <div class="lh-1">
           <span class="d-block text-white fw-bold font-poppins sidebar-title">ADEV</span>
-          <span class="d-block text-white-50 font-poppins sidebar-subtitle">ADMINISTRAÇÃO</span>
+          <span class="d-block text-white-50 font-poppins sidebar-subtitle">GRANDE COLORADO</span>
         </div>
       </a>
 
@@ -20,17 +28,41 @@
       </button>
     </div>
 
-    <nav class="sidebar-nav flex-grow-1 px-3 py-3 overflow-y-auto">
-      <ul class="nav flex-column gap-1">
-        @for (item of itensVisiveis(); track item.rota) {
+    <nav class="sidebar-nav flex-grow-1 px-3 py-2 overflow-y-auto">
+      <div class="sidebar-section-label">VISÃO GERAL</div>
+      <ul class="nav flex-column gap-1 mb-3">
+        @for (item of itensPrincipal(); track item.rota) {
           <li class="nav-item">
-            <a
-              [routerLink]="item.rota"
-              routerLinkActive="active"
-              [routerLinkActiveOptions]="{ exact: !!item.exato }"
-              class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3"
-              (click)="fecharSidebar()"
-            >
+            <a [routerLink]="item.rota" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: !!item.exato }"
+              class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3" (click)="fecharSidebar()">
+              <i [class]="item.icone" class="sidebar-icon"></i>
+              <span>{{ item.label }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+
+      @if (itensConteudo().length > 0) {
+        <div class="sidebar-section-label">CONTEÚDO DO SITE</div>
+        <ul class="nav flex-column gap-1 mb-3">
+          @for (item of itensConteudo(); track item.rota) {
+            <li class="nav-item">
+              <a [routerLink]="item.rota" routerLinkActive="active"
+                class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3" (click)="fecharSidebar()">
+                <i [class]="item.icone" class="sidebar-icon"></i>
+                <span>{{ item.label }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+
+      <div class="sidebar-section-label">CONTA E ACESSO</div>
+      <ul class="nav flex-column gap-1">
+        @for (item of itensSistema(); track item.rota) {
+          <li class="nav-item">
+            <a [routerLink]="item.rota" routerLinkActive="active"
+              class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3" (click)="fecharSidebar()">
               <i [class]="item.icone" class="sidebar-icon"></i>
               <span>{{ item.label }}</span>
             </a>
@@ -39,41 +71,46 @@
       </ul>
     </nav>
 
-    <div class="sidebar-footer p-3 border-top border-white border-opacity-10">
+    <div class="sidebar-footer p-3">
       <a routerLink="/" class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3 mb-2">
-        <i class="fa-solid fa-globe sidebar-icon"></i>
+        <i class="fa-solid fa-arrow-up-right-from-square sidebar-icon"></i>
         <span>Ver Site Público</span>
       </a>
       <button type="button" class="sidebar-link sidebar-logout w-100 border-0 d-flex align-items-center gap-3 px-3 py-2 rounded-3" (click)="sair()">
         <i class="fa-solid fa-right-from-bracket sidebar-icon"></i>
-        <span>Sair</span>
+        <span>Encerrar Sessão</span>
       </button>
     </div>
   </aside>
 
   <!-- Área Principal -->
-  <div class="admin-main flex-grow-1 d-flex flex-column min-w-0">
-    <header class="admin-topbar bg-white border-bottom px-3 px-md-4 py-3 d-flex align-items-center justify-content-between">
+  <div class="admin-main flex-grow-1 d-flex flex-column min-w-0 position-relative">
+    <header class="admin-topbar px-3 px-md-4 py-3 d-flex align-items-center justify-content-between">
       <div class="d-flex align-items-center gap-3">
-        <button type="button" class="btn btn-outline-secondary btn-sm d-lg-none" (click)="alternarSidebar()" aria-label="Abrir menu">
+        <button type="button" class="btn-mobile-menu d-lg-none" (click)="alternarSidebar()" aria-label="Abrir menu">
           <i class="fa-solid fa-bars"></i>
         </button>
         <div>
-          <span class="fw-semibold text-dark d-block lh-sm">Painel Administrativo</span>
-          <small class="text-muted">ADEV Grande Colorado</small>
+          <span class="topbar-title font-poppins d-block">Painel Administrativo</span>
+          <span class="topbar-sub d-none d-sm-block">Gestão de Conteúdo &bull; ADEV Grande Colorado</span>
         </div>
       </div>
 
       <div class="d-flex align-items-center gap-3">
         <div class="text-end d-none d-sm-block">
-          <span class="d-block fw-semibold small text-dark">{{ authService.usuarioLogado()?.nome }}</span>
-          <span class="badge badge-perfil">{{ authService.usuarioLogado()?.perfil }}</span>
+          <span class="d-block fw-semibold small text-dark font-poppins">{{ authService.usuarioLogado()?.nome }}</span>
+          <span class="badge-perfil">{{ authService.usuarioLogado()?.perfil }}</span>
+        </div>
+        <div class="user-avatar font-poppins" [title]="authService.usuarioLogado()?.nome">
+          {{ iniciaisUsuario() }}
         </div>
       </div>
     </header>
 
-    <main class="admin-content flex-grow-1 p-3 p-md-4">
-      <router-outlet></router-outlet>
+    <main class="admin-content flex-grow-1 p-3 p-md-4 p-xl-5">
+      <div class="admin-container">
+        <router-outlet></router-outlet>
+      </div>
     </main>
   </div>
 </div>

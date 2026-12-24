@@ -9,44 +9,45 @@ import {
 } from '../../../models/admin.models';
 import { AdminService } from '../../../services/admin.service';
 import { AuthService } from '../../../services/auth.service';
+import { OpcoesService } from '../../../services/opcoes.service';
+import { AdevSelectComponent } from '../../../shared/adev-select/adev-select.component';
+import { ConfirmModalComponent } from '../../../shared/confirm-modal/confirm-modal.component';
 
 interface DiaCalendario {
   numero: number;
   dataIso: string;
   ehHoje: boolean;
   anotacoes: AnotacaoCalendarioDto[];
+  eventos: EventoDto[];
 }
 
 @Component({
-  selector: 'app-painel',
-  standalone: true,
-  imports: [CommonModule, RouterLink, ReactiveFormsModule],
-  templateUrl: './painel.component.html',
-  styleUrl: './painel.component.scss',
+    selector: 'app-painel',
+    imports: [CommonModule, RouterLink, ReactiveFormsModule, ConfirmModalComponent, AdevSelectComponent],
+    templateUrl: './painel.component.html',
+    styleUrl: './painel.component.scss'
 })
 export class PainelComponent implements OnInit {
   private adminService = inject(AdminService);
   private fb = inject(FormBuilder);
   authService = inject(AuthService);
+  opcoesService = inject(OpcoesService);
 
   informacoes = signal<InformacaoIgrejaDto | null>(null);
   eventos = signal<EventoDto[]>([]);
   anotacoes = signal<AnotacaoCalendarioDto[]>([]);
+  carregando = signal(true);
 
   hoje = new Date();
   anoAtual = signal(this.hoje.getFullYear());
-  mesAtual = signal(this.hoje.getMonth() + 1); // 1..12
+  mesAtual = signal(this.hoje.getMonth() + 1);
   diaSelecionadoIso = signal<string>(this.formatarIso(this.hoje));
+
+  modalAberto = signal(false);
   editandoId = signal<string | null>(null);
   salvandoAnotacao = signal(false);
-
-  readonly coresDisponiveis = [
-    { valor: '#f9a728', nome: 'Dourado' },
-    { valor: '#0e2032', nome: 'Azul Marinho' },
-    { valor: '#198754', nome: 'Verde' },
-    { valor: '#dc3545', nome: 'Vermelho' },
-    { valor: '#6f42c1', nome: 'Roxo' },
-  ];
+  itemParaExcluir = signal<AnotacaoCalendarioDto | null>(null);
+  feedback = signal<{ tipo: 'sucesso' | 'erro'; texto: string } | null>(null);
 
   formAnotacao = this.fb.nonNullable.group({
     titulo: ['', [Validators.required, Validators.maxLength(150)]],
@@ -54,6 +55,21 @@ export class PainelComponent implements OnInit {
     data: [this.formatarIso(this.hoje), [Validators.required]],
     cor: ['#f9a728', [Validators.required]],
   });
+
+  saudacao = computed(() => {
+    const hora = new Date().getHours();
+    if (hora < 12) return 'Bom dia';
+    if (hora < 18) return 'Boa tarde';
+    return 'Boa noite';
+  });
+
+  dataHojeFormatada = computed(() =>
+    this.hoje.toLocaleDateString('pt-BR', {
+      weekday: 'long',
+      day: '2-digit',
+      month: 'long',
+    })
+  );
 
   nomeMesAtual = computed(() => {
     const data = new Date(this.anoAtual(), this.mesAtual() - 1, 1);
@@ -71,6 +87,7 @@ export class PainelComponent implements OnInit {
     const totalDias = new Date(ano, mes, 0).getDate();
     const hojeIso = this.formatarIso(this.hoje);
     const listaAnotacoes = this.anotacoes();
+    const listaEventos = this.eventos().filter((e) => e.ativo && e.tipo === 2 && e.dataEvento);
 
     return Array.from({ length: totalDias }, (_, idx) => {
       const numero = idx + 1;
@@ -80,6 +97,7 @@ export class PainelComponent implements OnInit {
         dataIso,
         ehHoje: dataIso === hojeIso,
         anotacoes: listaAnotacoes.filter((a) => a.data.slice(0, 10) === dataIso),
+        eventos: listaEventos.filter((e) => e.dataEvento?.slice(0, 10) === dataIso),
       };
     });
   });
@@ -88,8 +106,14 @@ export class PainelComponent implements OnInit {
     this.anotacoes().filter((a) => a.data.slice(0, 10) === this.diaSelecionadoIso())
   );
 
+  eventosDoDiaSelecionado = computed(() =>
+    this.eventos().filter(
+      (e) => e.ativo && e.tipo === 2 && e.dataEvento?.slice(0, 10) === this.diaSelecionadoIso()
+    )
+  );
+
   proximosEventos = computed(() =>
-    this.eventos().filter((e) => e.ativo).slice(0, 5)
+    this.eventos().filter((e) => e.ativo).slice(0, 6)
   );
 
   ngOnInit(): void {
@@ -98,8 +122,13 @@ export class PainelComponent implements OnInit {
   }
 
   carregarDadosDashboard(): void {
+    this.carregando.set(true);
     this.adminService.obterInformacoes().subscribe({
-      next: (info) => this.informacoes.set(info),
+      next: (info) => {
+        this.informacoes.set(info);
+        this.carregando.set(false);
+      },
+      error: () => this.carregando.set(false),
     });
 
     this.adminService.listarEventos().subscribe({
@@ -134,11 +163,22 @@ export class PainelComponent implements OnInit {
 
   selecionarDia(dataIso: string): void {
     this.diaSelecionadoIso.set(dataIso);
-    this.cancelarEdicao();
-    this.formAnotacao.patchValue({ data: dataIso });
   }
 
-  editarAnotacao(anotacao: AnotacaoCalendarioDto): void {
+  abrirModalNovaAnotacao(dataIso?: string): void {
+    const dataAlvo = dataIso ?? this.diaSelecionadoIso();
+    this.diaSelecionadoIso.set(dataAlvo);
+    this.editandoId.set(null);
+    this.formAnotacao.reset({
+      titulo: '',
+      descricao: '',
+      data: dataAlvo,
+      cor: '#f9a728',
+    });
+    this.modalAberto.set(true);
+  }
+
+  abrirModalEditarAnotacao(anotacao: AnotacaoCalendarioDto): void {
     this.editandoId.set(anotacao.id);
     this.formAnotacao.patchValue({
       titulo: anotacao.titulo,
@@ -146,16 +186,12 @@ export class PainelComponent implements OnInit {
       data: anotacao.data.slice(0, 10),
       cor: anotacao.cor,
     });
+    this.modalAberto.set(true);
   }
 
-  cancelarEdicao(): void {
+  fecharModal(): void {
+    this.modalAberto.set(false);
     this.editandoId.set(null);
-    this.formAnotacao.reset({
-      titulo: '',
-      descricao: '',
-      data: this.diaSelecionadoIso(),
-      cor: '#f9a728',
-    });
   }
 
   salvarAnotacao(): void {
@@ -175,24 +211,41 @@ export class PainelComponent implements OnInit {
     operacao$.subscribe({
       next: () => {
         this.salvandoAnotacao.set(false);
-        this.cancelarEdicao();
+        this.fecharModal();
         this.carregarAnotacoes();
+        this.mostrarFeedback('sucesso', idEdicao ? 'Anotação atualizada com sucesso.' : 'Anotação interna criada com sucesso.');
       },
       error: () => {
         this.salvandoAnotacao.set(false);
+        this.mostrarFeedback('erro', 'Não foi possível salvar a anotação.');
       },
     });
   }
 
-  excluirAnotacao(id: string): void {
-    this.adminService.removerAnotacaoCalendario(id).subscribe({
+  solicitarExclusao(anotacao: AnotacaoCalendarioDto): void {
+    this.itemParaExcluir.set(anotacao);
+  }
+
+  confirmarExclusao(): void {
+    const item = this.itemParaExcluir();
+    if (!item) return;
+
+    this.adminService.removerAnotacaoCalendario(item.id).subscribe({
       next: () => {
-        if (this.editandoId() === id) {
-          this.cancelarEdicao();
-        }
+        this.itemParaExcluir.set(null);
         this.carregarAnotacoes();
+        this.mostrarFeedback('sucesso', 'Anotação removida.');
+      },
+      error: () => {
+        this.itemParaExcluir.set(null);
+        this.mostrarFeedback('erro', 'Erro ao excluir a anotação.');
       },
     });
+  }
+
+  private mostrarFeedback(tipo: 'sucesso' | 'erro', texto: string): void {
+    this.feedback.set({ tipo, texto });
+    setTimeout(() => this.feedback.set(null), 4000);
   }
 
   private formatarIso(data: Date): string {

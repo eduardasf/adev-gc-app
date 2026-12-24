@@ -1,22 +1,35 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CategoriaMinisterio, MinisterioDto } from '../../../models/admin.models';
 import { AdminService } from '../../../services/admin.service';
+import { OpcoesService } from '../../../services/opcoes.service';
+import { AdevSelectComponent } from '../../../shared/adev-select/adev-select.component';
+import { ConfirmModalComponent } from '../../../shared/confirm-modal/confirm-modal.component';
 
 @Component({
-  selector: 'app-ministerios-admin',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: './ministerios-admin.component.html',
+    selector: 'app-ministerios-admin',
+    imports: [CommonModule, ReactiveFormsModule, ConfirmModalComponent, AdevSelectComponent],
+    templateUrl: './ministerios-admin.component.html'
 })
 export class MinisteriosAdminComponent implements OnInit {
   private adminService = inject(AdminService);
   private fb = inject(FormBuilder);
+  opcoesService = inject(OpcoesService);
 
   ministerios = signal<MinisterioDto[]>([]);
+  filtro = signal<'todos' | 1 | 2>('todos');
+  modalAberto = signal(false);
   editandoId = signal<string | null>(null);
   salvando = signal(false);
+  itemParaExcluir = signal<MinisterioDto | null>(null);
+  feedback = signal<{ tipo: 'sucesso' | 'erro'; texto: string } | null>(null);
+
+  ministeriosFiltrados = computed(() => {
+    const f = this.filtro();
+    const lista = this.ministerios();
+    return f === 'todos' ? lista : lista.filter((m) => m.categoria === f);
+  });
 
   form = this.fb.nonNullable.group({
     nome: ['', [Validators.required]],
@@ -40,12 +53,7 @@ export class MinisteriosAdminComponent implements OnInit {
     });
   }
 
-  editar(m: MinisterioDto): void {
-    this.editandoId.set(m.id);
-    this.form.patchValue(m);
-  }
-
-  cancelar(): void {
+  abrirModalNovo(): void {
     this.editandoId.set(null);
     this.form.reset({
       nome: '',
@@ -58,6 +66,18 @@ export class MinisteriosAdminComponent implements OnInit {
       ordem: 1,
       ativo: true,
     });
+    this.modalAberto.set(true);
+  }
+
+  editar(m: MinisterioDto): void {
+    this.editandoId.set(m.id);
+    this.form.patchValue(m);
+    this.modalAberto.set(true);
+  }
+
+  fecharModal(): void {
+    this.modalAberto.set(false);
+    this.editandoId.set(null);
   }
 
   salvar(): void {
@@ -77,19 +97,40 @@ export class MinisteriosAdminComponent implements OnInit {
     req$.subscribe({
       next: () => {
         this.salvando.set(false);
-        this.cancelar();
+        this.fecharModal();
         this.carregar();
+        this.mostrarFeedback('sucesso', 'Ministério salvo e atualizado no site público!');
       },
-      error: () => this.salvando.set(false),
+      error: () => {
+        this.salvando.set(false);
+        this.mostrarFeedback('erro', 'Não foi possível salvar o ministério.');
+      },
     });
   }
 
-  remover(id: string): void {
-    this.adminService.removerMinisterio(id).subscribe({
+  solicitarExclusao(m: MinisterioDto): void {
+    this.itemParaExcluir.set(m);
+  }
+
+  confirmarExclusao(): void {
+    const item = this.itemParaExcluir();
+    if (!item) return;
+
+    this.adminService.removerMinisterio(item.id).subscribe({
       next: () => {
-        if (this.editandoId() === id) this.cancelar();
+        this.itemParaExcluir.set(null);
         this.carregar();
+        this.mostrarFeedback('sucesso', 'Ministério removido.');
+      },
+      error: () => {
+        this.itemParaExcluir.set(null);
+        this.mostrarFeedback('erro', 'Erro ao remover ministério.');
       },
     });
+  }
+
+  private mostrarFeedback(tipo: 'sucesso' | 'erro', texto: string): void {
+    this.feedback.set({ tipo, texto });
+    setTimeout(() => this.feedback.set(null), 4000);
   }
 }

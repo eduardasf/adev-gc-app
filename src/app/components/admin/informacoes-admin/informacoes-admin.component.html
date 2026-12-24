@@ -1,121 +1,158 @@
 <div class="d-flex flex-column gap-4">
   <div>
-    <h1 class="h4 fw-bold mb-1 font-poppins">Informações da Igreja, Sobre e Contribua</h1>
-    <p class="text-muted small mb-0">Todas as alterações são refletidas imediatamente na Home, Sobre, Contato, Contribua e Footer.</p>
+    <span class="admin-page-eyebrow">CONTEÚDO INSTITUCIONAL</span>
+    <h1 class="admin-page-title">Igreja, Sobre e Contribua</h1>
+    <p class="admin-page-subtitle">
+      Atualize localização, WhatsApp, telefone fixo, história da igreja e dados do Pix. Tudo reflete imediatamente no site.
+    </p>
   </div>
 
-  @if (mensagem()) {
-    <div class="alert alert-success py-2 small">{{ mensagem() }}</div>
+  @if (feedback(); as fb) {
+    <div [class]="fb.tipo === 'sucesso' ? 'admin-alert-success' : 'admin-alert-error'">
+      <i class="fa-solid" [class.fa-circle-check]="fb.tipo === 'sucesso'" [class.fa-circle-exclamation]="fb.tipo === 'erro'"></i>
+      <span>{{ fb.texto }}</span>
+    </div>
   }
-  @if (erro()) {
-    <div class="alert alert-danger py-2 small">{{ erro() }}</div>
+
+  @if (carregando()) {
+    <div class="admin-card text-center py-5 text-muted">
+      <div class="spinner-border text-warning mb-2" role="status"></div>
+      <p class="mb-0 small">Carregando informações...</p>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="salvar()" class="d-flex flex-column gap-4">
+      <!-- Localização e Contatos -->
+      <div class="admin-card">
+        <div class="d-flex align-items-center gap-3 mb-4">
+          <div class="admin-icon-circle"><i class="fa-solid fa-location-dot"></i></div>
+          <div>
+            <h2 class="h6 fw-bold font-poppins mb-0">Localização, WhatsApp e Telefone Fixo</h2>
+            <small class="text-muted">Exibidos na Tela Inicial, Contato, Contribua e Rodapé</small>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="admin-form-label">Nome da Localização</label>
+            <input type="text" class="form-control admin-input" formControlName="localizacaoNome" />
+          </div>
+          <div class="col-md-6">
+            <label class="admin-form-label">Cidade / Região</label>
+            <input type="text" class="form-control admin-input" formControlName="localizacaoCidade" />
+          </div>
+          <div class="col-12">
+            <label class="admin-form-label">Link do Google Maps</label>
+            <input type="url" class="form-control admin-input" formControlName="mapsUrl" />
+          </div>
+          <div class="col-md-4">
+            <label class="admin-form-label">WhatsApp</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light fw-semibold text-navy" style="border-radius: 12px 0 0 12px; border: 1.5px solid rgba(14, 32, 50, 0.12); border-right: 0;">+55</span>
+              <input
+                type="text"
+                class="form-control admin-input"
+                style="border-radius: 0 12px 12px 0 !important;"
+                formControlName="whatsapp"
+                placeholder="(61) 9 9999-9999"
+                (input)="aplicarMascara('whatsapp', $event)"
+              />
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="admin-form-label">Telefone Fixo</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light fw-semibold text-navy" style="border-radius: 12px 0 0 12px; border: 1.5px solid rgba(14, 32, 50, 0.12); border-right: 0;">+55</span>
+              <input
+                type="text"
+                class="form-control admin-input"
+                style="border-radius: 0 12px 12px 0 !important;"
+                formControlName="telefoneFixo"
+                placeholder="(61) 3333-3333"
+                (input)="aplicarMascara('telefoneFixo', $event)"
+              />
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="admin-form-label">Mensagem Padrão de Oração</label>
+            <input type="text" class="form-control admin-input" formControlName="whatsappMensagemOracao" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Sobre a Igreja -->
+      <div class="admin-card">
+        <div class="d-flex align-items-center gap-3 mb-4">
+          <div class="admin-icon-circle navy"><i class="fa-solid fa-church"></i></div>
+          <div>
+            <h2 class="h6 fw-bold font-poppins mb-0">Seção "Sobre a Igreja"</h2>
+            <small class="text-muted">O card "Conheça a nossa igreja" na Home exibe um recorte automático deste texto</small>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="admin-form-label">Título Principal</label>
+            <input type="text" class="form-control admin-input" formControlName="sobreTitulo" />
+          </div>
+          <div class="col-md-6">
+            <label class="admin-form-label">Subtítulo</label>
+            <input type="text" class="form-control admin-input" formControlName="sobreSubtitulo" />
+          </div>
+          <div class="col-12">
+            <label class="admin-form-label">Título da História</label>
+            <input type="text" class="form-control admin-input" formControlName="sobreHistoriaTitulo" />
+          </div>
+          <div class="col-12">
+            <label class="admin-form-label">Conteúdo Completo</label>
+            <textarea rows="7" class="form-control admin-textarea" formControlName="sobreConteudo"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contribua / Pix -->
+      <div class="admin-card">
+        <div class="d-flex align-items-center gap-3 mb-4">
+          <div class="admin-icon-circle success"><i class="fa-brands fa-pix"></i></div>
+          <div>
+            <h2 class="h6 fw-bold font-poppins mb-0">Contribua (Chave Pix e Conta Bancária)</h2>
+            <small class="text-muted">Refletido automaticamente na aba Contribua</small>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="admin-form-label">Chave Pix</label>
+            <input type="text" class="form-control admin-input" formControlName="pixChave" />
+          </div>
+          <div class="col-md-6">
+            <label class="admin-form-label">Tipo da Chave</label>
+            <app-select formControlName="pixTipoChave" [opcoes]="opcoesService.tiposChavePix()" />
+          </div>
+          <div class="col-md-4">
+            <label class="admin-form-label">Banco</label>
+            <input type="text" class="form-control admin-input" formControlName="pixBanco" />
+          </div>
+          <div class="col-md-4">
+            <label class="admin-form-label">Agência</label>
+            <input type="text" class="form-control admin-input" formControlName="pixAgencia" />
+          </div>
+          <div class="col-md-4">
+            <label class="admin-form-label">Conta</label>
+            <input type="text" class="form-control admin-input" formControlName="pixConta" />
+          </div>
+          <div class="col-12">
+            <label class="admin-form-label">Titular da Conta</label>
+            <input type="text" class="form-control admin-input" formControlName="pixTitular" />
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end">
+        <button type="submit" class="btn-yellow-solid" [disabled]="salvando()">
+          <i class="fa-solid fa-floppy-disk"></i>
+          <span>{{ salvando() ? 'SALVANDO...' : 'SALVAR TODAS AS INFORMAÇÕES' }}</span>
+        </button>
+      </div>
+    </form>
   }
-
-  <form [formGroup]="form" (ngSubmit)="salvar()" class="d-flex flex-column gap-4">
-    <!-- Localização e Contatos -->
-    <div class="card border-0 shadow-sm">
-      <div class="card-body">
-        <h2 class="h6 fw-bold mb-3">Localização, WhatsApp e Telefone Fixo</h2>
-        <div class="row g-3">
-          <div class="col-md-6">
-            <label class="form-label small fw-semibold">Nome da Localização</label>
-            <input type="text" class="form-control form-control-sm" formControlName="localizacaoNome" />
-          </div>
-          <div class="col-md-6">
-            <label class="form-label small fw-semibold">Cidade / Região</label>
-            <input type="text" class="form-control form-control-sm" formControlName="localizacaoCidade" />
-          </div>
-          <div class="col-12">
-            <label class="form-label small fw-semibold">Link do Google Maps</label>
-            <input type="url" class="form-control form-control-sm" formControlName="mapsUrl" />
-          </div>
-          <div class="col-md-4">
-            <label class="form-label small fw-semibold">WhatsApp (somente números com DDI)</label>
-            <input type="text" class="form-control form-control-sm" formControlName="whatsappNumero" />
-          </div>
-          <div class="col-md-4">
-            <label class="form-label small fw-semibold">WhatsApp Formatado</label>
-            <input type="text" class="form-control form-control-sm" formControlName="whatsappFormatado" />
-          </div>
-          <div class="col-md-4">
-            <label class="form-label small fw-semibold">Mensagem Padrão de Oração</label>
-            <input type="text" class="form-control form-control-sm" formControlName="whatsappMensagemOracao" />
-          </div>
-          <div class="col-md-6">
-            <label class="form-label small fw-semibold">Telefone Fixo (somente números com DDI)</label>
-            <input type="text" class="form-control form-control-sm" formControlName="telefoneFixo" />
-          </div>
-          <div class="col-md-6">
-            <label class="form-label small fw-semibold">Telefone Fixo Formatado</label>
-            <input type="text" class="form-control form-control-sm" formControlName="telefoneFixoFormatado" />
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Sobre a Igreja -->
-    <div class="card border-0 shadow-sm">
-      <div class="card-body">
-        <h2 class="h6 fw-bold mb-3">Seção "Sobre a Igreja"</h2>
-        <p class="text-muted small">O card "Conheça a nossa igreja" na tela inicial exibe automaticamente um breve recorte deste texto.</p>
-        <div class="row g-3">
-          <div class="col-md-6">
-            <label class="form-label small fw-semibold">Título Principal</label>
-            <input type="text" class="form-control form-control-sm" formControlName="sobreTitulo" />
-          </div>
-          <div class="col-md-6">
-            <label class="form-label small fw-semibold">Subtítulo</label>
-            <input type="text" class="form-control form-control-sm" formControlName="sobreSubtitulo" />
-          </div>
-          <div class="col-12">
-            <label class="form-label small fw-semibold">Título da História</label>
-            <input type="text" class="form-control form-control-sm" formControlName="sobreHistoriaTitulo" />
-          </div>
-          <div class="col-12">
-            <label class="form-label small fw-semibold">Conteúdo Completo</label>
-            <textarea rows="7" class="form-control form-control-sm" formControlName="sobreConteudo"></textarea>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Contribua / Pix -->
-    <div class="card border-0 shadow-sm">
-      <div class="card-body">
-        <h2 class="h6 fw-bold mb-3">Contribua (Chave Pix e Dados Bancários)</h2>
-        <div class="row g-3">
-          <div class="col-md-6">
-            <label class="form-label small fw-semibold">Chave Pix</label>
-            <input type="text" class="form-control form-control-sm" formControlName="pixChave" />
-          </div>
-          <div class="col-md-6">
-            <label class="form-label small fw-semibold">Tipo da Chave</label>
-            <input type="text" class="form-control form-control-sm" formControlName="pixTipoChave" />
-          </div>
-          <div class="col-md-4">
-            <label class="form-label small fw-semibold">Banco</label>
-            <input type="text" class="form-control form-control-sm" formControlName="pixBanco" />
-          </div>
-          <div class="col-md-4">
-            <label class="form-label small fw-semibold">Agência</label>
-            <input type="text" class="form-control form-control-sm" formControlName="pixAgencia" />
-          </div>
-          <div class="col-md-4">
-            <label class="form-label small fw-semibold">Conta</label>
-            <input type="text" class="form-control form-control-sm" formControlName="pixConta" />
-          </div>
-          <div class="col-12">
-            <label class="form-label small fw-semibold">Titular da Conta</label>
-            <input type="text" class="form-control form-control-sm" formControlName="pixTitular" />
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div>
-      <button type="submit" class="btn btn-dark" [disabled]="salvando()">
-        {{ salvando() ? 'Salvando...' : 'Salvar Todas as Informações' }}
-      </button>
-    </div>
-  </form>
 </div>

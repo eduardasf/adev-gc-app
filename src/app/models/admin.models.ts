@@ -171,6 +171,22 @@ export interface SitePublicoResponse {
   ministerios: MinisterioDto[];
 }
 
+export interface OpcaoSelect<T = string> {
+  valor: T;
+  label: string;
+}
+
+export interface OpcoesSistemaResponse {
+  tiposChavePix: OpcaoSelect<string>[];
+  tiposEvento: OpcaoSelect<number>[];
+  categoriasMinisterio: OpcaoSelect<number>[];
+  perfisUsuario: OpcaoSelect<number>[];
+  iconesRedesSociais: OpcaoSelect<string>[];
+  iconesMinisterios: OpcaoSelect<string>[];
+  coresCalendario: OpcaoSelect<string>[];
+  modulosPermissao: OpcaoSelect<string>[];
+}
+
 export const MODULOS_PERMISSAO = [
   { chave: 'eventos', label: 'Eventos e Horários' },
   { chave: 'informacoes', label: 'Informações, Sobre e Contribua' },

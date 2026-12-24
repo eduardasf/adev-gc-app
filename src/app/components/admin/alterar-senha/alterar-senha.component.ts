@@ -4,10 +4,9 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../../services/auth.service';
 
 @Component({
-  selector: 'app-alterar-senha',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: './alterar-senha.component.html',
+    selector: 'app-alterar-senha',
+    imports: [CommonModule, ReactiveFormsModule],
+    templateUrl: './alterar-senha.component.html'
 })
 export class AlterarSenhaComponent {
   private fb = inject(FormBuilder);

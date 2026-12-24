@@ -3,29 +3,27 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RedeSocialDto } from '../../../models/admin.models';
 import { AdminService } from '../../../services/admin.service';
+import { OpcoesService } from '../../../services/opcoes.service';
+import { AdevSelectComponent } from '../../../shared/adev-select/adev-select.component';
+import { ConfirmModalComponent } from '../../../shared/confirm-modal/confirm-modal.component';
 
 @Component({
-  selector: 'app-redes-sociais-admin',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: './redes-sociais-admin.component.html',
+    selector: 'app-redes-sociais-admin',
+    imports: [CommonModule, ReactiveFormsModule, ConfirmModalComponent, AdevSelectComponent],
+    templateUrl: './redes-sociais-admin.component.html'
 })
 export class RedesSociaisAdminComponent implements OnInit {
   private adminService = inject(AdminService);
   private fb = inject(FormBuilder);
+  opcoesService = inject(OpcoesService);
 
   redes = signal<RedeSocialDto[]>([]);
+  carregando = signal(true);
+  modalAberto = signal(false);
   editandoId = signal<string | null>(null);
   salvando = signal(false);
-
-  readonly iconesSugeridos = [
-    { nome: 'Instagram', classe: 'fa-brands fa-instagram' },
-    { nome: 'YouTube', classe: 'fa-brands fa-youtube' },
-    { nome: 'Facebook', classe: 'fa-brands fa-facebook-f' },
-    { nome: 'TikTok', classe: 'fa-brands fa-tiktok' },
-    { nome: 'Spotify', classe: 'fa-brands fa-spotify' },
-    { nome: 'Site / Link', classe: 'fa-solid fa-globe' },
-  ];
+  itemParaExcluir = signal<RedeSocialDto | null>(null);
+  feedback = signal<{ tipo: 'sucesso' | 'erro'; texto: string } | null>(null);
 
   form = this.fb.nonNullable.group({
     nome: ['', [Validators.required, Validators.maxLength(80)]],
@@ -40,17 +38,17 @@ export class RedesSociaisAdminComponent implements OnInit {
   }
 
   carregar(): void {
+    this.carregando.set(true);
     this.adminService.listarRedesSociais().subscribe({
-      next: (lista) => this.redes.set(lista),
+      next: (lista) => {
+        this.redes.set(lista);
+        this.carregando.set(false);
+      },
+      error: () => this.carregando.set(false),
     });
   }
 
-  editar(rede: RedeSocialDto): void {
-    this.editandoId.set(rede.id);
-    this.form.patchValue(rede);
-  }
-
-  cancelar(): void {
+  abrirModalNovo(): void {
     this.editandoId.set(null);
     this.form.reset({
       nome: '',
@@ -59,6 +57,18 @@ export class RedesSociaisAdminComponent implements OnInit {
       ordem: 1,
       ativo: true,
     });
+    this.modalAberto.set(true);
+  }
+
+  editar(rede: RedeSocialDto): void {
+    this.editandoId.set(rede.id);
+    this.form.patchValue(rede);
+    this.modalAberto.set(true);
+  }
+
+  fecharModal(): void {
+    this.modalAberto.set(false);
+    this.editandoId.set(null);
   }
 
   salvar(): void {
@@ -76,19 +86,40 @@ export class RedesSociaisAdminComponent implements OnInit {
     req$.subscribe({
       next: () => {
         this.salvando.set(false);
-        this.cancelar();
+        this.fecharModal();
         this.carregar();
+        this.mostrarFeedback('sucesso', 'Rede social salva com sucesso!');
       },
-      error: () => this.salvando.set(false),
+      error: () => {
+        this.salvando.set(false);
+        this.mostrarFeedback('erro', 'Erro ao salvar rede social.');
+      },
     });
   }
 
-  remover(id: string): void {
-    this.adminService.removerRedeSocial(id).subscribe({
+  solicitarExclusao(rede: RedeSocialDto): void {
+    this.itemParaExcluir.set(rede);
+  }
+
+  confirmarExclusao(): void {
+    const item = this.itemParaExcluir();
+    if (!item) return;
+
+    this.adminService.removerRedeSocial(item.id).subscribe({
       next: () => {
-        if (this.editandoId() === id) this.cancelar();
+        this.itemParaExcluir.set(null);
         this.carregar();
+        this.mostrarFeedback('sucesso', 'Rede social removida.');
+      },
+      error: () => {
+        this.itemParaExcluir.set(null);
+        this.mostrarFeedback('erro', 'Erro ao remover rede social.');
       },
     });
+  }
+
+  private mostrarFeedback(tipo: 'sucesso' | 'erro', texto: string): void {
+    this.feedback.set({ tipo, texto });
+    setTimeout(() => this.feedback.set(null), 4000);
   }
 }

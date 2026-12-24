@@ -1,56 +1,214 @@
 $navy_blue: #0e2032;
 $yellow: #f9a728;
 
-.btn-adev-primary {
-  background-color: $navy_blue;
+.dashboard-hero {
+  background: linear-gradient(135deg, #091728 0%, #0e2032 65%, #16304b 100%);
+  border-radius: 22px;
   color: #ffffff;
-  border: none;
+  overflow: hidden;
+  box-shadow: 0 18px 42px rgba(9, 23, 40, 0.16);
+}
 
-  &:hover:not(:disabled) {
-    background-color: $yellow;
+.hero-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: $yellow;
+  letter-spacing: 0.04em;
+}
+
+.hero-greeting {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #ffffff;
+
+  @media (max-width: 575.98px) {
+    font-size: 1.38rem;
+  }
+}
+
+.hero-sub {
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 0.94rem;
+  max-width: 560px;
+}
+
+.hero-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0.55rem 1.25rem;
+  border-radius: 50px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-family: "Poppins", sans-serif;
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: $yellow;
+    background: rgba(249, 167, 40, 0.15);
+    color: $yellow;
+  }
+
+  @media (max-width: 575.98px) {
+    width: 100%;
+  }
+}
+
+.hero-decor-curve {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 340px;
+  height: 170px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.info-stat-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 38px rgba(14, 32, 50, 0.1);
+  }
+}
+
+.stat-edit-link {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #f6f6f6;
+  color: $navy_blue;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  text-decoration: none;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: $yellow;
     color: $navy_blue;
+  }
+}
+
+.stat-label {
+  display: block;
+  font-size: 0.78rem;
+  color: #475569;
+  margin-bottom: 0.2rem;
+}
+
+.stat-value {
+  font-size: 1rem;
+  color: $navy_blue;
+}
+
+.cal-nav-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(14, 32, 50, 0.14);
+  background: #ffffff;
+  color: $navy_blue;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: $yellow;
+    background: #fdf5e7;
+  }
+}
+
+.cal-month-label {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: $navy_blue;
+  min-width: 140px;
+  text-align: center;
+}
+
+.legend-pill {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  display: inline-block;
+
+  &.evento {
+    background-color: $yellow;
+  }
+
+  &.anotacao {
+    background-color: $navy_blue;
   }
 }
 
 .calendario-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
+  gap: 8px;
+
+  @media (max-width: 575.98px) {
+    gap: 4px;
+  }
 }
 
 .cal-semana {
   text-align: center;
-  font-size: 0.75rem;
+  font-family: "Poppins", sans-serif;
+  font-size: 0.74rem;
   font-weight: 600;
-  color: #6c757d;
-  padding: 4px 0;
+  color: #475569;
+  padding-bottom: 4px;
+
+  @media (max-width: 575.98px) {
+    font-size: 0.68rem;
+  }
 }
 
 .cal-dia {
-  min-height: 54px;
-  border: 1px solid #e9ecef;
-  border-radius: 10px;
+  min-height: 76px;
+  border: 1.5px solid rgba(14, 32, 50, 0.08);
+  border-radius: 14px;
   background: #ffffff;
   padding: 6px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: flex-start;
-  transition: all 0.15s ease;
+  gap: 4px;
+  transition: all 0.18s ease;
 
   &:hover:not(.cal-vazio) {
     border-color: $yellow;
-    background-color: rgba(249, 167, 40, 0.06);
+    background-color: #fffcf6;
   }
 
   &.hoje {
     border-color: $navy_blue;
-    font-weight: 700;
+    background-color: rgba(14, 32, 50, 0.03);
   }
 
   &.selecionado {
-    background-color: rgba(249, 167, 40, 0.18);
     border-color: $yellow;
+    background-color: #fdf5e7;
+    box-shadow: 0 4px 12px rgba(249, 167, 40, 0.16);
+  }
+
+  @media (max-width: 575.98px) {
+    min-height: 50px;
+    padding: 4px;
+    border-radius: 10px;
+    align-items: center;
   }
 }
 
@@ -61,19 +219,178 @@ $yellow: #f9a728;
 
 .cal-num {
   font-size: 0.82rem;
+  font-weight: 700;
+  color: $navy_blue;
+
+  @media (max-width: 575.98px) {
+    font-size: 0.75rem;
+  }
+}
+
+.cal-hoje-tag {
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 50px;
+  background: $navy_blue;
+  color: #ffffff;
+
+  @media (max-width: 575.98px) {
+    display: none;
+  }
+}
+
+.cal-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  @media (max-width: 575.98px) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3px;
+  }
+}
+
+.cal-pill-evento,
+.cal-pill-anotacao {
+  display: block;
+  width: 100%;
+  font-size: 0.65rem;
+  padding: 2px 5px;
+  border-radius: 6px;
+  text-align: left;
+  line-height: 1.2;
+
+  @media (max-width: 575.98px) {
+    width: 7px;
+    height: 7px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 0;
+    overflow: hidden;
+  }
+}
+
+.cal-pill-evento {
+  background: rgba(249, 167, 40, 0.24);
+  color: $navy_blue;
+  font-weight: 600;
+
+  @media (max-width: 575.98px) {
+    background: $yellow;
+  }
+}
+
+.cal-pill-anotacao {
+  background: #f3f5f8;
+  color: $navy_blue;
+  font-weight: 500;
+
+  @media (max-width: 575.98px) {
+    background: $navy_blue;
+  }
+}
+
+.cal-anot-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+
+  @media (max-width: 575.98px) {
+    display: none;
+  }
+}
+
+.dia-detalhes-box {
+  background: #fbf9f5;
+  border: 1px solid rgba(14, 32, 50, 0.07);
+}
+
+.nota-item {
+  background: #ffffff;
+  border: 1px solid rgba(14, 32, 50, 0.08);
+  border-radius: 14px;
+  padding: 0.75rem 1rem;
+}
+
+.nota-cor-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.badge-privado {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 50px;
+  background: rgba(14, 32, 50, 0.08);
   color: $navy_blue;
 }
 
-.cal-dots {
-  display: flex;
-  gap: 3px;
-  flex-wrap: wrap;
+.btn-icon-action {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(14, 32, 50, 0.12);
+  background: #ffffff;
+  color: $navy_blue;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  transition: all 0.18s ease;
+
+  &:hover {
+    background: #fdf5e7;
+    border-color: $yellow;
+  }
+
+  &.danger:hover {
+    background: rgba(220, 53, 69, 0.1);
+    border-color: #dc3545;
+    color: #dc3545;
+  }
 }
 
-.cal-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  display: inline-block;
+.adev-schedule-preview {
+  border-radius: 16px;
+  border: 1px solid rgba(14, 32, 50, 0.08);
+  background: #ffffff;
+  overflow: hidden;
+  transition: all 0.2s ease;
+
+  &.destaque {
+    border-left: 4px solid $yellow;
+  }
+
+  &:hover {
+    box-shadow: 0 8px 20px rgba(14, 32, 50, 0.07);
+  }
+}
+
+.day-badge-preview {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: $navy_blue;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 700;
   flex-shrink: 0;
+
+  small {
+    font-size: 0.62rem;
+    color: $yellow;
+  }
 }

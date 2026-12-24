@@ -1,84 +1,117 @@
 <div class="d-flex flex-column gap-4">
-  <div>
-    <h1 class="h4 fw-bold mb-1 font-poppins">Redes Sociais</h1>
-    <p class="text-muted small mb-0">Adicione ou edite redes sociais exibidas no footer e na página de Contato sem alterar o código.</p>
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+      <span class="admin-page-eyebrow">CANAIS DIGITAIS</span>
+      <h1 class="admin-page-title">Redes Sociais</h1>
+      <p class="admin-page-subtitle">Adicione ou edite redes sociais exibidas no rodapé do site e na página de Contato sem alterar o código.</p>
+    </div>
+
+    <button type="button" class="btn-yellow-solid" (click)="abrirModalNovo()">
+      <i class="fa-solid fa-plus"></i>
+      <span>NOVA REDE SOCIAL</span>
+    </button>
   </div>
 
-  <div class="row g-4">
-    <div class="col-12 col-lg-5">
-      <div class="card border-0 shadow-sm">
-        <div class="card-body">
-          <h2 class="h6 fw-bold mb-3">{{ editandoId() ? 'Editar Rede Social' : 'Nova Rede Social' }}</h2>
-          <form [formGroup]="form" (ngSubmit)="salvar()" class="d-flex flex-column gap-3">
-            <div>
-              <label class="form-label small fw-semibold">Nome</label>
-              <input type="text" class="form-control form-control-sm" formControlName="nome" placeholder="Ex: Facebook" />
-            </div>
-            <div>
-              <label class="form-label small fw-semibold">URL</label>
-              <input type="url" class="form-control form-control-sm" formControlName="url" placeholder="https://..." />
-            </div>
-            <div>
-              <label class="form-label small fw-semibold">Ícone (FontAwesome)</label>
-              <select class="form-select form-select-sm mb-2" formControlName="icone">
-                @for (ic of iconesSugeridos; track ic.classe) {
-                  <option [value]="ic.classe">{{ ic.nome }} ({{ ic.classe }})</option>
-                }
-              </select>
-              <input type="text" class="form-control form-control-sm" formControlName="icone" />
-            </div>
-            <div class="row g-2 align-items-center">
-              <div class="col-6">
-                <label class="form-label small fw-semibold">Ordem</label>
-                <input type="number" class="form-control form-control-sm" formControlName="ordem" />
-              </div>
-              <div class="col-6 pt-3">
-                <div class="form-check">
-                  <input id="redeAtiva" type="checkbox" class="form-check-input" formControlName="ativo" />
-                  <label for="redeAtiva" class="form-check-label small">Ativa</label>
-                </div>
-              </div>
-            </div>
-            <div class="d-flex gap-2">
-              <button type="submit" class="btn btn-dark btn-sm" [disabled]="salvando()">
-                {{ editandoId() ? 'Salvar' : 'Adicionar' }}
-              </button>
-              @if (editandoId()) {
-                <button type="button" class="btn btn-outline-secondary btn-sm" (click)="cancelar()">Cancelar</button>
-              }
-            </div>
-          </form>
-        </div>
-      </div>
+  @if (feedback(); as fb) {
+    <div [class]="fb.tipo === 'sucesso' ? 'admin-alert-success' : 'admin-alert-error'">
+      <i class="fa-solid" [class.fa-circle-check]="fb.tipo === 'sucesso'" [class.fa-circle-exclamation]="fb.tipo === 'erro'"></i>
+      <span>{{ fb.texto }}</span>
     </div>
+  }
 
-    <div class="col-12 col-lg-7">
-      <div class="card border-0 shadow-sm">
-        <div class="card-body d-flex flex-column gap-2">
-          <h2 class="h6 fw-bold mb-2">Redes Cadastradas</h2>
-          @for (rede of redes(); track rede.id) {
-            <div class="border rounded-3 p-3 d-flex justify-content-between align-items-center gap-3">
-              <div class="d-flex align-items-center gap-3 min-w-0">
-                <span class="fs-5 text-dark"><i [class]="rede.icone"></i></span>
-                <div class="min-w-0">
-                  <strong class="d-block">{{ rede.nome }}</strong>
-                  <small class="text-muted d-block text-truncate">{{ rede.url }}</small>
-                </div>
-              </div>
-              <div class="d-flex gap-1">
-                <button type="button" class="btn btn-outline-secondary btn-sm" (click)="editar(rede)">
-                  <i class="fa-solid fa-pen"></i>
-                </button>
-                <button type="button" class="btn btn-outline-danger btn-sm" (click)="remover(rede.id)">
-                  <i class="fa-solid fa-trash"></i>
-                </button>
-              </div>
+  <div class="row g-3">
+    @for (rede of redes(); track rede.id) {
+      <div class="col-12 col-md-6">
+        <div class="admin-card overflow-hidden h-100 d-flex flex-column justify-content-between gap-3">
+          <div class="d-flex align-items-center gap-3 min-w-0">
+            <div class="admin-icon-circle navy">
+              <i [class]="rede.icone"></i>
             </div>
-          } @empty {
-            <p class="text-muted small mb-0">Nenhuma rede social cadastrada.</p>
-          }
+            <div class="flex-grow-1 min-w-0 overflow-hidden">
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <strong class="font-poppins">{{ rede.nome }}</strong>
+                <span class="badge rounded-pill" [class.bg-success]="rede.ativo" [class.bg-secondary]="!rede.ativo">
+                  {{ rede.ativo ? 'Ativa' : 'Inativa' }}
+                </span>
+              </div>
+              <small class="text-muted d-block text-truncate" [title]="rede.url">{{ rede.url }}</small>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+            <button type="button" class="admin-btn-outline py-1 px-3" (click)="editar(rede)">
+              <i class="fa-solid fa-pen"></i> Editar
+            </button>
+            <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3" (click)="solicitarExclusao(rede)">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    } @empty {
+      <div class="col-12">
+        <div class="admin-card text-center py-5 text-muted">Nenhuma rede social cadastrada.</div>
+      </div>
+    }
   </div>
 </div>
+
+@if (modalAberto()) {
+  <div class="admin-modal-backdrop" (click)="fecharModal()">
+    <div class="admin-modal" (click)="$event.stopPropagation()">
+      <div class="admin-modal-header">
+        <div>
+          <span class="admin-page-eyebrow">REDES SOCIAIS</span>
+          <h2 class="h5 fw-bold mb-0 font-poppins mt-1">
+            {{ editandoId() ? 'Editar Rede Social' : 'Nova Rede Social' }}
+          </h2>
+        </div>
+        <button type="button" class="btn-close" (click)="fecharModal()" aria-label="Fechar"></button>
+      </div>
+
+      <div class="admin-modal-body">
+        <form [formGroup]="form" (ngSubmit)="salvar()" class="d-flex flex-column gap-3">
+          <div>
+            <label class="admin-form-label">Nome</label>
+            <input type="text" class="form-control admin-input" formControlName="nome" placeholder="Ex: Facebook" />
+          </div>
+          <div>
+            <label class="admin-form-label">URL</label>
+            <input type="url" class="form-control admin-input" formControlName="url" placeholder="https://..." />
+          </div>
+          <div>
+            <label class="admin-form-label">Ícone</label>
+            <app-select formControlName="icone" [opcoes]="opcoesService.iconesRedesSociais()" [exibirIcone]="true" />
+          </div>
+          <div class="row g-3 align-items-center">
+            <div class="col-6">
+              <label class="admin-form-label">Ordem</label>
+              <input type="number" class="form-control admin-input" formControlName="ordem" />
+            </div>
+            <div class="col-6 pt-4">
+              <div class="form-check">
+                <input id="redeAtivaModal" type="checkbox" class="form-check-input" formControlName="ativo" />
+                <label for="redeAtivaModal" class="form-check-label small fw-semibold">Ativa no site</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 pt-2">
+            <button type="button" class="admin-btn-outline" (click)="fecharModal()">Cancelar</button>
+            <button type="submit" class="admin-btn-navy" [disabled]="salvando()">
+              {{ salvando() ? 'Salvando...' : 'Salvar Rede Social' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+}
+
+<app-confirm-modal
+  [aberto]="itemParaExcluir() !== null"
+  titulo="Excluir rede social"
+  [mensagem]="'Deseja realmente excluir a rede social &quot;' + (itemParaExcluir()?.nome ?? '') + '&quot;?'"
+  (confirmar)="confirmarExclusao()"
+  (cancelar)="itemParaExcluir.set(null)"
+/>

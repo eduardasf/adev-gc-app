@@ -1,23 +1,38 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EventoDto, SalvarEventoRequest, TipoEvento } from '../../../models/admin.models';
 import { AdminService } from '../../../services/admin.service';
+import { OpcoesService } from '../../../services/opcoes.service';
+import { AdevSelectComponent } from '../../../shared/adev-select/adev-select.component';
+import { ConfirmModalComponent } from '../../../shared/confirm-modal/confirm-modal.component';
 
 @Component({
-  selector: 'app-eventos-admin',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: './eventos-admin.component.html',
+    selector: 'app-eventos-admin',
+    imports: [CommonModule, ReactiveFormsModule, ConfirmModalComponent, AdevSelectComponent],
+    templateUrl: './eventos-admin.component.html'
 })
 export class EventosAdminComponent implements OnInit {
   private adminService = inject(AdminService);
   private fb = inject(FormBuilder);
+  opcoesService = inject(OpcoesService);
 
   eventos = signal<EventoDto[]>([]);
+  filtro = signal<'todos' | 'recorrentes' | 'pontuais'>('todos');
+  carregando = signal(true);
+  modalAberto = signal(false);
   editandoId = signal<string | null>(null);
   salvando = signal(false);
-  mensagem = signal<string | null>(null);
+  itemParaExcluir = signal<EventoDto | null>(null);
+  feedback = signal<{ tipo: 'sucesso' | 'erro'; texto: string } | null>(null);
+
+  eventosFiltrados = computed(() => {
+    const f = this.filtro();
+    const lista = this.eventos();
+    if (f === 'recorrentes') return lista.filter((e) => e.tipo === 1);
+    if (f === 'pontuais') return lista.filter((e) => e.tipo === 2);
+    return lista;
+  });
 
   form = this.fb.nonNullable.group({
     tipo: [1 as TipoEvento, [Validators.required]],
@@ -40,32 +55,17 @@ export class EventosAdminComponent implements OnInit {
   }
 
   carregar(): void {
+    this.carregando.set(true);
     this.adminService.listarEventos().subscribe({
-      next: (lista) => this.eventos.set(lista),
+      next: (lista) => {
+        this.eventos.set(lista);
+        this.carregando.set(false);
+      },
+      error: () => this.carregando.set(false),
     });
   }
 
-  editar(ev: EventoDto): void {
-    this.editandoId.set(ev.id);
-    this.mensagem.set(null);
-    this.form.patchValue({
-      tipo: ev.tipo,
-      titulo: ev.titulo,
-      horario: ev.horario,
-      frequencia: ev.frequencia,
-      diaSemanaSigla: ev.diaSemanaSigla ?? '',
-      dataEvento: ev.dataEvento ? ev.dataEvento.slice(0, 10) : '',
-      dia: ev.dia ?? '',
-      mes: ev.mes ?? '',
-      descricao: ev.descricao,
-      destaque: ev.destaque,
-      exibirNoFooter: ev.exibirNoFooter,
-      ordem: ev.ordem,
-      ativo: ev.ativo,
-    });
-  }
-
-  cancelar(): void {
+  abrirModalNovo(): void {
     this.editandoId.set(null);
     this.form.reset({
       tipo: 1,
@@ -82,6 +82,32 @@ export class EventosAdminComponent implements OnInit {
       ordem: 1,
       ativo: true,
     });
+    this.modalAberto.set(true);
+  }
+
+  editar(ev: EventoDto): void {
+    this.editandoId.set(ev.id);
+    this.form.patchValue({
+      tipo: ev.tipo,
+      titulo: ev.titulo,
+      horario: ev.horario,
+      frequencia: ev.frequencia,
+      diaSemanaSigla: ev.diaSemanaSigla ?? '',
+      dataEvento: ev.dataEvento ? ev.dataEvento.slice(0, 10) : '',
+      dia: ev.dia ?? '',
+      mes: ev.mes ?? '',
+      descricao: ev.descricao,
+      destaque: ev.destaque,
+      exibirNoFooter: ev.exibirNoFooter,
+      ordem: ev.ordem,
+      ativo: ev.ativo,
+    });
+    this.modalAberto.set(true);
+  }
+
+  fecharModal(): void {
+    this.modalAberto.set(false);
+    this.editandoId.set(null);
   }
 
   salvar(): void {
@@ -116,20 +142,66 @@ export class EventosAdminComponent implements OnInit {
     req$.subscribe({
       next: () => {
         this.salvando.set(false);
-        this.mensagem.set('Evento salvo e atualizado no site público!');
-        this.cancelar();
+        this.fecharModal();
         this.carregar();
+        this.mostrarFeedback('sucesso', 'Evento salvo e refletido automaticamente no site público!');
       },
-      error: () => this.salvando.set(false),
+      error: () => {
+        this.salvando.set(false);
+        this.mostrarFeedback('erro', 'Não foi possível salvar o evento.');
+      },
     });
   }
 
-  remover(id: string): void {
-    this.adminService.removerEvento(id).subscribe({
+  alternarAtivo(ev: EventoDto): void {
+    const payload: SalvarEventoRequest = {
+      tipo: ev.tipo,
+      titulo: ev.titulo,
+      horario: ev.horario,
+      frequencia: ev.frequencia,
+      diaSemanaSigla: ev.diaSemanaSigla,
+      dataEvento: ev.dataEvento ? ev.dataEvento.slice(0, 10) : null,
+      dia: ev.dia,
+      mes: ev.mes,
+      descricao: ev.descricao,
+      destaque: ev.destaque,
+      exibirNoFooter: ev.exibirNoFooter,
+      ordem: ev.ordem,
+      ativo: !ev.ativo,
+    };
+
+    this.adminService.atualizarEvento(ev.id, payload).subscribe({
       next: () => {
-        if (this.editandoId() === id) this.cancelar();
         this.carregar();
+        this.mostrarFeedback('sucesso', `Evento ${!ev.ativo ? 'ativado' : 'desativado'} com sucesso.`);
+      },
+      error: () => this.mostrarFeedback('erro', 'Erro ao alterar o status do evento.'),
+    });
+  }
+
+  solicitarExclusao(ev: EventoDto): void {
+    this.itemParaExcluir.set(ev);
+  }
+
+  confirmarExclusao(): void {
+    const item = this.itemParaExcluir();
+    if (!item) return;
+
+    this.adminService.removerEvento(item.id).subscribe({
+      next: () => {
+        this.itemParaExcluir.set(null);
+        this.carregar();
+        this.mostrarFeedback('sucesso', 'Evento removido com sucesso.');
+      },
+      error: () => {
+        this.itemParaExcluir.set(null);
+        this.mostrarFeedback('erro', 'Não foi possível remover o evento.');
       },
     });
+  }
+
+  private mostrarFeedback(tipo: 'sucesso' | 'erro', texto: string): void {
+    this.feedback.set({ tipo, texto });
+    setTimeout(() => this.feedback.set(null), 4000);
   }
 }
