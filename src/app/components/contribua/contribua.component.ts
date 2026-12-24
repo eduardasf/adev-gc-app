@@ -5,11 +5,10 @@ import { environment } from '../../../environments/environment';
 import { SitePublicoService } from '../../services/site-publico.service';
 
 @Component({
-  selector: 'app-contribua',
-  standalone: true,
-  imports: [CommonModule, RouterLink],
-  templateUrl: './contribua.component.html',
-  styleUrl: './contribua.component.scss'
+    selector: 'app-contribua',
+    imports: [CommonModule, RouterLink],
+    templateUrl: './contribua.component.html',
+    styleUrl: './contribua.component.scss'
 })
 export class ContribuaComponent implements OnInit {
   private sitePublicoService = inject(SitePublicoService);

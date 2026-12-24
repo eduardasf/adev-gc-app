@@ -9,11 +9,10 @@ export interface NavLink {
 }
 
 @Component({
-  selector: 'app-anonimo',
-  standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
-  templateUrl: './anonimo.component.html',
-  styleUrl: './anonimo.component.scss',
+    selector: 'app-anonimo',
+    imports: [RouterOutlet, RouterLink, RouterLinkActive],
+    templateUrl: './anonimo.component.html',
+    styleUrl: './anonimo.component.scss'
 })
 export class AnonimoComponent implements OnInit {
   private sitePublicoService = inject(SitePublicoService);

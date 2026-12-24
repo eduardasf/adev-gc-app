@@ -5,11 +5,10 @@ import { environment } from '../../../environments/environment';
 import { SitePublicoService } from '../../services/site-publico.service';
 
 @Component({
-  selector: 'app-contato',
-  standalone: true,
-  imports: [CommonModule, RouterLink],
-  templateUrl: './contato.component.html',
-  styleUrl: './contato.component.scss'
+    selector: 'app-contato',
+    imports: [CommonModule, RouterLink],
+    templateUrl: './contato.component.html',
+    styleUrl: './contato.component.scss'
 })
 export class ContatoComponent implements OnInit {
   private sitePublicoService = inject(SitePublicoService);

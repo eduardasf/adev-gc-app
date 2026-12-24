@@ -20,11 +20,10 @@ export interface MembroEquipe {
 }
 
 @Component({
-  selector: 'app-sobre',
-  standalone: true,
-  imports: [CommonModule, RouterLink, ImageLightboxComponent],
-  templateUrl: './sobre.component.html',
-  styleUrl: './sobre.component.scss'
+    selector: 'app-sobre',
+    imports: [CommonModule, RouterLink, ImageLightboxComponent],
+    templateUrl: './sobre.component.html',
+    styleUrl: './sobre.component.scss'
 })
 export class SobreComponent implements OnInit, OnDestroy {
   // =========================================================================

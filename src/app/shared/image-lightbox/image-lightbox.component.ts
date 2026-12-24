@@ -20,11 +20,10 @@ export interface LightboxSlide {
 }
 
 @Component({
-  selector: 'app-image-lightbox',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './image-lightbox.component.html',
-  styleUrl: './image-lightbox.component.scss',
+    selector: 'app-image-lightbox',
+    imports: [CommonModule],
+    templateUrl: './image-lightbox.component.html',
+    styleUrl: './image-lightbox.component.scss'
 })
 export class ImageLightboxComponent implements OnChanges, OnDestroy {
   @Input() aberto: boolean = false;

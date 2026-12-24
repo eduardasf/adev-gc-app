@@ -23,11 +23,10 @@ export interface EventoIgreja {
 }
 
 @Component({
-  selector: 'app-eventos',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './eventos.component.html',
-  styleUrl: './eventos.component.scss',
+    selector: 'app-eventos',
+    imports: [CommonModule],
+    templateUrl: './eventos.component.html',
+    styleUrl: './eventos.component.scss'
 })
 export class EventosComponent implements OnInit {
   private sitePublicoService = inject(SitePublicoService);

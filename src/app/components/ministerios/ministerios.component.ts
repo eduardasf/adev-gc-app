@@ -15,11 +15,10 @@ export interface Ministerio {
 }
 
 @Component({
-  selector: 'app-ministerios',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './ministerios.component.html',
-  styleUrl: './ministerios.component.scss'
+    selector: 'app-ministerios',
+    imports: [CommonModule],
+    templateUrl: './ministerios.component.html',
+    styleUrl: './ministerios.component.scss'
 })
 export class MinisteriosComponent implements OnInit {
   private sitePublicoService = inject(SitePublicoService);
