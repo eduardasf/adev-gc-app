@@ -23,6 +23,8 @@ export class OpcoesService {
   readonly iconesMinisterios = computed(() => this._opcoes()?.iconesMinisterios ?? []);
   readonly coresCalendario = computed(() => this._opcoes()?.coresCalendario ?? []);
   readonly modulosPermissao = computed(() => this._opcoes()?.modulosPermissao ?? []);
+  readonly entidadesAuditoria = computed(() => this._opcoes()?.entidadesAuditoria ?? []);
+  readonly acoesAuditoria = computed(() => this._opcoes()?.acoesAuditoria ?? []);
 
   carregar(forcar = false): void {
     if (this._carregado && !forcar) {

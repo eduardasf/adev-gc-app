@@ -103,7 +103,7 @@ import { OpcaoSelect } from '../../models/admin.models';
         box-shadow: 0 16px 38px rgba(14, 32, 50, 0.14), 0 4px 10px rgba(14, 32, 50, 0.05);
         padding: 0.4rem;
         z-index: 1090;
-        max-height: 240px;
+        max-height: 360px;
         overflow-y: auto;
         animation: adevDropdownIn 0.16s ease-out;
       }

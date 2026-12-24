@@ -1,0 +1,132 @@
+<div class="d-flex flex-column gap-4">
+  <div>
+    <span class="admin-page-eyebrow">RASTREABILIDADE</span>
+    <h1 class="admin-page-title">Logs de Auditoria</h1>
+    <p class="admin-page-subtitle">
+      Acompanhe quem realizou cada ação, quando aconteceu e o que foi alterado ou excluído no sistema.
+    </p>
+  </div>
+
+  <!-- Filtros -->
+  <div class="admin-card">
+    <div class="row g-3 align-items-end">
+      <div class="col-12 col-md-5">
+        <label class="admin-form-label">Área do Sistema</label>
+        <app-select
+          [ngModel]="filtroEntidade()"
+          (ngModelChange)="aoMudarEntidade($event)"
+          [opcoes]="opcoesService.entidadesAuditoria()"
+          placeholder="Todas as áreas"
+        />
+      </div>
+      <div class="col-12 col-md-5">
+        <label class="admin-form-label">Ação Realizada</label>
+        <app-select
+          [ngModel]="filtroAcao()"
+          (ngModelChange)="aoMudarAcao($event)"
+          [opcoes]="opcoesService.acoesAuditoria()"
+          placeholder="Todas as ações"
+        />
+      </div>
+      <div class="col-12 col-md-2">
+        <button type="button" class="admin-btn-outline w-100" (click)="carregar()">
+          <i class="fa-solid fa-rotate"></i> Atualizar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (carregando()) {
+    <div class="admin-card text-center py-5 text-muted">
+      <div class="spinner-border text-warning mb-2" role="status"></div>
+      <p class="mb-0 small">Carregando registros de auditoria...</p>
+    </div>
+  } @else {
+    <div class="d-flex flex-column gap-3">
+      @for (log of logs(); track log.id) {
+        <div class="admin-card overflow-hidden">
+          <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div class="min-w-0">
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="badge rounded-pill" [class]="corBadgeAcao(log.acao)">{{ log.acao }}</span>
+                <span class="badge rounded-pill bg-light text-dark border">{{ log.entidade }}</span>
+                <small class="text-muted">
+                  <i class="fa-regular fa-clock me-1"></i>{{ log.dataHora | date: 'dd/MM/yyyy HH:mm:ss' }}
+                </small>
+              </div>
+
+              <strong class="d-block font-poppins mb-1" style="color: #0e2032;">{{ log.resumo }}</strong>
+              <small class="text-muted d-block">
+                <i class="fa-regular fa-user me-1"></i>
+                <strong>{{ log.usuarioNome }}</strong> ({{ log.usuarioEmail }})
+              </small>
+            </div>
+
+            @if (log.valoresAntigosJson || log.valoresNovosJson) {
+              <button
+                type="button"
+                class="admin-btn-outline py-1 px-3 flex-shrink-0"
+                (click)="logSelecionado.set(log)"
+              >
+                <i class="fa-solid fa-list-check"></i>
+                <span>Ver detalhes</span>
+              </button>
+            }
+          </div>
+        </div>
+      } @empty {
+        <div class="admin-card text-center py-5 text-muted">
+          Nenhum registro de auditoria encontrado para os filtros selecionados.
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<!-- Modal Detalhes Amigáveis -->
+@if (logSelecionado(); as log) {
+  <div class="admin-modal-backdrop" (click)="logSelecionado.set(null)">
+    <div class="admin-modal" style="max-width: 680px;" (click)="$event.stopPropagation()">
+      <div class="admin-modal-header">
+        <div>
+          <span class="admin-page-eyebrow">DETALHES DA ALTERAÇÃO</span>
+          <h2 class="h5 fw-bold mb-0 font-poppins mt-1">{{ log.resumo }}</h2>
+        </div>
+        <button type="button" class="btn-close" (click)="logSelecionado.set(null)" aria-label="Fechar"></button>
+      </div>
+
+      <div class="admin-modal-body d-flex flex-column gap-3">
+        <div class="d-flex flex-wrap gap-3 small text-muted border-bottom pb-3">
+          <span><i class="fa-regular fa-user me-1"></i><strong>Responsável:</strong> {{ log.usuarioNome }} ({{ log.usuarioEmail }})</span>
+          <span><i class="fa-regular fa-clock me-1"></i><strong>Quando:</strong> {{ log.dataHora | date: 'dd/MM/yyyy HH:mm:ss' }}</span>
+        </div>
+
+        <div class="d-flex flex-column gap-2">
+          @for (campo of camposDetalhes(); track campo.chave) {
+            <div class="p-3 rounded-3 border bg-light">
+              <strong class="d-block small font-poppins mb-1" style="color: #0e2032;">{{ campo.rotulo }}</strong>
+
+              @if (log.valoresAntigosJson && log.valoresNovosJson) {
+                <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-2 small">
+                  <span class="px-2 py-1 rounded bg-white border text-danger text-decoration-line-through text-break">
+                    {{ campo.antes ?? '—' }}
+                  </span>
+                  <i class="fa-solid fa-arrow-right text-muted d-none d-sm-inline"></i>
+                  <span class="px-2 py-1 rounded bg-white border text-success fw-semibold text-break">
+                    {{ campo.depois ?? '—' }}
+                  </span>
+                </div>
+              } @else if (log.valoresNovosJson) {
+                <span class="small text-dark text-break">{{ campo.depois }}</span>
+              } @else {
+                <span class="small text-danger text-break">{{ campo.antes }}</span>
+              }
+            </div>
+          } @empty {
+            <p class="text-muted small mb-0">Nenhuma alteração de campo registrada.</p>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}

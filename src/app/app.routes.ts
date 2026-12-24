@@ -121,6 +121,15 @@ export const routes: Routes = [
         title: 'Usuários e Permissões | Administração ADEV',
       },
       {
+        path: 'logs',
+        loadComponent: () =>
+          import('./components/admin/logs-admin/logs-admin.component').then(
+            (m) => m.LogsAdminComponent
+          ),
+        canActivate: [permissaoGuard('logs')],
+        title: 'Logs de Auditoria | Administração ADEV',
+      },
+      {
         path: 'alterar-senha',
         loadComponent: () =>
           import('./components/admin/alterar-senha/alterar-senha.component').then(

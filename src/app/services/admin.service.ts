@@ -8,6 +8,7 @@ import {
   CriarUsuarioRequest,
   EventoDto,
   InformacaoIgrejaDto,
+  LogAuditoriaDto,
   MembroEquipeDto,
   MinisterioDto,
   RedeSocialDto,
@@ -121,5 +122,14 @@ export class AdminService {
   }
   alternarStatusUsuario(id: string): Observable<UsuarioAdminDto> {
     return this.http.patch<UsuarioAdminDto>(`${this.api}/usuarios/${id}/status`, {});
+  }
+
+  // Logs de Auditoria (Apenas Administrador)
+  listarLogsAuditoria(entidade = '', acao = '', limite = 100): Observable<LogAuditoriaDto[]> {
+    const params = new URLSearchParams();
+    if (entidade) params.set('entidade', entidade);
+    if (acao) params.set('acao', acao);
+    params.set('limite', String(limite));
+    return this.http.get<LogAuditoriaDto[]>(`${this.api}/logsauditoria?${params.toString()}`);
   }
 }

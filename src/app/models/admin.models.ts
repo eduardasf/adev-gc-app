@@ -171,6 +171,20 @@ export interface SitePublicoResponse {
   ministerios: MinisterioDto[];
 }
 
+export interface LogAuditoriaDto {
+  id: string;
+  usuarioId?: string | null;
+  usuarioNome: string;
+  usuarioEmail: string;
+  acao: string;
+  entidade: string;
+  entidadeId?: string | null;
+  resumo: string;
+  valoresAntigosJson?: string | null;
+  valoresNovosJson?: string | null;
+  dataHora: string;
+}
+
 export interface OpcaoSelect<T = string> {
   valor: T;
   label: string;
@@ -185,6 +199,8 @@ export interface OpcoesSistemaResponse {
   iconesMinisterios: OpcaoSelect<string>[];
   coresCalendario: OpcaoSelect<string>[];
   modulosPermissao: OpcaoSelect<string>[];
+  entidadesAuditoria: OpcaoSelect<string>[];
+  acoesAuditoria: OpcaoSelect<string>[];
 }
 
 export const MODULOS_PERMISSAO = [

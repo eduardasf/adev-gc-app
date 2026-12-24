@@ -36,6 +36,7 @@ export class AdminLayoutComponent implements OnInit {
     { rota: '/admin/ministerios', label: 'Ministérios', icone: 'fa-solid fa-hands-praying', grupo: 'conteudo', modulo: 'ministerios' },
     { rota: '/admin/pessoas', label: 'Pessoas da Igreja', icone: 'fa-solid fa-users', grupo: 'conteudo', modulo: 'pessoas' },
     { rota: '/admin/usuarios', label: 'Usuários e Permissões', icone: 'fa-solid fa-user-shield', grupo: 'sistema', apenasAdmin: true },
+    { rota: '/admin/logs', label: 'Logs de Auditoria', icone: 'fa-solid fa-clock-rotate-left', grupo: 'sistema', modulo: 'logs' },
     { rota: '/admin/alterar-senha', label: 'Alterar Minha Senha', icone: 'fa-solid fa-key', grupo: 'sistema' },
   ];
 
