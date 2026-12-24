@@ -350,7 +350,7 @@
 </section>
 
 <!-- Botão Flutuante do WhatsApp (Pedido de Oração) -->
-<aside class="whatsapp-float-container" aria-label="Atendimento e Pedido de Oração">
+<aside class="whatsapp-float-container" [style.bottom.px]="whatsappBottom()" aria-label="Atendimento e Pedido de Oração">
   <a [href]="whatsappUrl()" target="_blank" rel="noopener noreferrer" class="whatsapp-float-btn"
     aria-label="Fazer pedido de oração no WhatsApp">
     <!-- Tooltip / Balão de Pedido de Oração -->

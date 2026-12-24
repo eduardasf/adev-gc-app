@@ -7,7 +7,7 @@ import {
   Inject,
   OnDestroy,
   OnInit,
-  PLATFORM_ID,
+  PLATFORM_ID, signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
@@ -42,11 +42,14 @@ export interface SlideIgreja {
 }
 
 @Component({
-  selector: 'app-inicio.component',
-  standalone: true,
-  imports: [CommonModule, RouterLink, ImageLightboxComponent],
-  templateUrl: './inicio.component.html',
-  styleUrl: './inicio.component.scss',
+    selector: 'app-inicio.component',
+    imports: [CommonModule, RouterLink, ImageLightboxComponent],
+    templateUrl: './inicio.component.html',
+    styleUrl: './inicio.component.scss',
+    host: {
+        '(window:scroll)': 'atualizarPosicaoWhatsapp()',
+        '(window:resize)': 'atualizarPosicaoWhatsapp()',
+    },
 })
 export class InicioComponent implements OnInit, OnDestroy {
   private sitePublicoService = inject(SitePublicoService);
@@ -100,6 +103,7 @@ export class InicioComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.sitePublicoService.carregar();
+    if (this.isBrowser) this.atualizarPosicaoWhatsapp();
     if (this.isBrowser) {
       this.iniciarAutoPlay();
       this.iniciarTimerTooltip();
@@ -188,6 +192,24 @@ export class InicioComponent implements OnInit, OnDestroy {
   lightboxAberto: boolean = false;
   lightboxIndice: number = 0;
   mostrarTooltipInicial: boolean = true;
+  whatsappBottom = signal<number>(26);
+
+  atualizarPosicaoWhatsapp(): void {
+    if (!this.isBrowser) return;
+
+    const margemBase = window.innerWidth <= 575 ? 20 : 26;
+    const footer = document.querySelector('.layout-footer');
+
+    if (!footer) {
+      this.whatsappBottom.set(margemBase);
+      return;
+    }
+
+    const footerTop = footer.getBoundingClientRect().top;
+    const sobreposicao = window.innerHeight - footerTop;
+
+    this.whatsappBottom.set(sobreposicao > 0 ? margemBase + sobreposicao : margemBase);
+  }
   private tooltipTimer: any = null;
   private isBrowser: boolean;
 
