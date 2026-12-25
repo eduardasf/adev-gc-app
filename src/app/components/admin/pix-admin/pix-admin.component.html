@@ -1,0 +1,137 @@
+<div class="d-flex flex-column gap-4">
+  <app-admin-page-header
+    eyebrow="CONTRIBUIÇÕES"
+    modulo="pix"
+    titulo="Dados do Pix e Conta"
+    subtitulo="Atualize a chave Pix e os dados bancários exibidos automaticamente na aba Contribua."
+  />
+
+  @if (feedback(); as fb) {
+    <div [class]="fb.tipo === 'sucesso' ? 'admin-alert-success' : 'admin-alert-error'">
+      <i
+        class="fa-solid"
+        [class.fa-circle-check]="fb.tipo === 'sucesso'"
+        [class.fa-circle-exclamation]="fb.tipo === 'erro'"
+      ></i>
+      <span>{{ fb.texto }}</span>
+    </div>
+  }
+
+  @if (carregando()) {
+    <div class="admin-card text-center py-5 text-muted">
+      <div class="spinner-border text-warning mb-2" role="status"></div>
+      <p class="mb-0 small">Carregando dados do Pix...</p>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="solicitarConfirmacao()" class="d-flex flex-column gap-4">
+      <div class="admin-card">
+        <div class="d-flex align-items-center gap-3 mb-4">
+          <div class="admin-icon-circle success"><i class="fa-brands fa-pix"></i></div>
+          <div>
+            <h2 class="h6 fw-bold font-poppins mb-0">Contribua (Chave Pix e Conta Bancária)</h2>
+            <small class="text-muted">Por segurança, será exigida sua senha atual ao salvar.</small>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="pix-chave" class="admin-form-label">Chave Pix</label>
+            <input id="pix-chave" type="text" class="form-control admin-input" formControlName="pixChave" maxlength="200" />
+          </div>
+          <div class="col-md-6">
+            <label class="admin-form-label">Tipo da Chave</label>
+            <app-select formControlName="pixTipoChave" [opcoes]="opcoesService.tiposChavePix()" />
+          </div>
+          <div class="col-md-4">
+            <label for="pix-banco" class="admin-form-label">Banco</label>
+            <input id="pix-banco" type="text" class="form-control admin-input" formControlName="pixBanco" maxlength="100" />
+          </div>
+          <div class="col-md-4">
+            <label for="pix-agencia" class="admin-form-label">Agência</label>
+            <input id="pix-agencia" type="text" class="form-control admin-input" formControlName="pixAgencia" maxlength="30" />
+          </div>
+          <div class="col-md-4">
+            <label for="pix-conta" class="admin-form-label">Conta</label>
+            <input id="pix-conta" type="text" class="form-control admin-input" formControlName="pixConta" maxlength="30" />
+          </div>
+          <div class="col-12">
+            <label for="pix-titular" class="admin-form-label">Titular da Conta</label>
+            <input id="pix-titular" type="text" class="form-control admin-input" formControlName="pixTitular" maxlength="200" />
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end">
+        <button type="submit" class="btn-yellow-solid" [disabled]="salvando()">
+          <i class="fa-solid fa-lock"></i>
+          <span>SALVAR DADOS DO PIX</span>
+        </button>
+      </div>
+    </form>
+  }
+</div>
+
+@if (modalSenhaAberto()) {
+  <div class="admin-modal-backdrop">
+    <div class="admin-modal" style="max-width: 460px;" (click)="$event.stopPropagation()">
+      <div class="admin-modal-header">
+        <div>
+          <span class="admin-page-eyebrow">CONFIRMAÇÃO DE SEGURANÇA</span>
+          <h2 class="h5 fw-bold mb-0 font-poppins mt-1">Confirme sua senha</h2>
+        </div>
+        <button type="button" class="btn-close" (click)="fecharModalSenha()" aria-label="Fechar"></button>
+      </div>
+
+      <div class="admin-modal-body">
+        <p class="small text-muted mb-3">
+          Para proteger os dados financeiros da igreja, informe sua senha de acesso antes de salvar as alterações do Pix.
+        </p>
+
+        @if (erroSenha(); as err) {
+          <div class="admin-alert-error mb-3">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span>{{ err }}</span>
+          </div>
+        }
+
+        <form [formGroup]="senhaForm" (ngSubmit)="confirmarSalvamento()" class="d-flex flex-column gap-3">
+          <div>
+            <label for="pix-senha-confirmacao" class="admin-form-label">Sua senha atual</label>
+            <div class="input-group">
+              <input
+                id="pix-senha-confirmacao"
+                [type]="mostrarSenha() ? 'text' : 'password'"
+                class="form-control admin-input"
+                style="border-radius: 12px 0 0 12px !important; border-right: 0 !important;"
+                formControlName="senhaConfirmacao"
+                placeholder="Digite sua senha"
+                autocomplete="current-password"
+              />
+              <button
+                type="button"
+                class="btn bg-white text-muted"
+                style="border-radius: 0 12px 12px 0; border: 1.5px solid rgba(14, 32, 50, 0.12); border-left: 0;"
+                (click)="alternarMostrarSenha()"
+                aria-label="Mostrar ou ocultar senha"
+              >
+                <i class="fa-regular" [class.fa-eye]="!mostrarSenha()" [class.fa-eye-slash]="mostrarSenha()"></i>
+              </button>
+            </div>
+            @if (senhaForm.controls.senhaConfirmacao.touched && senhaForm.controls.senhaConfirmacao.invalid) {
+              <small class="text-danger">Informe sua senha atual.</small>
+            }
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+            <button type="button" class="admin-btn-outline" (click)="fecharModalSenha()" [disabled]="salvando()">
+              Cancelar
+            </button>
+            <button type="submit" class="admin-btn-navy" [disabled]="salvando()">
+              {{ salvando() ? 'Validando...' : 'Confirmar e Salvar' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+}

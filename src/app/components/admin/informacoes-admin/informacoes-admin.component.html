@@ -1,158 +1,221 @@
 <div class="d-flex flex-column gap-4">
-  <div>
-    <span class="admin-page-eyebrow">CONTEÚDO INSTITUCIONAL</span>
-    <h1 class="admin-page-title">Igreja, Sobre e Contribua</h1>
-    <p class="admin-page-subtitle">
-      Atualize localização, WhatsApp, telefone fixo, história da igreja e dados do Pix. Tudo reflete imediatamente no site.
-    </p>
-  </div>
+  <app-admin-page-header eyebrow="CONTEÚDO INSTITUCIONAL" modulo="informacoes" titulo="Sobre e Contatos"
+    subtitulo="Salve cada seção como rascunho para revisar depois ou publique para atualizar o site público." />
 
   @if (feedback(); as fb) {
-    <div [class]="fb.tipo === 'sucesso' ? 'admin-alert-success' : 'admin-alert-error'">
-      <i class="fa-solid" [class.fa-circle-check]="fb.tipo === 'sucesso'" [class.fa-circle-exclamation]="fb.tipo === 'erro'"></i>
-      <span>{{ fb.texto }}</span>
-    </div>
+  <div [class]="fb.tipo === 'sucesso' ? 'admin-alert-success' : 'admin-alert-error'">
+    <i class="fa-solid" [class.fa-circle-check]="fb.tipo === 'sucesso'"
+      [class.fa-circle-exclamation]="fb.tipo === 'erro'"></i>
+    <span>{{ fb.texto }}</span>
+  </div>
   }
 
   @if (carregando()) {
-    <div class="admin-card text-center py-5 text-muted">
-      <div class="spinner-border text-warning mb-2" role="status"></div>
-      <p class="mb-0 small">Carregando informações...</p>
-    </div>
+  <div class="admin-card text-center py-5 text-muted">
+    <div class="spinner-border text-warning mb-2" role="status"></div>
+    <p class="mb-0 small">Carregando informações...</p>
+  </div>
   } @else {
-    <form [formGroup]="form" (ngSubmit)="salvar()" class="d-flex flex-column gap-4">
-      <!-- Localização e Contatos -->
-      <div class="admin-card">
-        <div class="d-flex align-items-center gap-3 mb-4">
-          <div class="admin-icon-circle"><i class="fa-solid fa-location-dot"></i></div>
-          <div>
-            <h2 class="h6 fw-bold font-poppins mb-0">Localização, WhatsApp e Telefone Fixo</h2>
-            <small class="text-muted">Exibidos na Tela Inicial, Contato, Contribua e Rodapé</small>
-          </div>
-        </div>
-
-        <div class="row g-3">
-          <div class="col-md-6">
-            <label class="admin-form-label">Nome da Localização</label>
-            <input type="text" class="form-control admin-input" formControlName="localizacaoNome" />
-          </div>
-          <div class="col-md-6">
-            <label class="admin-form-label">Cidade / Região</label>
-            <input type="text" class="form-control admin-input" formControlName="localizacaoCidade" />
-          </div>
-          <div class="col-12">
-            <label class="admin-form-label">Link do Google Maps</label>
-            <input type="url" class="form-control admin-input" formControlName="mapsUrl" />
-          </div>
-          <div class="col-md-4">
-            <label class="admin-form-label">WhatsApp</label>
-            <div class="input-group">
-              <span class="input-group-text bg-light fw-semibold text-navy" style="border-radius: 12px 0 0 12px; border: 1.5px solid rgba(14, 32, 50, 0.12); border-right: 0;">+55</span>
-              <input
-                type="text"
-                class="form-control admin-input"
-                style="border-radius: 0 12px 12px 0 !important;"
-                formControlName="whatsapp"
-                placeholder="(61) 9 9999-9999"
-                (input)="aplicarMascara('whatsapp', $event)"
-              />
-            </div>
-          </div>
-          <div class="col-md-4">
-            <label class="admin-form-label">Telefone Fixo</label>
-            <div class="input-group">
-              <span class="input-group-text bg-light fw-semibold text-navy" style="border-radius: 12px 0 0 12px; border: 1.5px solid rgba(14, 32, 50, 0.12); border-right: 0;">+55</span>
-              <input
-                type="text"
-                class="form-control admin-input"
-                style="border-radius: 0 12px 12px 0 !important;"
-                formControlName="telefoneFixo"
-                placeholder="(61) 3333-3333"
-                (input)="aplicarMascara('telefoneFixo', $event)"
-              />
-            </div>
-          </div>
-          <div class="col-md-4">
-            <label class="admin-form-label">Mensagem Padrão de Oração</label>
-            <input type="text" class="form-control admin-input" formControlName="whatsappMensagemOracao" />
-          </div>
+  <!-- Localização e Contatos -->
+  <form [formGroup]="contatosForm" (ngSubmit)="solicitarConfirmacao('contatos')"
+    class="admin-card d-flex flex-column gap-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="admin-icon-circle"><i class="fa-solid fa-location-dot"></i></div>
+        <div>
+          <h2 class="h6 fw-bold font-poppins mb-0">Localização, WhatsApp e Telefone Fixo</h2>
+          <small class="text-muted">Exibidos na Tela Inicial, Contato, Contribua e Rodapé</small>
         </div>
       </div>
 
-      <!-- Sobre a Igreja -->
-      <div class="admin-card">
-        <div class="d-flex align-items-center gap-3 mb-4">
-          <div class="admin-icon-circle navy"><i class="fa-solid fa-church"></i></div>
-          <div>
-            <h2 class="h6 fw-bold font-poppins mb-0">Seção "Sobre a Igreja"</h2>
-            <small class="text-muted">O card "Conheça a nossa igreja" na Home exibe um recorte automático deste texto</small>
-          </div>
-        </div>
+      @if (temRascunhoContatos()) {
+      <span class="badge rounded-pill bg-dark text-white px-3 py-2">
+        <i class="fa-solid fa-file-pen me-1"></i>Rascunho não publicado
+      </span>
+      }
+    </div>
 
-        <div class="row g-3">
-          <div class="col-md-6">
-            <label class="admin-form-label">Título Principal</label>
-            <input type="text" class="form-control admin-input" formControlName="sobreTitulo" />
-          </div>
-          <div class="col-md-6">
-            <label class="admin-form-label">Subtítulo</label>
-            <input type="text" class="form-control admin-input" formControlName="sobreSubtitulo" />
-          </div>
-          <div class="col-12">
-            <label class="admin-form-label">Título da História</label>
-            <input type="text" class="form-control admin-input" formControlName="sobreHistoriaTitulo" />
-          </div>
-          <div class="col-12">
-            <label class="admin-form-label">Conteúdo Completo</label>
-            <textarea rows="7" class="form-control admin-textarea" formControlName="sobreConteudo"></textarea>
-          </div>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="admin-form-label">Nome da Localização</label>
+        <input type="text" class="form-control admin-input" formControlName="localizacaoNome" maxlength="200" />
+      </div>
+      <div class="col-md-6">
+        <label class="admin-form-label">Cidade / Região</label>
+        <input type="text" class="form-control admin-input" formControlName="localizacaoCidade" maxlength="150" />
+      </div>
+      <div class="col-12 col-xl-4">
+        <label class="admin-form-label">Link do Google Maps</label>
+        <input type="url" class="form-control admin-input" formControlName="mapsUrl" maxlength="500" />
+      </div>
+      <div class="col-12 col-md-6 col-xl-4">
+        <label class="admin-form-label">WhatsApp</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light fw-semibold text-navy"
+            style="border-radius: 12px 0 0 12px; border: 1.5px solid rgba(14, 32, 50, 0.12); border-right: 0;">+55</span>
+          <input type="text" class="form-control admin-input" style="border-radius: 0 12px 12px 0 !important;"
+            formControlName="whatsapp" placeholder="(61) 9 9999-9999" maxlength="25"
+            (input)="aplicarMascara('whatsapp', $event)" />
         </div>
       </div>
-
-      <!-- Contribua / Pix -->
-      <div class="admin-card">
-        <div class="d-flex align-items-center gap-3 mb-4">
-          <div class="admin-icon-circle success"><i class="fa-brands fa-pix"></i></div>
-          <div>
-            <h2 class="h6 fw-bold font-poppins mb-0">Contribua (Chave Pix e Conta Bancária)</h2>
-            <small class="text-muted">Refletido automaticamente na aba Contribua</small>
-          </div>
-        </div>
-
-        <div class="row g-3">
-          <div class="col-md-6">
-            <label class="admin-form-label">Chave Pix</label>
-            <input type="text" class="form-control admin-input" formControlName="pixChave" />
-          </div>
-          <div class="col-md-6">
-            <label class="admin-form-label">Tipo da Chave</label>
-            <app-select formControlName="pixTipoChave" [opcoes]="opcoesService.tiposChavePix()" />
-          </div>
-          <div class="col-md-4">
-            <label class="admin-form-label">Banco</label>
-            <input type="text" class="form-control admin-input" formControlName="pixBanco" />
-          </div>
-          <div class="col-md-4">
-            <label class="admin-form-label">Agência</label>
-            <input type="text" class="form-control admin-input" formControlName="pixAgencia" />
-          </div>
-          <div class="col-md-4">
-            <label class="admin-form-label">Conta</label>
-            <input type="text" class="form-control admin-input" formControlName="pixConta" />
-          </div>
-          <div class="col-12">
-            <label class="admin-form-label">Titular da Conta</label>
-            <input type="text" class="form-control admin-input" formControlName="pixTitular" />
-          </div>
+      <div class="col-12 col-md-6 col-xl-4">
+        <label class="admin-form-label">Telefone Fixo</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light fw-semibold text-navy"
+            style="border-radius: 12px 0 0 12px; border: 1.5px solid rgba(14, 32, 50, 0.12); border-right: 0;">+55</span>
+          <input type="text" class="form-control admin-input" style="border-radius: 0 12px 12px 0 !important;"
+            formControlName="telefoneFixo" placeholder="(61) 3333-3333" maxlength="25"
+            (input)="aplicarMascara('telefoneFixo', $event)" />
         </div>
       </div>
+      <div class="col-12">
+        <label class="admin-form-label">Mensagem Padrão de Oração</label>
+        <input type="text" class="form-control admin-input" formControlName="whatsappMensagemOracao" maxlength="500" />
+      </div>
+    </div>
 
-      <div class="d-flex justify-content-end">
-        <button type="submit" class="btn-yellow-solid" [disabled]="salvando()">
-          <i class="fa-solid fa-floppy-disk"></i>
-          <span>{{ salvando() ? 'SALVANDO...' : 'SALVAR TODAS AS INFORMAÇÕES' }}</span>
+    <div class="d-flex flex-wrap justify-content-end gap-2 pt-2">
+      @if (temAnteriorContatos()) {
+        <button
+          type="button"
+          class="admin-btn-outline"
+          [disabled]="salvando()"
+          (click)="solicitarAcaoSecundaria('restaurar', 'contatos')"
+        >
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span>Voltar para anterior</span>
         </button>
+      }
+      @if (temRascunhoContatos()) {
+        <button
+          type="button"
+          class="admin-btn-outline"
+          [disabled]="salvando()"
+          (click)="solicitarAcaoSecundaria('descartar', 'contatos')"
+        >
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>Descartar rascunho</span>
+        </button>
+      }
+      <button type="submit" class="btn-yellow-solid" [disabled]="salvando()">
+        <i class="fa-solid fa-floppy-disk"></i>
+        <span>SALVAR CONTATOS E LOCALIZAÇÃO</span>
+      </button>
+    </div>
+  </form>
+
+  <!-- Sobre a Igreja -->
+  <form [formGroup]="sobreForm" (ngSubmit)="solicitarConfirmacao('sobre')" class="admin-card d-flex flex-column gap-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="admin-icon-circle navy"><i class="fa-solid fa-church"></i></div>
+        <div>
+          <h2 class="h6 fw-bold font-poppins mb-0">Seção "Sobre a Igreja"</h2>
+          <small class="text-muted">O card "Conheça a nossa igreja" na Home exibe um recorte automático deste
+            texto</small>
+        </div>
       </div>
-    </form>
+
+      @if (temRascunhoSobre()) {
+      <span class="badge rounded-pill bg-dark text-white px-3 py-2">
+        <i class="fa-solid fa-file-pen me-1"></i>Rascunho não publicado
+      </span>
+      }
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12">
+        <label class="admin-form-label">Título Principal</label>
+        <input type="text" class="form-control admin-input" formControlName="sobreTitulo" maxlength="250" />
+      </div>
+      <div class="col-12">
+        <label class="admin-form-label">Subtítulo</label>
+        <input type="text" class="form-control admin-input" formControlName="sobreSubtitulo" maxlength="400" />
+      </div>
+      <div class="col-12">
+        <label class="admin-form-label">Título da História</label>
+        <input type="text" class="form-control admin-input" formControlName="sobreHistoriaTitulo" maxlength="250" />
+      </div>
+      <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+          <label class="admin-form-label">Conteúdo Completo</label>
+          <small class="text-muted">{{ sobreForm.controls.sobreConteudo.value.length }}/4000</small>
+        </div>
+        <textarea rows="15" class="form-control admin-textarea" formControlName="sobreConteudo"
+          maxlength="4000"></textarea>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-end gap-2 pt-2">
+      @if (temAnteriorSobre()) {
+        <button
+          type="button"
+          class="admin-btn-outline"
+          [disabled]="salvando()"
+          (click)="solicitarAcaoSecundaria('restaurar', 'sobre')"
+        >
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span>Voltar para anterior</span>
+        </button>
+      }
+      @if (temRascunhoSobre()) {
+        <button
+          type="button"
+          class="admin-btn-outline"
+          [disabled]="salvando()"
+          (click)="solicitarAcaoSecundaria('descartar', 'sobre')"
+        >
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>Descartar rascunho</span>
+        </button>
+      }
+      <button type="submit" class="btn-yellow-solid" [disabled]="salvando()">
+        <i class="fa-solid fa-floppy-disk"></i>
+        <span>SALVAR SEÇÃO SOBRE</span>
+      </button>
+    </div>
+  </form>
   }
 </div>
+
+@if (secaoPendente(); as secao) {
+  <div class="admin-modal-backdrop">
+    <div class="admin-modal" style="max-width: 500px;">
+      <div class="admin-modal-header">
+        <div>
+          <span class="admin-page-eyebrow">CONFIRMAÇÃO</span>
+          <h2 class="h5 fw-bold mb-0 font-poppins mt-1">Como deseja salvar?</h2>
+        </div>
+        <button type="button" class="btn-close" (click)="fecharModalConfirmacao()" aria-label="Fechar"></button>
+      </div>
+
+      <div class="admin-modal-body">
+        <p class="small text-muted mb-4">
+          Você está salvando <strong>{{ secao === 'contatos' ? 'Contatos e Localização' : 'Seção Sobre' }}</strong>.
+          Escolha se deseja guardar apenas como rascunho interno ou publicar imediatamente no site público.
+        </p>
+
+        <div class="d-flex flex-wrap justify-content-end gap-2 pt-3">
+          <button type="button" class="admin-btn-outline" (click)="confirmarSalvamento(true)" [disabled]="salvando()">
+            <i class="fa-solid fa-globe"></i>
+            <span>Salvar e publicar</span>
+          </button>
+
+          <button type="button" class="admin-btn-navy" (click)="confirmarSalvamento(false)" [disabled]="salvando()">
+            <i class="fa-solid fa-file-pen"></i>
+            <span>{{ salvando() ? 'Salvando...' : 'Salvar como rascunho' }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<app-confirm-modal
+  [aberto]="acaoSecundariaPendente() !== null"
+  [titulo]="acaoSecundariaPendente()?.tipo === 'descartar' ? 'Descartar rascunho' : 'Voltar para versão anterior'"
+  [mensagem]="mensagemConfirmacaoSecundaria()"
+  [textoConfirmar]="acaoSecundariaPendente()?.tipo === 'descartar' ? 'Descartar rascunho' : 'Restaurar e publicar'"
+  (confirmar)="confirmarAcaoSecundaria()"
+  (cancelar)="cancelarAcaoSecundaria()"
+/>

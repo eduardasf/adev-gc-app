@@ -43,9 +43,24 @@
       </ul>
 
       @if (itensConteudo().length > 0) {
-        <div class="sidebar-section-label">CONTEÚDO DO SITE</div>
+        <div class="sidebar-section-label">SITE PÚBLICO</div>
         <ul class="nav flex-column gap-1 mb-3">
           @for (item of itensConteudo(); track item.rota) {
+            <li class="nav-item">
+              <a [routerLink]="item.rota" routerLinkActive="active"
+                class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3" (click)="fecharSidebar()">
+                <i [class]="item.icone" class="sidebar-icon"></i>
+                <span>{{ item.label }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+
+      @if (itensSecretaria().length > 0) {
+        <div class="sidebar-section-label">SECRETARIA</div>
+        <ul class="nav flex-column gap-1 mb-3">
+          @for (item of itensSecretaria(); track item.rota) {
             <li class="nav-item">
               <a [routerLink]="item.rota" routerLinkActive="active"
                 class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3" (click)="fecharSidebar()">
@@ -71,36 +86,52 @@
       </ul>
     </nav>
 
-    <div class="sidebar-footer p-3">
-      <a routerLink="/" class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3 mb-2">
+    <div class="sidebar-footer p-3 d-flex flex-column gap-2">
+      <a routerLink="/" class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3">
         <i class="fa-solid fa-arrow-up-right-from-square sidebar-icon"></i>
         <span>Ver Site Público</span>
       </a>
-      <button type="button" class="sidebar-link sidebar-logout w-100 border-0 d-flex align-items-center gap-3 px-3 py-2 rounded-3" (click)="sair()">
-        <i class="fa-solid fa-right-from-bracket sidebar-icon"></i>
-        <span>Encerrar Sessão</span>
-      </button>
+
+      <div class="sidebar-user d-flex align-items-center justify-content-between gap-2 p-2 rounded-3">
+        <div class="d-flex align-items-center gap-2 min-w-0">
+          <div class="user-avatar user-avatar-sm font-poppins flex-shrink-0" [title]="authService.usuarioLogado()?.nome">
+            {{ iniciaisUsuario() }}
+          </div>
+          <div class="min-w-0">
+            <span class="d-block fw-semibold small text-white font-poppins text-truncate">
+              {{ authService.usuarioLogado()?.nome }}
+            </span>
+            <span class="badge-perfil-sidebar">{{ authService.usuarioLogado()?.perfil }}</span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="sidebar-logout-btn border-0 rounded-2 flex-shrink-0"
+          (click)="sair()"
+          title="Encerrar Sessão"
+          aria-label="Encerrar Sessão"
+        >
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      </div>
     </div>
   </aside>
 
   <!-- Área Principal -->
   <div class="admin-main flex-grow-1 d-flex flex-column min-w-0 position-relative">
-    <header class="admin-topbar px-3 px-md-4 py-3 d-flex align-items-center justify-content-between">
+    <header class="admin-topbar d-flex d-lg-none px-3 px-md-4 py-3 align-items-center justify-content-between">
       <div class="d-flex align-items-center gap-3">
-        <button type="button" class="btn-mobile-menu d-lg-none" (click)="alternarSidebar()" aria-label="Abrir menu">
+        <button type="button" class="btn-mobile-menu" (click)="alternarSidebar()" aria-label="Abrir menu">
           <i class="fa-solid fa-bars"></i>
         </button>
         <div>
           <span class="topbar-title font-poppins d-block">Painel Administrativo</span>
-          <span class="topbar-sub d-none d-sm-block">Gestão de Conteúdo &bull; ADEV Grande Colorado</span>
+          <span class="topbar-sub d-none d-sm-block">ADEV Grande Colorado</span>
         </div>
       </div>
 
-      <div class="d-flex align-items-center gap-3">
-        <div class="text-end d-none d-sm-block">
-          <span class="d-block fw-semibold small text-dark font-poppins">{{ authService.usuarioLogado()?.nome }}</span>
-          <span class="badge-perfil">{{ authService.usuarioLogado()?.perfil }}</span>
-        </div>
+      <div class="d-flex align-items-center gap-2">
         <div class="user-avatar font-poppins" [title]="authService.usuarioLogado()?.nome">
           {{ iniciaisUsuario() }}
         </div>

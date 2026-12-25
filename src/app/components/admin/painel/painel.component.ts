@@ -6,12 +6,12 @@ import {
   AnotacaoCalendarioDto,
   EventoDto,
   InformacaoIgrejaDto,
-} from '../../../models/admin.models';
-import { AdminService } from '../../../services/admin.service';
-import { AuthService } from '../../../services/auth.service';
-import { OpcoesService } from '../../../services/opcoes.service';
-import { AdevSelectComponent } from '../../../shared/adev-select/adev-select.component';
-import { ConfirmModalComponent } from '../../../shared/confirm-modal/confirm-modal.component';
+} from '@models/admin.models';
+import { AdminService } from '@services/admin.service';
+import { AuthService } from '@services/auth.service';
+import { OpcoesService } from '@services/opcoes.service';
+import { AdevSelectComponent } from '@shared/adev-select/adev-select.component';
+import { ConfirmModalComponent } from '@shared/confirm-modal/confirm-modal.component';
 
 interface DiaCalendario {
   numero: number;

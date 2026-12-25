@@ -1,15 +1,16 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RedeSocialDto } from '../../../models/admin.models';
-import { AdminService } from '../../../services/admin.service';
-import { OpcoesService } from '../../../services/opcoes.service';
-import { AdevSelectComponent } from '../../../shared/adev-select/adev-select.component';
-import { ConfirmModalComponent } from '../../../shared/confirm-modal/confirm-modal.component';
+import { RedeSocialDto } from '@models/admin.models';
+import { AdminService } from '@services/admin.service';
+import { OpcoesService } from '@services/opcoes.service';
+import { AdevSelectComponent } from '@shared/adev-select/adev-select.component';
+import { ConfirmModalComponent } from '@shared/confirm-modal/confirm-modal.component';
+import { AdminPageHeaderComponent } from '@shared/admin-page-header/admin-page-header.component';
 
 @Component({
     selector: 'app-redes-sociais-admin',
-    imports: [CommonModule, ReactiveFormsModule, ConfirmModalComponent, AdevSelectComponent],
+    imports: [CommonModule, ReactiveFormsModule, ConfirmModalComponent, AdevSelectComponent, AdminPageHeaderComponent],
     templateUrl: './redes-sociais-admin.component.html'
 })
 export class RedesSociaisAdminComponent implements OnInit {

@@ -1,15 +1,16 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { CategoriaMinisterio, MinisterioDto } from '../../../models/admin.models';
-import { AdminService } from '../../../services/admin.service';
-import { OpcoesService } from '../../../services/opcoes.service';
-import { AdevSelectComponent } from '../../../shared/adev-select/adev-select.component';
-import { ConfirmModalComponent } from '../../../shared/confirm-modal/confirm-modal.component';
+import { CategoriaMinisterio, MinisterioDto } from '@models/admin.models';
+import { AdminService } from '@services/admin.service';
+import { OpcoesService } from '@services/opcoes.service';
+import { AdevSelectComponent } from '@shared/adev-select/adev-select.component';
+import { ConfirmModalComponent } from '@shared/confirm-modal/confirm-modal.component';
+import { AdminPageHeaderComponent } from '@shared/admin-page-header/admin-page-header.component';
 
 @Component({
     selector: 'app-ministerios-admin',
-    imports: [CommonModule, ReactiveFormsModule, ConfirmModalComponent, AdevSelectComponent],
+    imports: [CommonModule, ReactiveFormsModule, ConfirmModalComponent, AdevSelectComponent, AdminPageHeaderComponent],
     templateUrl: './ministerios-admin.component.html'
 })
 export class MinisteriosAdminComponent implements OnInit {

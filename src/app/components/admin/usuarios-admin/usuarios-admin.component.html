@@ -1,16 +1,12 @@
 <div class="d-flex flex-column gap-4">
-  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
-    <div>
-      <span class="admin-page-eyebrow">ACESSO E SEGURANÇA</span>
-      <h1 class="admin-page-title">Usuários e Permissões</h1>
-      <p class="admin-page-subtitle">Área exclusiva do Administrador para gerenciar contas, perfis e permissões dos Editores.</p>
-    </div>
-
-    <button type="button" class="btn-yellow-solid" (click)="abrirModalNovo()">
-      <i class="fa-solid fa-user-plus"></i>
-      <span>NOVO USUÁRIO</span>
-    </button>
-  </div>
+  <app-admin-page-header
+    eyebrow="ACESSO E SEGURANÇA"
+    titulo="Usuários e Acessos"
+    subtitulo="Área exclusiva do Administrador para gerenciar contas, perfis e permissões dos Editores."
+    textoBotao="NOVO USUÁRIO"
+    iconeBotao="fa-solid fa-user-plus"
+    (acaoBotao)="abrirModalNovo()"
+  />
 
   @if (feedback(); as fb) {
     <div [class]="fb.tipo === 'sucesso' ? 'admin-alert-success' : 'admin-alert-error'">
@@ -66,7 +62,7 @@
 </div>
 
 @if (modalAberto()) {
-  <div class="admin-modal-backdrop" (click)="fecharModal()">
+  <div class="admin-modal-backdrop">
     <div class="admin-modal" (click)="$event.stopPropagation()">
       <div class="admin-modal-header">
         <div>

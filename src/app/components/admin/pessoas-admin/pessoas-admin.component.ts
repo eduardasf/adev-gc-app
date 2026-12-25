@@ -1,13 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MembroEquipeDto } from '../../../models/admin.models';
-import { AdminService } from '../../../services/admin.service';
-import { ConfirmModalComponent } from '../../../shared/confirm-modal/confirm-modal.component';
+import { MembroEquipeDto } from '@models/admin.models';
+import { AdminService } from '@services/admin.service';
+import { ConfirmModalComponent } from '@shared/confirm-modal/confirm-modal.component';
+import { AdminPageHeaderComponent } from '@shared/admin-page-header/admin-page-header.component';
 
 @Component({
     selector: 'app-pessoas-admin',
-    imports: [CommonModule, ReactiveFormsModule, ConfirmModalComponent],
+    imports: [CommonModule, ReactiveFormsModule, ConfirmModalComponent, AdminPageHeaderComponent],
     templateUrl: './pessoas-admin.component.html'
 })
 export class PessoasAdminComponent implements OnInit {

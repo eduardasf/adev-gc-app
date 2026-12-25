@@ -4,11 +4,12 @@ Você é um especialista em TypeScript, Angular 20+ e desenvolvimento web escal�
 
 ---
 
-## TypeScript
+## TypeScript e Imports
 
 - Use verificação estrita de tipos (`strict`).
 - Prefira inferência de tipos quando o tipo for óbvio.
 - Evite o tipo `any`; use `unknown` quando o tipo for incerto.
+- **Use os aliases semânticos configurados no `tsconfig.json` em vez de caminhos relativos longos (`../../`)** para imports entre pastas: `@env/*`, `@services/*`, `@models/*`, `@components/*`, `@shared/*`, `@guards/*`, `@interceptors/*`, `@layout/*` e `@app/*`. Imports relativos curtos (`./`) devem ser usados apenas para arquivos no mesmo diretório (ex.: `./component.html`, `./component.scss`).
 
 ## Angular (v20+)
 

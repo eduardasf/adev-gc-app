@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { tap } from 'rxjs';
-import { environment } from '../../environments/environment';
-import { OpcoesSistemaResponse } from '../models/admin.models';
+import { environment } from '@env/environment';
+import { OpcoesSistemaResponse } from '@models/admin.models';
 
 @Injectable({
   providedIn: 'root',
@@ -25,6 +25,12 @@ export class OpcoesService {
   readonly modulosPermissao = computed(() => this._opcoes()?.modulosPermissao ?? []);
   readonly entidadesAuditoria = computed(() => this._opcoes()?.entidadesAuditoria ?? []);
   readonly acoesAuditoria = computed(() => this._opcoes()?.acoesAuditoria ?? []);
+  readonly mesesAno = computed(() => this._opcoes()?.mesesAno ?? []);
+  readonly tamanhosPagina = computed(() => this._opcoes()?.tamanhosPagina ?? []);
+
+  obterLabelModulo(chave: string, fallback: string): string {
+    return this.modulosPermissao().find((m) => m.valor === chave)?.label ?? fallback;
+  }
 
   carregar(forcar = false): void {
     if (this._carregado && !forcar) {

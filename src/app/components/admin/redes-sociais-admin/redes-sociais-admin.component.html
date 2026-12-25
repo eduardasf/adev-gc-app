@@ -1,16 +1,12 @@
 <div class="d-flex flex-column gap-4">
-  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
-    <div>
-      <span class="admin-page-eyebrow">CANAIS DIGITAIS</span>
-      <h1 class="admin-page-title">Redes Sociais</h1>
-      <p class="admin-page-subtitle">Adicione ou edite redes sociais exibidas no rodapé do site e na página de Contato sem alterar o código.</p>
-    </div>
-
-    <button type="button" class="btn-yellow-solid" (click)="abrirModalNovo()">
-      <i class="fa-solid fa-plus"></i>
-      <span>NOVA REDE SOCIAL</span>
-    </button>
-  </div>
+  <app-admin-page-header
+    eyebrow="CANAIS DIGITAIS"
+    modulo="redes-sociais"
+    titulo="Redes Sociais"
+    subtitulo="Adicione ou edite redes sociais exibidas no rodapé do site e na página de Contato sem alterar o código."
+    textoBotao="NOVA REDE SOCIAL"
+    (acaoBotao)="abrirModalNovo()"
+  />
 
   @if (feedback(); as fb) {
     <div [class]="fb.tipo === 'sucesso' ? 'admin-alert-success' : 'admin-alert-error'">
@@ -57,7 +53,7 @@
 </div>
 
 @if (modalAberto()) {
-  <div class="admin-modal-backdrop" (click)="fecharModal()">
+  <div class="admin-modal-backdrop">
     <div class="admin-modal" (click)="$event.stopPropagation()">
       <div class="admin-modal-header">
         <div>

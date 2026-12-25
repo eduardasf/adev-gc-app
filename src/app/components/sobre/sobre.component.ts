@@ -1,8 +1,8 @@
 import { Component, OnInit, OnDestroy, HostListener, Inject, PLATFORM_ID, inject, computed } from '@angular/core';
 import { isPlatformBrowser, CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { SitePublicoService } from '../../services/site-publico.service';
-import { ImageLightboxComponent } from '../../shared/image-lightbox/image-lightbox.component';
+import { SitePublicoService } from '@services/site-publico.service';
+import { ImageLightboxComponent } from '@shared/image-lightbox/image-lightbox.component';
 
 export interface SlideIgreja {
   imagem: string;

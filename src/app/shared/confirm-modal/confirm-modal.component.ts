@@ -5,7 +5,7 @@ import { Component, input, output } from '@angular/core';
   standalone: true,
   template: `
     @if (aberto()) {
-      <div class="admin-modal-backdrop" (click)="cancelar.emit()">
+      <div class="admin-modal-backdrop">
         <div class="admin-modal" style="max-width: 440px;" (click)="$event.stopPropagation()">
           <div class="admin-modal-header">
             <div class="d-flex align-items-center gap-3">

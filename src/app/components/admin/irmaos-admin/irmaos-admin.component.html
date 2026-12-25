@@ -1,0 +1,432 @@
+<div class="d-flex flex-column gap-4">
+  <app-admin-page-header
+    eyebrow="SECRETARIA"
+    modulo="irmaos"
+    titulo="Membros"
+    subtitulo="Cadastro interno com nome, telefone e data de nascimento dos membros."
+    textoBotao="NOVO MEMBRO"
+    (acaoBotao)="abrirModalNovo()"
+  />
+
+  @if (feedback(); as fb) {
+    <div [class]="fb.tipo === 'sucesso' ? 'admin-alert-success' : 'admin-alert-error'">
+      <i
+        class="fa-solid"
+        [class.fa-circle-check]="fb.tipo === 'sucesso'"
+        [class.fa-circle-exclamation]="fb.tipo === 'erro'"
+      ></i>
+      <span>{{ fb.texto }}</span>
+    </div>
+  }
+
+  <!-- Filtros -->
+  <div class="admin-card d-flex flex-column gap-3">
+    <div class="row g-3 align-items-end">
+      <div class="col-12 col-md-5">
+        <label for="busca-irmao" class="admin-form-label">Buscar membro</label>
+        <input
+          id="busca-irmao"
+          type="search"
+          class="form-control admin-input"
+          placeholder="Nome ou telefone..."
+          [value]="termoBusca()"
+          (input)="atualizarBusca($any($event.target).value)"
+        />
+      </div>
+
+      <div class="col-12 col-sm-6 col-md-3">
+        <label class="admin-form-label">Mês de aniversário</label>
+        <app-select
+          [opcoes]="opcoesService.mesesAno()"
+          [ngModel]="mesFiltro()"
+          (ngModelChange)="atualizarMesFiltro($event)"
+        />
+      </div>
+
+      <div class="col-12 col-sm-6 col-md-4 d-flex flex-wrap align-items-center justify-content-md-end gap-2">
+        <button
+          type="button"
+          [class]="mesFiltro() === mesAtual ? 'admin-btn-navy' : 'admin-btn-outline'"
+          (click)="alternarAniversariantesMes()"
+        >
+          <i class="fa-solid fa-cake-candles"></i>
+          <span>Aniversariantes ({{ totalAniversariantesMes() }})</span>
+        </button>
+
+        @if (temFiltroAtivo()) {
+          <button type="button" class="admin-btn-outline" (click)="limparFiltros()">
+            <i class="fa-solid fa-xmark"></i>
+            <span>Limpar</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div class="d-flex flex-wrap gap-2">
+        <button
+          type="button"
+          [class]="statusFiltro() === 'todos' ? 'admin-btn-navy py-1 px-3' : 'admin-btn-outline py-1 px-3'"
+          (click)="atualizarStatusFiltro('todos')"
+        >
+          Todos ({{ irmaos().length }})
+        </button>
+        <button
+          type="button"
+          [class]="statusFiltro() === 'ativos' ? 'admin-btn-navy py-1 px-3' : 'admin-btn-outline py-1 px-3'"
+          (click)="atualizarStatusFiltro('ativos')"
+        >
+          Ativos
+        </button>
+        <button
+          type="button"
+          [class]="statusFiltro() === 'inativos' ? 'admin-btn-navy py-1 px-3' : 'admin-btn-outline py-1 px-3'"
+          (click)="atualizarStatusFiltro('inativos')"
+        >
+          Inativos
+        </button>
+      </div>
+
+      <small class="text-muted fw-semibold">
+        {{ irmaosFiltrados().length }} resultado(s) encontrado(s)
+      </small>
+    </div>
+  </div>
+
+  <!-- Tabela -->
+  <div class="admin-card p-0 overflow-hidden">
+    @if (carregando()) {
+      <div class="text-center py-5 text-muted">
+        <i class="fa-solid fa-spinner fa-spin me-2"></i>
+        Carregando cadastros...
+      </div>
+    } @else if (irmaosFiltrados().length === 0) {
+      <div class="text-center py-5 text-muted px-3">
+        <i class="fa-solid fa-users-slash fa-2x mb-2 d-block opacity-50"></i>
+        Nenhum membro encontrado para os filtros selecionados.
+      </div>
+    } @else {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr class="small text-uppercase text-muted">
+              <th class="ps-4 py-3">
+                <button
+                  type="button"
+                  class="btn btn-link p-0 border-0 text-decoration-none text-uppercase fw-bold small text-muted d-inline-flex align-items-center gap-2"
+                  (click)="alternarOrdenacao('nome')"
+                >
+                  <span>Nome</span>
+                  <i [class]="iconeOrdenacao('nome')"></i>
+                </button>
+              </th>
+              <th class="py-3">
+                <button
+                  type="button"
+                  class="btn btn-link p-0 border-0 text-decoration-none text-uppercase fw-bold small text-muted d-inline-flex align-items-center gap-2"
+                  (click)="alternarOrdenacao('telefone')"
+                >
+                  <span>Telefone / WhatsApp</span>
+                  <i [class]="iconeOrdenacao('telefone')"></i>
+                </button>
+              </th>
+              <th class="py-3">
+                <button
+                  type="button"
+                  class="btn btn-link p-0 border-0 text-decoration-none text-uppercase fw-bold small text-muted d-inline-flex align-items-center gap-2"
+                  (click)="alternarOrdenacao('dataNascimento')"
+                >
+                  <span>Nascimento</span>
+                  <i [class]="iconeOrdenacao('dataNascimento')"></i>
+                </button>
+              </th>
+              <th class="py-3">
+                <button
+                  type="button"
+                  class="btn btn-link p-0 border-0 text-decoration-none text-uppercase fw-bold small text-muted d-inline-flex align-items-center gap-2"
+                  (click)="alternarOrdenacao('ativo')"
+                >
+                  <span>Status</span>
+                  <i [class]="iconeOrdenacao('ativo')"></i>
+                </button>
+              </th>
+              <th class="py-3">Ministérios</th>
+              <th class="pe-4 py-3 text-end">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (irmao of irmaosPaginados(); track irmao.id) {
+              <tr>
+                <td class="ps-4 py-3">
+                  <div class="d-flex align-items-center gap-3">
+                    <div
+                      class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold font-poppins flex-shrink-0"
+                      style="width: 36px; height: 36px; background: rgba(14, 32, 50, 0.08); color: #0e2032; font-size: 0.78rem;"
+                    >
+                      {{ iniciais(irmao.nome) }}
+                    </div>
+                    <div>
+                      <div class="fw-semibold text-dark">{{ irmao.nome }}</div>
+                      @if (ehAniversarianteDoMes(irmao.dataNascimento)) {
+                        <span class="badge rounded-pill bg-warning-subtle text-dark mt-1" style="font-size: 0.7rem;">
+                          <i class="fa-solid fa-cake-candles me-1"></i>Aniversariante do mês
+                        </span>
+                      }
+                    </div>
+                  </div>
+                </td>
+
+                <td class="py-3 text-nowrap">
+                  @if (irmao.telefone) {
+                    <span>{{ irmao.telefone }}</span>
+                    @if (linkWhatsapp(irmao.telefone); as waUrl) {
+                      <a
+                        [href]="waUrl"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="text-success ms-2"
+                        title="Abrir conversa no WhatsApp"
+                        aria-label="Abrir conversa no WhatsApp"
+                      >
+                        <i class="fa-brands fa-whatsapp"></i>
+                      </a>
+                    }
+                  } @else {
+                    <span class="text-muted small">Não informado</span>
+                  }
+                </td>
+
+                <td class="py-3 text-nowrap text-muted">
+                  {{ formatarDataNascimento(irmao.dataNascimento) }}
+                </td>
+
+                <td class="py-3">
+                  <span
+                    class="badge rounded-pill"
+                    [class.bg-success]="irmao.ativo"
+                    [class.bg-dark]="!irmao.ativo"
+                  >
+                    {{ irmao.ativo ? 'Ativo' : 'Inativo' }}
+                  </span>
+                </td>
+
+                <td class="py-3">
+                  @if (irmao.ministerios?.length) {
+                    <div class="d-flex flex-wrap gap-1">
+                      @for (min of irmao.ministerios; track min.ministerioId) {
+                        <span class="badge rounded-pill bg-light text-dark border">
+                          @if (min.ehLider) {
+                            <i class="fa-solid fa-crown text-warning me-1"></i>
+                          }
+                          {{ min.ministerioNome }}
+                        </span>
+                      }
+                    </div>
+                  } @else {
+                    <span class="text-muted small">—</span>
+                  }
+                </td>
+
+                <td class="pe-4 py-3 text-end text-nowrap">
+                  <div class="d-inline-flex gap-2">
+                    <button
+                      type="button"
+                      class="admin-btn-outline py-1 px-3"
+                      (click)="editar(irmao)"
+                    >
+                      <i class="fa-solid fa-pen"></i> Editar
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-outline-danger btn-sm rounded-pill px-3"
+                      (click)="solicitarExclusao(irmao)"
+                      aria-label="Remover cadastro"
+                    >
+                      <i class="fa-solid fa-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Paginação -->
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 px-4 py-3 border-top bg-light bg-opacity-50">
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <small class="text-muted">
+            Exibindo <strong>{{ inicioExibicao() }}–{{ fimExibicao() }}</strong> de
+            <strong>{{ irmaosOrdenados().length }}</strong> membros
+          </small>
+
+          <div style="min-width: 155px;">
+            <app-select
+              [opcoes]="opcoesService.tamanhosPagina()"
+              [ngModel]="itensPorPagina()"
+              (ngModelChange)="atualizarTamanhoPagina($event)"
+            />
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-1">
+          <button
+            type="button"
+            class="admin-btn-outline py-1 px-3"
+            [disabled]="paginaAtual() <= 1"
+            (click)="irParaPagina(paginaAtual() - 1)"
+            aria-label="Página anterior"
+          >
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+
+          @for (pag of paginasVisiveis(); track pag) {
+            <button
+              type="button"
+              [class]="pag === paginaAtual() ? 'admin-btn-navy py-1 px-3' : 'admin-btn-outline py-1 px-3'"
+              (click)="irParaPagina(pag)"
+            >
+              {{ pag }}
+            </button>
+          }
+
+          <button
+            type="button"
+            class="admin-btn-outline py-1 px-3"
+            [disabled]="paginaAtual() >= totalPaginas()"
+            (click)="irParaPagina(paginaAtual() + 1)"
+            aria-label="Próxima página"
+          >
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+@if (modalAberto()) {
+  <div class="admin-modal-backdrop">
+    <div class="admin-modal" (click)="$event.stopPropagation()">
+      <div class="admin-modal-header">
+        <div>
+          <span class="admin-page-eyebrow">MEMBROS</span>
+          <h2 class="h5 fw-bold mb-0 font-poppins mt-1">
+            {{ editandoId() ? 'Editar Cadastro' : 'Novo Membro' }}
+          </h2>
+        </div>
+        <button type="button" class="btn-close" (click)="fecharModal()" aria-label="Fechar"></button>
+      </div>
+
+      <div class="admin-modal-body">
+        <form [formGroup]="form" (ngSubmit)="salvar()" class="d-flex flex-column gap-3">
+          <div>
+            <label for="irmao-nome" class="admin-form-label">Nome completo</label>
+            <input
+              id="irmao-nome"
+              type="text"
+              class="form-control admin-input"
+              formControlName="nome"
+              placeholder="Ex.: Maria da Silva"
+              maxlength="150"
+            />
+            @if (form.controls.nome.touched && form.controls.nome.invalid) {
+              <small class="text-danger">Informe o nome completo.</small>
+            }
+          </div>
+
+          <div class="row g-3">
+            <div class="col-12 col-sm-6">
+              <label for="irmao-telefone" class="admin-form-label">Telefone / WhatsApp</label>
+              <div class="input-group">
+                <span
+                  class="input-group-text bg-light fw-semibold text-navy"
+                  style="border-radius: 12px 0 0 12px; border: 1.5px solid rgba(14, 32, 50, 0.12); border-right: 0;"
+                >
+                  +55
+                </span>
+                <input
+                  id="irmao-telefone"
+                  type="tel"
+                  class="form-control admin-input"
+                  style="border-radius: 0 12px 12px 0 !important;"
+                  formControlName="telefone"
+                  placeholder="(61) 9 9999-9999"
+                  maxlength="30"
+                  (input)="aoDigitarTelefone($event)"
+                />
+              </div>
+              @if (form.controls.telefone.touched && form.controls.telefone.invalid) {
+                <small class="text-danger">Informe um telefone válido com DDD.</small>
+              }
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label for="irmao-nascimento" class="admin-form-label">Data de nascimento</label>
+              <input
+                id="irmao-nascimento"
+                type="date"
+                class="form-control admin-input"
+                formControlName="dataNascimento"
+              />
+              @if (form.controls.dataNascimento.touched && form.controls.dataNascimento.invalid) {
+                <small class="text-danger">Informe a data de nascimento.</small>
+              }
+            </div>
+          </div>
+
+          @if (ministeriosDisponiveis().length > 0) {
+            <div>
+              <label class="admin-form-label">Ministérios vinculados</label>
+              <div class="row g-2 p-2 rounded-3 bg-light border">
+                @for (min of ministeriosDisponiveis(); track min.id) {
+                  <div class="col-12 col-sm-6">
+                    <label class="d-flex align-items-center gap-2 small mb-0" style="cursor: pointer;">
+                      <input
+                        type="checkbox"
+                        class="form-check-input mt-0"
+                        [checked]="ministeriosSelecionados().includes(min.id)"
+                        (change)="alternarMinisterio(min.id)"
+                      />
+                      <span>{{ min.nome }}</span>
+                    </label>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <div class="form-check">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="irmaoAtivo"
+              formControlName="ativo"
+            />
+            <label class="form-check-label fw-semibold" for="irmaoAtivo">
+              Cadastro ativo
+            </label>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 pt-3">
+            <button type="button" class="admin-btn-outline" (click)="fecharModal()">
+              Cancelar
+            </button>
+            <button type="submit" class="admin-btn-navy" [disabled]="salvando()">
+              {{ salvando() ? 'Salvando...' : 'Salvar Cadastro' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+}
+
+<app-confirm-modal
+  [aberto]="itemParaExcluir() !== null"
+  titulo="Remover cadastro"
+  [mensagem]="'Deseja realmente remover o cadastro de ' + (itemParaExcluir()?.nome || '') + '?'"
+  textoConfirmar="Remover"
+  (confirmar)="confirmarExclusao()"
+  (cancelar)="cancelarExclusao()"
+/>

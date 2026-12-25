@@ -2,13 +2,13 @@ import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
-import { environment } from '../../environments/environment';
+import { environment } from '@env/environment';
 import {
   AlterarSenhaRequest,
   LoginRequest,
   LoginResponse,
   UsuarioLogado,
-} from '../models/auth.models';
+} from '@models/auth.models';
 
 @Injectable({
   providedIn: 'root',
@@ -18,8 +18,8 @@ export class AuthService {
   private router = inject(Router);
 
   private readonly apiUrl = `${environment.apiUrl}/auth`;
-  private readonly TOKEN_KEY = 'adev_gc_token';
-  private readonly USER_KEY = 'adev_gc_user';
+  private readonly TOKEN_KEY = environment.storageKeys.token;
+  private readonly USER_KEY = environment.storageKeys.user;
 
   private _usuarioLogado = signal<UsuarioLogado | null>(this.carregarUsuarioDoStorage());
 

@@ -10,9 +10,9 @@ import {
   PLATFORM_ID, signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { environment } from '../../../environments/environment';
-import { SitePublicoService } from '../../services/site-publico.service';
-import { ImageLightboxComponent } from '../../shared/image-lightbox/image-lightbox.component';
+import { environment } from '@env/environment';
+import { SitePublicoService } from '@services/site-publico.service';
+import { ImageLightboxComponent } from '@shared/image-lightbox/image-lightbox.component';
 
 export interface HorarioCulto {
   dia: string;

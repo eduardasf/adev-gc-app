@@ -477,8 +477,7 @@ body {
 .admin-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(9, 23, 40, 0.55);
-  backdrop-filter: blur(4px);
+  background: rgba(9, 23, 40, 0.62);
   z-index: 1080;
   display: flex;
   align-items: center;
@@ -555,4 +554,55 @@ body {
     opacity: 1;
     transform: translateY(0) scale(1);
   }
+}
+
+.admin-section-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: rgba(226, 232, 240, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.admin-section-lock-box {
+  background: #ffffff;
+  border: 1px solid rgba(14, 32, 50, 0.12);
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
+  max-width: 380px;
+  box-shadow: 0 12px 28px rgba(14, 32, 50, 0.12);
+  color: #0e2032;
+
+  .lock-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(14, 32, 50, 0.08);
+    color: #0e2032;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    margin-bottom: 0.65rem;
+  }
+
+  p {
+    color: #475569;
+    font-size: 0.86rem;
+    margin: 0.25rem 0 0;
+  }
+}
+
+input[type='password']::-ms-reveal,
+input[type='password']::-ms-clear {
+  display: none;
+}
+
+.btn-close:focus:not(:focus-visible) {
+  box-shadow: none;
+  outline: none;
 }

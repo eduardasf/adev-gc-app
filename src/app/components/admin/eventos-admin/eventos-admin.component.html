@@ -1,24 +1,14 @@
 <div class="d-flex flex-column gap-4">
-  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
-    <div>
-      <span class="admin-page-eyebrow">AGENDA DA IGREJA</span>
-      <h1 class="admin-page-title">Eventos e Horários</h1>
-      <p class="admin-page-subtitle">
-        Gerencie programações recorrentes (cultos e rodapé) e eventos pontuais. Alterações refletem automaticamente no site.
-      </p>
-    </div>
-
-    <button type="button" class="btn-yellow-solid" (click)="abrirModalNovo()">
-      <i class="fa-solid fa-plus"></i>
-      <span>NOVO EVENTO / HORÁRIO</span>
-    </button>
-  </div>
+  <app-admin-page-header eyebrow="AGENDA" modulo="eventos" titulo="Agenda e Eventos"
+    subtitulo="Gerencie programações recorrentes (cultos e rodapé) e eventos pontuais. Alterações refletem automaticamente no site."
+    textoBotao="NOVO EVENTO / HORÁRIO" (acaoBotao)="abrirModalNovo()" />
 
   @if (feedback(); as fb) {
-    <div [class]="fb.tipo === 'sucesso' ? 'admin-alert-success' : 'admin-alert-error'">
-      <i class="fa-solid" [class.fa-circle-check]="fb.tipo === 'sucesso'" [class.fa-circle-exclamation]="fb.tipo === 'erro'"></i>
-      <span>{{ fb.texto }}</span>
-    </div>
+  <div [class]="fb.tipo === 'sucesso' ? 'admin-alert-success' : 'admin-alert-error'">
+    <i class="fa-solid" [class.fa-circle-check]="fb.tipo === 'sucesso'"
+      [class.fa-circle-exclamation]="fb.tipo === 'erro'"></i>
+    <span>{{ fb.texto }}</span>
+  </div>
   }
 
   <!-- Abas de Filtro (mesmo estilo do site público) -->
@@ -26,7 +16,8 @@
     <button type="button" class="tab-btn" [class.active]="filtro() === 'todos'" (click)="filtro.set('todos')">
       <i class="fa-solid fa-layer-group"></i> TODOS
     </button>
-    <button type="button" class="tab-btn" [class.active]="filtro() === 'recorrentes'" (click)="filtro.set('recorrentes')">
+    <button type="button" class="tab-btn" [class.active]="filtro() === 'recorrentes'"
+      (click)="filtro.set('recorrentes')">
       <i class="fa-solid fa-repeat"></i> HORÁRIOS FIXOS
     </button>
     <button type="button" class="tab-btn" [class.active]="filtro() === 'pontuais'" (click)="filtro.set('pontuais')">
@@ -35,172 +26,176 @@
   </div>
 
   @if (carregando()) {
-    <div class="admin-card text-center py-5 text-muted">
-      <div class="spinner-border text-warning mb-2" role="status"></div>
-      <p class="mb-0 small">Carregando eventos...</p>
-    </div>
+  <div class="admin-card text-center py-5 text-muted">
+    <div class="spinner-border text-warning mb-2" role="status"></div>
+    <p class="mb-0 small">Carregando eventos...</p>
+  </div>
   } @else {
-    <div class="row g-3">
-      @for (ev of eventosFiltrados(); track ev.id) {
-        <div class="col-12 col-md-6">
-          <div class="admin-card h-100 d-flex flex-column justify-content-between gap-3" [style.opacity]="ev.ativo ? '1' : '0.68'">
-            <div>
-              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                <div class="d-flex flex-wrap gap-1">
-                  <span class="badge rounded-pill" [style.background-color]="ev.tipo === 1 ? '#0e2032' : '#f9a728'" [style.color]="ev.tipo === 1 ? '#fff' : '#0e2032'">
-                    {{ ev.tipo === 1 ? 'Programação Recorrente' : 'Evento Pontual' }}
-                  </span>
-                  @if (ev.exibirNoFooter) {
-                    <span class="badge rounded-pill bg-light text-dark border">Rodapé</span>
-                  }
-                  <span class="badge rounded-pill" [class.bg-success]="ev.ativo" [class.bg-secondary]="!ev.ativo">
-                    {{ ev.ativo ? 'Ativo' : 'Inativo' }}
-                  </span>
-                  <span class="badge rounded-pill bg-light text-dark border" title="Ordem de exibição">
-                    Ordem: {{ ev.ordem }}
-                  </span>
-                </div>
-                <span class="small fw-semibold text-muted"><i class="fa-regular fa-clock text-warning me-1"></i>{{ ev.horario }}</span>
-              </div>
-
-              <h3 class="h6 fw-bold font-poppins mb-1" style="color: #0e2032;">{{ ev.titulo }}</h3>
-              <small class="text-muted d-block mb-2">{{ ev.frequencia }}</small>
-              <p class="small text-muted mb-0">{{ ev.descricao }}</p>
+  <div class="row g-3">
+    @for (ev of eventosFiltrados(); track ev.id) {
+    <div class="col-12 col-md-6">
+      <div class="admin-card h-100 d-flex flex-column justify-content-between gap-3"
+        [style.opacity]="ev.ativo ? '1' : '0.68'">
+        <div>
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <div class="d-flex flex-wrap gap-1">
+              <span class="badge rounded-pill" [style.background-color]="ev.tipo === 1 ? '#0e2032' : '#f9a728'"
+                [style.color]="ev.tipo === 1 ? '#fff' : '#0e2032'">
+                {{ ev.tipo === 1 ? 'Programação Recorrente' : 'Evento Pontual' }}
+              </span>
+              @if (ev.exibirNoFooter) {
+              <span class="badge rounded-pill bg-light text-dark border">Rodapé</span>
+              }
+              <span class="badge rounded-pill" [class.bg-success]="ev.ativo" [class.bg-secondary]="!ev.ativo">
+                {{ ev.ativo ? 'Ativo' : 'Inativo' }}
+              </span>
+              <span class="badge rounded-pill bg-light text-dark border" title="Ordem de exibição">
+                Ordem: {{ ev.ordem }}
+              </span>
             </div>
+            <span class="small fw-semibold text-muted"><i class="fa-regular fa-clock text-warning me-1"></i>{{
+              ev.horario }}</span>
+          </div>
 
-            <div class="d-flex flex-wrap justify-content-end gap-2 pt-3 border-top">
-              <button type="button" class="admin-btn-outline py-1 px-3" (click)="alternarAtivo(ev)">
-                <i class="fa-solid" [class.fa-eye-slash]="ev.ativo" [class.fa-eye]="!ev.ativo"></i>
-                <span>{{ ev.ativo ? 'Desativar' : 'Ativar' }}</span>
-              </button>
-              <button type="button" class="admin-btn-outline py-1 px-3" (click)="editar(ev)">
-                <i class="fa-solid fa-pen"></i>
-                <span>Editar</span>
-              </button>
-              <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3" (click)="solicitarExclusao(ev)">
-                <i class="fa-solid fa-trash"></i>
-              </button>
-            </div>
-          </div>
+          <h3 class="h6 fw-bold font-poppins mb-1" style="color: #0e2032;">{{ ev.titulo }}</h3>
+          <small class="text-muted d-block mb-2">{{ ev.frequencia }}</small>
+          <p class="small text-muted mb-0">{{ ev.descricao }}</p>
         </div>
-      } @empty {
-        <div class="col-12">
-          <div class="admin-card text-center py-5 text-muted">
-            Nenhum evento encontrado nesta categoria.
-          </div>
+
+        <div class="d-flex flex-wrap justify-content-end gap-2 pt-3 border-top">
+          <button type="button" class="admin-btn-outline py-1 px-3" (click)="alternarAtivo(ev)">
+            <i class="fa-solid" [class.fa-eye-slash]="ev.ativo" [class.fa-eye]="!ev.ativo"></i>
+            <span>{{ ev.ativo ? 'Desativar' : 'Ativar' }}</span>
+          </button>
+          <button type="button" class="admin-btn-outline py-1 px-3" (click)="editar(ev)">
+            <i class="fa-solid fa-pen"></i>
+            <span>Editar</span>
+          </button>
+          <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3" (click)="solicitarExclusao(ev)">
+            <i class="fa-solid fa-trash"></i>
+          </button>
         </div>
-      }
+      </div>
     </div>
+    } @empty {
+    <div class="col-12">
+      <div class="admin-card text-center py-5 text-muted">
+        Nenhum evento encontrado nesta categoria.
+      </div>
+    </div>
+    }
+  </div>
   }
 </div>
 
 <!-- Modal Cadastro / Edição -->
 @if (modalAberto()) {
-  <div class="admin-modal-backdrop" (click)="fecharModal()">
-    <div class="admin-modal" (click)="$event.stopPropagation()">
-      <div class="admin-modal-header">
+<div class="admin-modal-backdrop">
+  <div class="admin-modal" (click)="$event.stopPropagation()">
+    <div class="admin-modal-header">
+      <div>
+        <span class="admin-page-eyebrow">EVENTOS</span>
+        <h2 class="h5 fw-bold mb-0 font-poppins mt-1">
+          {{ editandoId() ? 'Editar Evento / Horário' : 'Novo Evento / Horário' }}
+        </h2>
+      </div>
+      <button type="button" class="btn-close" (click)="fecharModal()" aria-label="Fechar"></button>
+    </div>
+
+    <div class="admin-modal-body">
+      <form [formGroup]="form" (ngSubmit)="salvar()" class="d-flex flex-column gap-3">
         <div>
-          <span class="admin-page-eyebrow">EVENTOS</span>
-          <h2 class="h5 fw-bold mb-0 font-poppins mt-1">
-            {{ editandoId() ? 'Editar Evento / Horário' : 'Novo Evento / Horário' }}
-          </h2>
+          <label class="admin-form-label">Tipo de Programação</label>
+          <app-select formControlName="tipo" [opcoes]="opcoesService.tiposEvento()" />
         </div>
-        <button type="button" class="btn-close" (click)="fecharModal()" aria-label="Fechar"></button>
-      </div>
 
-      <div class="admin-modal-body">
-        <form [formGroup]="form" (ngSubmit)="salvar()" class="d-flex flex-column gap-3">
-          <div>
-            <label class="admin-form-label">Tipo de Programação</label>
-            <app-select formControlName="tipo" [opcoes]="opcoesService.tiposEvento()" />
+        <div>
+          <label class="admin-form-label">Título</label>
+          <input type="text" class="form-control admin-input" formControlName="titulo"
+            placeholder="Ex: Culto de Ensino" />
+        </div>
+
+        <div class="row g-3">
+          <div class="col-12 col-sm-6">
+            <label class="admin-form-label">Horário</label>
+            <input type="text" class="form-control admin-input" formControlName="horario" placeholder="Ex: 19:30H" />
           </div>
-
-          <div>
-            <label class="admin-form-label">Título</label>
-            <input type="text" class="form-control admin-input" formControlName="titulo" placeholder="Ex: Culto de Ensino" />
+          <div class="col-12 col-sm-6">
+            <label class="admin-form-label">Frequência / Data</label>
+            <input type="text" class="form-control admin-input" formControlName="frequencia"
+              placeholder="Ex: Terça-feira" />
           </div>
+        </div>
 
-          <div class="row g-3">
-            <div class="col-12 col-sm-6">
-              <label class="admin-form-label">Horário</label>
-              <input type="text" class="form-control admin-input" formControlName="horario" placeholder="Ex: 19:30H" />
-            </div>
-            <div class="col-12 col-sm-6">
-              <label class="admin-form-label">Frequência / Data</label>
-              <input type="text" class="form-control admin-input" formControlName="frequencia" placeholder="Ex: Terça-feira" />
-            </div>
+        @if (form.controls.tipo.value == 1) {
+        <div class="row g-3 align-items-center">
+          <div class="col-12 col-sm-6">
+            <label class="admin-form-label">Sigla do Dia</label>
+            <input type="text" class="form-control admin-input" formControlName="diaSemanaSigla"
+              placeholder="TER, QUA, DOM" />
           </div>
-
-          @if (form.controls.tipo.value == 1) {
-            <div class="row g-3 align-items-center">
-              <div class="col-12 col-sm-6">
-                <label class="admin-form-label">Sigla do Dia</label>
-                <input type="text" class="form-control admin-input" formControlName="diaSemanaSigla" placeholder="TER, QUA, DOM" />
-              </div>
-              <div class="col-12 col-sm-6 pt-sm-4">
-                <div class="form-check">
-                  <input id="exibirNoFooterModal" type="checkbox" class="form-check-input" formControlName="exibirNoFooter" />
-                  <label for="exibirNoFooterModal" class="form-check-label small fw-semibold">Exibir no rodapé do site</label>
-                </div>
-              </div>
-            </div>
-          } @else {
-            <div class="row g-3">
-              <div class="col-12 col-sm-6">
-                <label class="admin-form-label">Data do Evento</label>
-                <input type="date" class="form-control admin-input" formControlName="dataEvento" />
-              </div>
-              <div class="col-6 col-sm-3">
-                <label class="admin-form-label">Dia</label>
-                <input type="text" class="form-control admin-input" formControlName="dia" placeholder="31" />
-              </div>
-              <div class="col-6 col-sm-3">
-                <label class="admin-form-label">Mês</label>
-                <input type="text" class="form-control admin-input" formControlName="mes" placeholder="DEZ" />
-              </div>
-            </div>
-          }
-
-          <div>
-            <label class="admin-form-label">Descrição</label>
-            <textarea rows="3" class="form-control admin-textarea" formControlName="descricao"></textarea>
-          </div>
-
-          <div class="row g-3 align-items-center">
-            <div class="col-4">
-              <label class="admin-form-label">Ordem</label>
-              <input type="number" class="form-control admin-input" formControlName="ordem" />
-            </div>
-            <div class="col-4 pt-3">
-              <div class="form-check">
-                <input id="destaqueEvModal" type="checkbox" class="form-check-input" formControlName="destaque" />
-                <label for="destaqueEvModal" class="form-check-label small">Destaque</label>
-              </div>
-            </div>
-            <div class="col-4 pt-3">
-              <div class="form-check">
-                <input id="ativoEvModal" type="checkbox" class="form-check-input" formControlName="ativo" />
-                <label for="ativoEvModal" class="form-check-label small">Ativo</label>
-              </div>
+          <div class="col-12 col-sm-6 pt-sm-4">
+            <div class="form-check">
+              <input id="exibirNoFooterModal" type="checkbox" class="form-check-input"
+                formControlName="exibirNoFooter" />
+              <label for="exibirNoFooterModal" class="form-check-label small fw-semibold">Exibir no rodapé do
+                site</label>
             </div>
           </div>
-
-          <div class="d-flex justify-content-end gap-2 pt-2">
-            <button type="button" class="admin-btn-outline" (click)="fecharModal()">Cancelar</button>
-            <button type="submit" class="admin-btn-navy" [disabled]="salvando()">
-              {{ salvando() ? 'Salvando...' : (editandoId() ? 'Salvar Alterações' : 'Cadastrar Evento') }}
-            </button>
+        </div>
+        } @else {
+        <div class="row g-3">
+          <div class="col-12 col-sm-6">
+            <label class="admin-form-label">Data do Evento</label>
+            <input type="date" class="form-control admin-input" formControlName="dataEvento" />
           </div>
-        </form>
-      </div>
+          <div class="col-6 col-sm-3">
+            <label class="admin-form-label">Dia</label>
+            <input type="text" class="form-control admin-input" formControlName="dia" placeholder="31" />
+          </div>
+          <div class="col-6 col-sm-3">
+            <label class="admin-form-label">Mês</label>
+            <input type="text" class="form-control admin-input" formControlName="mes" placeholder="DEZ" />
+          </div>
+        </div>
+        }
+
+        <div>
+          <label class="admin-form-label">Descrição</label>
+          <textarea rows="3" class="form-control admin-textarea" formControlName="descricao"></textarea>
+        </div>
+
+        <div class="row g-3 align-items-center">
+          <div class="col-4">
+            <label class="admin-form-label">Ordem</label>
+            <input type="number" class="form-control admin-input" formControlName="ordem" />
+          </div>
+          <div class="col-4 pt-3">
+            <div class="form-check">
+              <input id="destaqueEvModal" type="checkbox" class="form-check-input" formControlName="destaque" />
+              <label for="destaqueEvModal" class="form-check-label small">Destaque</label>
+            </div>
+          </div>
+          <div class="col-4 pt-3">
+            <div class="form-check">
+              <input id="ativoEvModal" type="checkbox" class="form-check-input" formControlName="ativo" />
+              <label for="ativoEvModal" class="form-check-label small">Ativo</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 pt-2">
+          <button type="button" class="admin-btn-outline" (click)="fecharModal()">Cancelar</button>
+          <button type="submit" class="admin-btn-navy" [disabled]="salvando()">
+            {{ salvando() ? 'Salvando...' : (editandoId() ? 'Salvar Alterações' : 'Cadastrar Evento') }}
+          </button>
+        </div>
+      </form>
     </div>
   </div>
+</div>
 }
 
-<app-confirm-modal
-  [aberto]="itemParaExcluir() !== null"
-  titulo="Excluir evento"
+<app-confirm-modal [aberto]="itemParaExcluir() !== null" titulo="Excluir evento"
   [mensagem]="'Deseja realmente excluir &quot;' + (itemParaExcluir()?.titulo ?? '') + '&quot;? Ele também será removido do site público.'"
-  (confirmar)="confirmarExclusao()"
-  (cancelar)="itemParaExcluir.set(null)"
-/>
+  (confirmar)="confirmarExclusao()" (cancelar)="itemParaExcluir.set(null)" />

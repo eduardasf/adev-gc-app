@@ -116,3 +116,8 @@ $yellow: #f9a728;
     color: $yellow;
   }
 }
+
+input[type='password']::-ms-reveal,
+input[type='password']::-ms-clear {
+  display: none;
+}

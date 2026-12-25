@@ -1,15 +1,16 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { UsuarioAdminDto } from '../../../models/admin.models';
-import { AdminService } from '../../../services/admin.service';
-import { AuthService } from '../../../services/auth.service';
-import { OpcoesService } from '../../../services/opcoes.service';
-import { AdevSelectComponent } from '../../../shared/adev-select/adev-select.component';
+import { UsuarioAdminDto } from '@models/admin.models';
+import { AdminService } from '@services/admin.service';
+import { AuthService } from '@services/auth.service';
+import { OpcoesService } from '@services/opcoes.service';
+import { AdevSelectComponent } from '@shared/adev-select/adev-select.component';
+import { AdminPageHeaderComponent } from '@shared/admin-page-header/admin-page-header.component';
 
 @Component({
     selector: 'app-usuarios-admin',
-    imports: [CommonModule, ReactiveFormsModule, AdevSelectComponent],
+    imports: [CommonModule, ReactiveFormsModule, AdevSelectComponent, AdminPageHeaderComponent],
     templateUrl: './usuarios-admin.component.html'
 })
 export class UsuariosAdminComponent implements OnInit {

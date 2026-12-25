@@ -1,11 +1,10 @@
 <div class="d-flex flex-column gap-4">
-  <div>
-    <span class="admin-page-eyebrow">RASTREABILIDADE</span>
-    <h1 class="admin-page-title">Logs de Auditoria</h1>
-    <p class="admin-page-subtitle">
-      Acompanhe quem realizou cada ação, quando aconteceu e o que foi alterado ou excluído no sistema.
-    </p>
-  </div>
+  <app-admin-page-header
+    eyebrow="RASTREABILIDADE"
+    modulo="logs"
+    titulo="Histórico de Ações"
+    subtitulo="Acompanhe quem realizou cada ação, quando aconteceu e o que foi alterado ou excluído no sistema."
+  />
 
   <!-- Filtros -->
   <div class="admin-card">
@@ -85,7 +84,7 @@
 
 <!-- Modal Detalhes Amigáveis -->
 @if (logSelecionado(); as log) {
-  <div class="admin-modal-backdrop" (click)="logSelecionado.set(null)">
+  <div class="admin-modal-backdrop">
     <div class="admin-modal" style="max-width: 680px;" (click)="$event.stopPropagation()">
       <div class="admin-modal-header">
         <div>

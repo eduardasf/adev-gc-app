@@ -1,24 +1,29 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { environment } from '../../environments/environment';
+import { environment } from '@env/environment';
 import {
   AnotacaoCalendarioDto,
   AtualizarUsuarioRequest,
   CriarUsuarioRequest,
   EventoDto,
   InformacaoIgrejaDto,
+  IrmaoIgrejaDto,
   LogAuditoriaDto,
   MembroEquipeDto,
   MinisterioDto,
+  MinisterioSecretariaDto,
   RedeSocialDto,
   SalvarAnotacaoCalendarioRequest,
   SalvarEventoRequest,
+  SalvarIrmaoIgrejaRequest,
   SalvarMembroEquipeRequest,
+  SalvarMembrosMinisterioRequest,
   SalvarMinisterioRequest,
   SalvarRedeSocialRequest,
   UsuarioAdminDto,
-} from '../models/admin.models';
+  VincularMembroMinisterioRequest,
+} from '@models/admin.models';
 
 @Injectable({
   providedIn: 'root',
@@ -45,8 +50,26 @@ export class AdminService {
   obterInformacoes(): Observable<InformacaoIgrejaDto> {
     return this.http.get<InformacaoIgrejaDto>(`${this.api}/informacoesigreja`);
   }
-  atualizarInformacoes(dados: InformacaoIgrejaDto): Observable<InformacaoIgrejaDto> {
+  atualizarInformacoes(
+    dados: InformacaoIgrejaDto & {
+      senhaConfirmacao?: string;
+      secao?: 'contatos' | 'sobre' | 'pix';
+      publicar?: boolean;
+    }
+  ): Observable<InformacaoIgrejaDto> {
     return this.http.put<InformacaoIgrejaDto>(`${this.api}/informacoesigreja`, dados);
+  }
+  descartarRascunhoInformacoes(secao: 'contatos' | 'sobre'): Observable<InformacaoIgrejaDto> {
+    return this.http.post<InformacaoIgrejaDto>(
+      `${this.api}/informacoesigreja/descartar-rascunho?secao=${secao}`,
+      {}
+    );
+  }
+  restaurarAnteriorInformacoes(secao: 'contatos' | 'sobre'): Observable<InformacaoIgrejaDto> {
+    return this.http.post<InformacaoIgrejaDto>(
+      `${this.api}/informacoesigreja/restaurar-anterior?secao=${secao}`,
+      {}
+    );
   }
 
   // Redes Sociais
@@ -75,6 +98,24 @@ export class AdminService {
   }
   removerMinisterio(id: string): Observable<void> {
     return this.http.delete<void>(`${this.api}/ministerios/${id}`);
+  }
+  listarMinisteriosSecretaria(): Observable<MinisterioSecretariaDto[]> {
+    return this.http.get<MinisterioSecretariaDto[]>(`${this.api}/ministerios/secretaria`);
+  }
+  vincularMembroMinisterio(
+    ministerioId: string,
+    dados: VincularMembroMinisterioRequest
+  ): Observable<void> {
+    return this.http.post<void>(`${this.api}/ministerios/${ministerioId}/membros`, dados);
+  }
+  desvincularMembroMinisterio(ministerioId: string, irmaoId: string): Observable<void> {
+    return this.http.delete<void>(`${this.api}/ministerios/${ministerioId}/membros/${irmaoId}`);
+  }
+  salvarMembrosMinisterio(
+    ministerioId: string,
+    dados: SalvarMembrosMinisterioRequest
+  ): Observable<void> {
+    return this.http.put<void>(`${this.api}/ministerios/${ministerioId}/membros`, dados);
   }
 
   // Pessoas da Igreja
@@ -122,6 +163,23 @@ export class AdminService {
   }
   alternarStatusUsuario(id: string): Observable<UsuarioAdminDto> {
     return this.http.patch<UsuarioAdminDto>(`${this.api}/usuarios/${id}/status`, {});
+  }
+
+  // Irmãos da Igreja
+  listarIrmaos(): Observable<IrmaoIgrejaDto[]> {
+    return this.http.get<IrmaoIgrejaDto[]>(`${this.api}/irmaosigreja`);
+  }
+
+  criarIrmao(dados: SalvarIrmaoIgrejaRequest): Observable<IrmaoIgrejaDto> {
+    return this.http.post<IrmaoIgrejaDto>(`${this.api}/irmaosigreja`, dados);
+  }
+
+  atualizarIrmao(id: string, dados: SalvarIrmaoIgrejaRequest): Observable<IrmaoIgrejaDto> {
+    return this.http.put<IrmaoIgrejaDto>(`${this.api}/irmaosigreja/${id}`, dados);
+  }
+
+  removerIrmao(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.api}/irmaosigreja/${id}`);
   }
 
   // Logs de Auditoria (Apenas Administrador)

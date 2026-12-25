@@ -64,7 +64,7 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./components/admin/painel/painel.component').then((m) => m.PainelComponent),
         pathMatch: 'full',
-        title: 'Dashboard | Administração ADEV',
+        title: 'Painel | Administração ADEV',
       },
       {
         path: 'eventos',
@@ -73,7 +73,7 @@ export const routes: Routes = [
             (m) => m.EventosAdminComponent
           ),
         canActivate: [permissaoGuard('eventos')],
-        title: 'Eventos e Horários | Administração ADEV',
+        title: 'Agenda e Eventos | Administração ADEV',
       },
       {
         path: 'informacoes',
@@ -82,7 +82,16 @@ export const routes: Routes = [
             (m) => m.InformacoesAdminComponent
           ),
         canActivate: [permissaoGuard('informacoes')],
-        title: 'Informações da Igreja | Administração ADEV',
+        title: 'Sobre e Contatos | Administração ADEV',
+      },
+      {
+        path: 'pix',
+        loadComponent: () =>
+          import('./components/admin/pix-admin/pix-admin.component').then(
+            (m) => m.PixAdminComponent
+          ),
+        canActivate: [permissaoGuard('pix')],
+        title: 'Dados do Pix e Conta | Administração ADEV',
       },
       {
         path: 'redes-sociais',
@@ -109,7 +118,25 @@ export const routes: Routes = [
             (m) => m.PessoasAdminComponent
           ),
         canActivate: [permissaoGuard('pessoas')],
-        title: 'Pessoas da Igreja | Administração ADEV',
+        title: 'Equipe | Administração ADEV',
+      },
+      {
+        path: 'irmaos',
+        loadComponent: () =>
+          import('./components/admin/irmaos-admin/irmaos-admin.component').then(
+            (m) => m.IrmaosAdminComponent
+          ),
+        canActivate: [permissaoGuard('irmaos')],
+        title: 'Membros | Administração ADEV',
+      },
+      {
+        path: 'secretaria-ministerios',
+        loadComponent: () =>
+          import('./components/admin/secretaria-ministerios/secretaria-ministerios.component').then(
+            (m) => m.SecretariaMinisteriosComponent
+          ),
+        canActivate: [permissaoGuard('ministerios', 'irmaos')],
+        title: 'Equipes dos Ministérios | Administração ADEV',
       },
       {
         path: 'usuarios',
@@ -118,7 +145,7 @@ export const routes: Routes = [
             (m) => m.UsuariosAdminComponent
           ),
         canActivate: [adminOnlyGuard],
-        title: 'Usuários e Permissões | Administração ADEV',
+        title: 'Usuários e Acessos | Administração ADEV',
       },
       {
         path: 'logs',
@@ -127,7 +154,7 @@ export const routes: Routes = [
             (m) => m.LogsAdminComponent
           ),
         canActivate: [permissaoGuard('logs')],
-        title: 'Logs de Auditoria | Administração ADEV',
+        title: 'Histórico de Ações | Administração ADEV',
       },
       {
         path: 'alterar-senha',

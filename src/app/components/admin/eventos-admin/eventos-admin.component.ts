@@ -1,16 +1,17 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { EventoDto, SalvarEventoRequest, TipoEvento } from '../../../models/admin.models';
-import { AdminService } from '../../../services/admin.service';
-import { OpcoesService } from '../../../services/opcoes.service';
-import { AdevSelectComponent } from '../../../shared/adev-select/adev-select.component';
-import { ConfirmModalComponent } from '../../../shared/confirm-modal/confirm-modal.component';
+import { EventoDto, SalvarEventoRequest, TipoEvento } from '@models/admin.models';
+import { AdminService } from '@services/admin.service';
+import { OpcoesService } from '@services/opcoes.service';
+import { AdevSelectComponent } from '@shared/adev-select/adev-select.component';
+import { ConfirmModalComponent } from '@shared/confirm-modal/confirm-modal.component';
+import { AdminPageHeaderComponent } from '@shared/admin-page-header/admin-page-header.component';
 
 @Component({
-    selector: 'app-eventos-admin',
-    imports: [CommonModule, ReactiveFormsModule, ConfirmModalComponent, AdevSelectComponent],
-    templateUrl: './eventos-admin.component.html'
+  selector: 'app-eventos-admin',
+  imports: [CommonModule, ReactiveFormsModule, ConfirmModalComponent, AdevSelectComponent, AdminPageHeaderComponent],
+  templateUrl: './eventos-admin.component.html'
 })
 export class EventosAdminComponent implements OnInit {
   private adminService = inject(AdminService);

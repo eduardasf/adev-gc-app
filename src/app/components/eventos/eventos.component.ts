@@ -1,6 +1,6 @@
 import { Component, effect, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SitePublicoService } from '../../services/site-publico.service';
+import { SitePublicoService } from '@services/site-publico.service';
 
 export interface HorarioCulto {
   dia: string;

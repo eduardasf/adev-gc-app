@@ -1,10 +1,11 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LogAuditoriaDto } from '../../../models/admin.models';
-import { AdminService } from '../../../services/admin.service';
-import { OpcoesService } from '../../../services/opcoes.service';
-import { AdevSelectComponent } from '../../../shared/adev-select/adev-select.component';
+import { LogAuditoriaDto } from '@models/admin.models';
+import { AdminService } from '@services/admin.service';
+import { OpcoesService } from '@services/opcoes.service';
+import { AdevSelectComponent } from '@shared/adev-select/adev-select.component';
+import { AdminPageHeaderComponent } from '@shared/admin-page-header/admin-page-header.component';
 
 export interface CampoAlterado {
   chave: string;
@@ -41,6 +42,8 @@ const ROTULOS_CAMPOS: Record<string, string> = {
   Departamento: 'Departamento',
   FotoUrl: 'Foto',
   Data: 'Data',
+  DataNascimento: 'Data de nascimento',
+  Telefone: 'Telefone',
   Cor: 'Cor',
   CriadoPorNome: 'Criado por',
   Email: 'E-mail',
@@ -68,7 +71,7 @@ const ROTULOS_CAMPOS: Record<string, string> = {
 
 @Component({
   selector: 'app-logs-admin',
-  imports: [DatePipe, FormsModule, AdevSelectComponent],
+  imports: [DatePipe, FormsModule, AdevSelectComponent, AdminPageHeaderComponent],
   templateUrl: './logs-admin.component.html',
 })
 export class LogsAdminComponent implements OnInit {

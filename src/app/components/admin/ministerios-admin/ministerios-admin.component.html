@@ -1,16 +1,12 @@
 <div class="d-flex flex-column gap-4">
-  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
-    <div>
-      <span class="admin-page-eyebrow">DEPARTAMENTOS</span>
-      <h1 class="admin-page-title">Gerenciamento de Ministérios</h1>
-      <p class="admin-page-subtitle">Os ministérios ativos são exibidos automaticamente na aba Ministérios do site público.</p>
-    </div>
-
-    <button type="button" class="btn-yellow-solid" (click)="abrirModalNovo()">
-      <i class="fa-solid fa-plus"></i>
-      <span>NOVO MINISTÉRIO</span>
-    </button>
-  </div>
+  <app-admin-page-header
+    eyebrow="DEPARTAMENTOS"
+    modulo="ministerios"
+    titulo="Ministérios"
+    subtitulo="Os ministérios ativos são exibidos automaticamente na aba Ministérios do site público."
+    textoBotao="NOVO MINISTÉRIO"
+    (acaoBotao)="abrirModalNovo()"
+  />
 
   @if (feedback(); as fb) {
     <div [class]="fb.tipo === 'sucesso' ? 'admin-alert-success' : 'admin-alert-error'">
@@ -65,7 +61,7 @@
 </div>
 
 @if (modalAberto()) {
-  <div class="admin-modal-backdrop" (click)="fecharModal()">
+  <div class="admin-modal-backdrop">
     <div class="admin-modal" (click)="$event.stopPropagation()">
       <div class="admin-modal-header">
         <div>

@@ -1,8 +1,8 @@
 import { Component, computed, effect, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { environment } from '../../../environments/environment';
-import { SitePublicoService } from '../../services/site-publico.service';
+import { environment } from '@env/environment';
+import { SitePublicoService } from '@services/site-publico.service';
 
 @Component({
     selector: 'app-contato',

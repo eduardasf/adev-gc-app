@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { OpcaoSelect } from '../../models/admin.models';
+import { OpcaoSelect } from '@models/admin.models';
 
 @Component({
     selector: 'app-select',

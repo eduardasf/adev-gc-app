@@ -53,6 +53,10 @@ export interface InformacaoIgrejaDto {
   pixAgencia: string;
   pixConta: string;
   pixTitular: string;
+  temRascunhoContatos?: boolean;
+  temRascunhoSobre?: boolean;
+  temAnteriorContatos?: boolean;
+  temAnteriorSobre?: boolean;
   atualizadoEm?: string;
 }
 
@@ -201,12 +205,69 @@ export interface OpcoesSistemaResponse {
   modulosPermissao: OpcaoSelect<string>[];
   entidadesAuditoria: OpcaoSelect<string>[];
   acoesAuditoria: OpcaoSelect<string>[];
+  mesesAno: OpcaoSelect<number>[];
+  tamanhosPagina: OpcaoSelect<number>[];
+}
+
+export interface IrmaoMinisterioResumoDto {
+  ministerioId: string;
+  ministerioNome: string;
+  ehLider: boolean;
+}
+
+export interface IrmaoIgrejaDto {
+  id: string;
+  nome: string;
+  telefone: string;
+  dataNascimento: string;
+  ativo: boolean;
+  ministerios?: IrmaoMinisterioResumoDto[];
+}
+
+export interface SalvarIrmaoIgrejaRequest {
+  nome: string;
+  telefone: string;
+  dataNascimento: string;
+  ativo: boolean;
+  ministerioIds?: string[];
+}
+
+export interface MembroVinculadoDto {
+  irmaoId: string;
+  nome: string;
+  telefone: string;
+  ehLider: boolean;
+  ativo: boolean;
+}
+
+export interface MinisterioSecretariaDto {
+  id: string;
+  nome: string;
+  categoriaBadge: string;
+  icone: string;
+  encontros: string;
+  lider: string;
+  ativo: boolean;
+  gestores: MembroVinculadoDto[];
+  membros: MembroVinculadoDto[];
+}
+
+export interface VincularMembroMinisterioRequest {
+  irmaoId: string;
+  ehLider: boolean;
+}
+
+export interface SalvarMembrosMinisterioRequest {
+  membroIds: string[];
+  gestorIds: string[];
 }
 
 export const MODULOS_PERMISSAO = [
   { chave: 'eventos', label: 'Eventos e Horários' },
-  { chave: 'informacoes', label: 'Informações, Sobre e Contribua' },
+  { chave: 'informacoes', label: 'Sobre e Contatos' },
   { chave: 'redes-sociais', label: 'Redes Sociais' },
   { chave: 'ministerios', label: 'Ministérios' },
-  { chave: 'pessoas', label: 'Pessoas da Igreja' },
+  { chave: 'pessoas', label: 'Equipe' },
+  { chave: 'irmaos', label: 'Membros' },
+  { chave: 'pix', label: 'Dados do Pix e Conta' },
 ] as const;

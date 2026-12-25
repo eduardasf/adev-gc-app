@@ -92,8 +92,8 @@
             <div class="admin-icon-circle">
               <i class="fa-brands fa-pix"></i>
             </div>
-            @if (authService.temPermissao('informacoes')) {
-              <a routerLink="/admin/informacoes" class="stat-edit-link" title="Editar Pix">
+            @if (authService.temPermissao('pix')) {
+              <a routerLink="/admin/pix" class="stat-edit-link" title="Editar Pix">
                 <i class="fa-solid fa-pen"></i>
               </a>
             }
@@ -301,7 +301,7 @@
 
 <!-- Modal de Anotação Interna -->
 @if (modalAberto()) {
-  <div class="admin-modal-backdrop" (click)="fecharModal()">
+  <div class="admin-modal-backdrop">
     <div class="admin-modal" (click)="$event.stopPropagation()">
       <div class="admin-modal-header">
         <div>

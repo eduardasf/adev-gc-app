@@ -1,6 +1,6 @@
 import { Component, computed, inject, OnInit } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { SitePublicoService } from '../../../services/site-publico.service';
+import { SitePublicoService } from '@services/site-publico.service';
 
 export interface NavLink {
   label: string;

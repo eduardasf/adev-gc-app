@@ -16,6 +16,18 @@
     "experimentalDecorators": true,
     "moduleResolution": "bundler",
     "rootDir": "./",
+    "baseUrl": "./",
+    "paths": {
+      "@app/*": ["src/app/*"],
+      "@env/*": ["src/environments/*"],
+      "@components/*": ["src/app/components/*"],
+      "@services/*": ["src/app/services/*"],
+      "@models/*": ["src/app/models/*"],
+      "@shared/*": ["src/app/shared/*"],
+      "@guards/*": ["src/app/guards/*"],
+      "@interceptors/*": ["src/app/interceptors/*"],
+      "@layout/*": ["src/app/layout/*"]
+    },
     "importHelpers": true,
     "target": "ES2022",
     "module": "ES2022",

@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { tap } from 'rxjs';
-import { environment } from '../../environments/environment';
-import { SitePublicoResponse } from '../models/admin.models';
+import { environment } from '@env/environment';
+import { SitePublicoResponse } from '@models/admin.models';
 
 @Injectable({
   providedIn: 'root',
