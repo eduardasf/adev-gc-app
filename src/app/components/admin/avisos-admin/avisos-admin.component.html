@@ -18,29 +18,6 @@
     </div>
   }
 
-  @if (eventosNosAvisos().length > 0) {
-    <div class="admin-card">
-      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-        <div class="d-flex align-items-center gap-2">
-          <i class="fa-solid fa-calendar-days text-warning"></i>
-          <h2 class="h6 fw-bold mb-0 font-poppins">Eventos Pontuais em Destaque nos Avisos</h2>
-        </div>
-        <a routerLink="/admin/eventos" class="admin-btn-outline py-1 px-3 text-decoration-none">
-          <i class="fa-solid fa-arrow-up-right-from-square"></i>
-          <span>Gerenciar em Eventos</span>
-        </a>
-      </div>
-
-      <div class="d-flex flex-wrap gap-2">
-        @for (ev of eventosNosAvisos(); track ev.id) {
-          <span class="badge rounded-pill admin-badge-navy px-3 py-2">
-            {{ ev.titulo }} ({{ ev.frequencia }} · {{ ev.horario }})
-          </span>
-        }
-      </div>
-    </div>
-  }
-
   @if (carregando()) {
     <div class="admin-card text-center py-5 text-muted">
       <div class="spinner-border text-warning mb-2" role="status"></div>
@@ -51,11 +28,31 @@
       <span class="small text-muted">
         <strong>{{ totalVisiveisAgora() }}</strong>
         {{ totalVisiveisAgora() === 1 ? 'item visível' : 'itens visíveis' }} atualmente no carrossel da Home
-        @if (totalVisiveisAgora() > 1) {
-          (com setas de navegação)
-        }
       </span>
     </div>
+
+    @if (eventosNosAvisos().length > 0) {
+      <div class="admin-card">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <div class="d-flex align-items-center gap-2">
+            <i class="fa-solid fa-calendar-days text-warning"></i>
+            <h2 class="h6 fw-bold mb-0 font-poppins">Eventos Pontuais em Destaque nos Avisos</h2>
+          </div>
+          <a routerLink="/admin/eventos" class="admin-btn-outline py-1 px-3 text-decoration-none">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            <span>Gerenciar em Eventos</span>
+          </a>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          @for (ev of eventosNosAvisos(); track ev.id) {
+            <span class="badge rounded-pill admin-badge-navy px-3 py-2">
+              {{ ev.titulo }} ({{ ev.frequencia }} · {{ ev.horario }})
+            </span>
+          }
+        </div>
+      </div>
+    }
 
     <div class="row g-3">
       @for (aviso of avisos(); track aviso.id) {

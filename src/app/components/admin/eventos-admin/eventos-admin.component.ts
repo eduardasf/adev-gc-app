@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { EventoDto, SalvarEventoRequest, TipoEvento } from '@models/admin.models';
+import { EventoDto, OpcaoSelect, SalvarEventoRequest, TipoEvento } from '@models/admin.models';
 import { AdminService } from '@services/admin.service';
 import { OpcoesService } from '@services/opcoes.service';
 import { AdevSelectComponent } from '@shared/adev-select/adev-select.component';
@@ -17,6 +17,31 @@ export class EventosAdminComponent implements OnInit {
   private adminService = inject(AdminService);
   private fb = inject(FormBuilder);
   opcoesService = inject(OpcoesService);
+
+  readonly mesesSiglas: OpcaoSelect[] = [
+    { valor: 'JAN', label: 'JAN' },
+    { valor: 'FEV', label: 'FEV' },
+    { valor: 'MAR', label: 'MAR' },
+    { valor: 'ABR', label: 'ABR' },
+    { valor: 'MAI', label: 'MAI' },
+    { valor: 'JUN', label: 'JUN' },
+    { valor: 'JUL', label: 'JUL' },
+    { valor: 'AGO', label: 'AGO' },
+    { valor: 'SET', label: 'SET' },
+    { valor: 'OUT', label: 'OUT' },
+    { valor: 'NOV', label: 'NOV' },
+    { valor: 'DEZ', label: 'DEZ' },
+  ];
+
+  readonly diasSiglas: OpcaoSelect[] = [
+    { valor: 'DOM', label: 'DOM' },
+    { valor: 'SEG', label: 'SEG' },
+    { valor: 'TER', label: 'TER' },
+    { valor: 'QUA', label: 'QUA' },
+    { valor: 'QUI', label: 'QUI' },
+    { valor: 'SEX', label: 'SEX' },
+    { valor: 'SÁB', label: 'SÁB' },
+  ];
 
   eventos = signal<EventoDto[]>([]);
   filtro = signal<'todos' | 'recorrentes' | 'pontuais'>('todos');
@@ -95,10 +120,10 @@ export class EventosAdminComponent implements OnInit {
       titulo: ev.titulo,
       horario: ev.horario,
       frequencia: ev.frequencia,
-      diaSemanaSigla: ev.diaSemanaSigla ?? '',
+      diaSemanaSigla: ((ev.diaSemanaSigla ?? '').toUpperCase() === 'SAB' ? 'SÁB' : (ev.diaSemanaSigla ?? '').toUpperCase()),
       dataEvento: ev.dataEvento ? ev.dataEvento.slice(0, 10) : '',
       dia: ev.dia ?? '',
-      mes: ev.mes ?? '',
+      mes: (ev.mes ?? '').toUpperCase(),
       descricao: ev.descricao,
       destaque: ev.destaque,
       exibirNoFooter: ev.exibirNoFooter,

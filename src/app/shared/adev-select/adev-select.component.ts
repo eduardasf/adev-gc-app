@@ -34,7 +34,7 @@ import { OpcaoSelect } from '@models/admin.models';
       >
         <span class="d-flex align-items-center gap-2 text-truncate" [class.text-muted]="!opcaoSelecionada()">
           @if (exibirIcone() && opcaoSelecionada()) {
-            <i [class]="'' + opcaoSelecionada()!.valor" class="text-navy"></i>
+            <i [class]="opcaoSelecionada()!.valor + ' adev-select-icon'"></i>
           }
           <span class="text-truncate">{{ opcaoSelecionada()?.label ?? placeholder() }}</span>
         </span>
@@ -73,6 +73,10 @@ import { OpcaoSelect } from '@models/admin.models';
         cursor: pointer;
         background-color: #ffffff;
         gap: 0.75rem;
+
+        .adev-select-icon {
+          color: #0e2032;
+        }
 
         &.open {
           border-color: #f9a728 !important;
@@ -155,6 +159,10 @@ import { OpcaoSelect } from '@models/admin.models';
           background-color: #0b1726 !important;
           border-color: rgba(148, 163, 184, 0.28) !important;
           color: #f1f5f9 !important;
+
+          .adev-select-icon {
+            color: #fbbf24 !important;
+          }
         }
 
         .adev-select-chevron {

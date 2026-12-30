@@ -149,8 +149,7 @@
         <div class="row g-3 align-items-center">
           <div class="col-12 col-sm-6">
             <label class="admin-form-label">Sigla do Dia</label>
-            <input type="text" class="form-control admin-input" formControlName="diaSemanaSigla"
-              placeholder="TER, QUA, DOM" />
+            <app-select formControlName="diaSemanaSigla" [opcoes]="diasSiglas" placeholder="Dia" />
           </div>
           <div class="col-12 col-sm-6 pt-sm-4">
             <div class="form-check">
@@ -173,7 +172,7 @@
           </div>
           <div class="col-6 col-sm-3">
             <label class="admin-form-label">Mês</label>
-            <input type="text" class="form-control admin-input" formControlName="mes" placeholder="DEZ" />
+            <app-select formControlName="mes" [opcoes]="mesesSiglas" placeholder="Mês" />
           </div>
         </div>
         }
