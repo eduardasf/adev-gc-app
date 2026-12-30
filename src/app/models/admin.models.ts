@@ -14,6 +14,7 @@ export interface EventoDto {
   descricao: string;
   destaque: boolean;
   exibirNoFooter: boolean;
+  exibirNosAvisos: boolean;
   ordem: number;
   ativo: boolean;
 }
@@ -30,6 +31,32 @@ export interface SalvarEventoRequest {
   descricao: string;
   destaque: boolean;
   exibirNoFooter: boolean;
+  exibirNosAvisos: boolean;
+  ordem: number;
+  ativo: boolean;
+}
+
+export interface AvisoDto {
+  id: string;
+  badge: string;
+  titulo: string;
+  mensagem: string;
+  botaoTexto: string;
+  botaoLink: string;
+  iniciaEm?: string | null;
+  expiraEm?: string | null;
+  ordem: number;
+  ativo: boolean;
+}
+
+export interface SalvarAvisoRequest {
+  badge: string;
+  titulo: string;
+  mensagem: string;
+  botaoTexto: string;
+  botaoLink: string;
+  iniciaEm?: string | null;
+  expiraEm?: string | null;
   ordem: number;
   ativo: boolean;
 }
@@ -53,6 +80,14 @@ export interface InformacaoIgrejaDto {
   pixAgencia: string;
   pixConta: string;
   pixTitular: string;
+  avisoAtivo?: boolean;
+  avisoBadge?: string;
+  avisoTitulo?: string;
+  avisoMensagem?: string;
+  avisoBotaoTexto?: string;
+  avisoBotaoLink?: string;
+  avisoIniciaEm?: string | null;
+  avisoExpiraEm?: string | null;
   temRascunhoContatos?: boolean;
   temRascunhoSobre?: boolean;
   temAnteriorContatos?: boolean;
@@ -170,6 +205,7 @@ export interface AtualizarUsuarioRequest {
 
 export interface SitePublicoResponse {
   informacoes: InformacaoIgrejaDto | null;
+  avisos: AvisoDto[];
   horariosFixos: EventoDto[];
   horariosFooter: EventoDto[];
   eventosEspeciais: EventoDto[];

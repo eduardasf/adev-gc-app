@@ -5,6 +5,42 @@ $yellow: #f9a728;
   background: linear-gradient(180deg, #ffffff 0%, #fbf9f5 35%, #f6f5f0 70%, #f3f1eb 100%);
   min-height: 100vh;
   overflow-x: clip;
+  transition: background 0.25s ease, color 0.25s ease;
+
+  &.admin-dark {
+    background: linear-gradient(180deg, #07111e 0%, #0b1829 55%, #0e2032 100%);
+    color: #f1f5f9;
+  }
+}
+
+.theme-switch-pill {
+  position: relative;
+  width: 34px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  flex-shrink: 0;
+  transition: background-color 0.2s ease;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ffffff;
+    transition: transform 0.2s ease;
+  }
+
+  &.active {
+    background: $yellow;
+
+    &::after {
+      transform: translateX(16px);
+    }
+  }
 }
 
 .admin-waves-bg {
@@ -130,13 +166,37 @@ $yellow: #f9a728;
   letter-spacing: 0.14em;
 }
 
-.sidebar-section-label {
+.sidebar-section-label,
+.sidebar-section-btn {
   font-family: "Poppins", sans-serif;
   font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   color: rgba(255, 255, 255, 0.65);
   padding: 0.45rem 0.85rem 0.35rem;
+}
+
+.sidebar-section-btn {
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  margin-bottom: 0.2rem;
+  transition: background-color 0.18s ease, color 0.18s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.92);
+  }
+
+  .sidebar-chevron {
+    font-size: 0.65rem;
+    transition: transform 0.2s ease;
+
+    &.rotated {
+      transform: rotate(180deg);
+    }
+  }
 }
 
 .sidebar-link {
@@ -189,6 +249,13 @@ $yellow: #f9a728;
 
 .admin-main {
   z-index: 1;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.admin-content {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .admin-topbar {
@@ -250,5 +317,28 @@ $yellow: #f9a728;
 
 .admin-container {
   max-width: 1320px;
+  width: 100%;
+  min-width: 0;
   margin: 0 auto;
+}
+
+.admin-shell.admin-dark {
+  .admin-topbar {
+    background: rgba(11, 24, 41, 0.9);
+    border-bottom-color: rgba(148, 163, 184, 0.16);
+  }
+
+  .btn-mobile-menu {
+    background: #152840;
+    border-color: rgba(148, 163, 184, 0.24);
+    color: #f1f5f9;
+  }
+
+  .topbar-title {
+    color: #f1f5f9;
+  }
+
+  .topbar-sub {
+    color: #94a3b8;
+  }
 }

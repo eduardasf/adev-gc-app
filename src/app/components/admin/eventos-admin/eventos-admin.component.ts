@@ -47,6 +47,7 @@ export class EventosAdminComponent implements OnInit {
     descricao: ['', [Validators.required]],
     destaque: [false],
     exibirNoFooter: [true],
+    exibirNosAvisos: [false],
     ordem: [1],
     ativo: [true],
   });
@@ -80,6 +81,7 @@ export class EventosAdminComponent implements OnInit {
       descricao: '',
       destaque: false,
       exibirNoFooter: true,
+      exibirNosAvisos: false,
       ordem: 1,
       ativo: true,
     });
@@ -100,6 +102,7 @@ export class EventosAdminComponent implements OnInit {
       descricao: ev.descricao,
       destaque: ev.destaque,
       exibirNoFooter: ev.exibirNoFooter,
+      exibirNosAvisos: ev.exibirNosAvisos,
       ordem: ev.ordem,
       ativo: ev.ativo,
     });
@@ -132,6 +135,7 @@ export class EventosAdminComponent implements OnInit {
       descricao: v.descricao,
       destaque: v.destaque,
       exibirNoFooter: v.tipo == 1 && v.exibirNoFooter,
+      exibirNosAvisos: v.tipo == 2 && v.exibirNosAvisos,
       ordem: Number(v.ordem) || 0,
       ativo: v.ativo,
     };
@@ -167,6 +171,7 @@ export class EventosAdminComponent implements OnInit {
       descricao: ev.descricao,
       destaque: ev.destaque,
       exibirNoFooter: ev.exibirNoFooter,
+      exibirNosAvisos: ev.exibirNosAvisos,
       ordem: ev.ordem,
       ativo: !ev.ativo,
     };

@@ -85,6 +85,15 @@ export const routes: Routes = [
         title: 'Sobre e Contatos | Administração ADEV',
       },
       {
+        path: 'avisos',
+        loadComponent: () =>
+          import('./components/admin/avisos-admin/avisos-admin.component').then(
+            (m) => m.AvisosAdminComponent
+          ),
+        canActivate: [permissaoGuard('informacoes')],
+        title: 'Avisos | Administração ADEV',
+      },
+      {
         path: 'pix',
         loadComponent: () =>
           import('./components/admin/pix-admin/pix-admin.component').then(

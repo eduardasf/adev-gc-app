@@ -1,14 +1,16 @@
-<div class="admin-shell d-flex min-vh-100 position-relative">
+<div class="admin-shell d-flex min-vh-100 position-relative" [class.admin-dark]="temaEscuro()">
   <!-- Ondas decorativas sutis no mesmo estilo do site público -->
   <div class="admin-waves-bg" aria-hidden="true">
     <svg viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M-100 180 C 260 80, 560 280, 920 140 C 1220 30, 1380 160, 1600 100" stroke="rgba(249, 167, 40, 0.14)" stroke-width="1.5" />
-      <path d="M-100 700 C 340 600, 700 800, 1100 680 C 1340 600, 1480 720, 1600 670" stroke="rgba(249, 167, 40, 0.12)" stroke-width="1.5" />
+      <path d="M-100 180 C 260 80, 560 280, 920 140 C 1220 30, 1380 160, 1600 100" stroke="rgba(249, 167, 40, 0.14)"
+        stroke-width="1.5" />
+      <path d="M-100 700 C 340 600, 700 800, 1100 680 C 1340 600, 1480 720, 1600 670" stroke="rgba(249, 167, 40, 0.12)"
+        stroke-width="1.5" />
     </svg>
   </div>
 
   @if (sidebarAberta()) {
-    <div class="sidebar-backdrop d-lg-none" (click)="fecharSidebar()"></div>
+  <div class="sidebar-backdrop d-lg-none" (click)="fecharSidebar()"></div>
   }
 
   <!-- Sidebar Lateral -->
@@ -23,31 +25,27 @@
         </div>
       </a>
 
-      <button type="button" class="btn btn-link text-white d-lg-none p-0" (click)="fecharSidebar()" aria-label="Fechar menu">
+      <button type="button" class="btn btn-link text-white d-lg-none p-0" (click)="fecharSidebar()"
+        aria-label="Fechar menu">
         <i class="fa-solid fa-xmark fs-5"></i>
       </button>
     </div>
 
     <nav class="sidebar-nav flex-grow-1 px-3 py-2 overflow-y-auto">
-      <div class="sidebar-section-label">VISÃO GERAL</div>
-      <ul class="nav flex-column gap-1 mb-3">
-        @for (item of itensPrincipal(); track item.rota) {
-          <li class="nav-item">
-            <a [routerLink]="item.rota" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: !!item.exato }"
-              class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3" (click)="fecharSidebar()">
-              <i [class]="item.icone" class="sidebar-icon"></i>
-              <span>{{ item.label }}</span>
-            </a>
-          </li>
-        }
-      </ul>
-
-      @if (itensConteudo().length > 0) {
-        <div class="sidebar-section-label">SITE PÚBLICO</div>
+      <button
+        type="button"
+        class="sidebar-section-btn w-100 d-flex align-items-center justify-content-between"
+        (click)="alternarGrupo('principal')"
+        [attr.aria-expanded]="grupoAberto('principal')"
+      >
+        <span>VISÃO GERAL</span>
+        <i class="fa-solid fa-chevron-down sidebar-chevron" [class.rotated]="grupoAberto('principal')"></i>
+      </button>
+      @if (grupoAberto('principal')) {
         <ul class="nav flex-column gap-1 mb-3">
-          @for (item of itensConteudo(); track item.rota) {
+          @for (item of itensPrincipal(); track item.rota) {
             <li class="nav-item">
-              <a [routerLink]="item.rota" routerLinkActive="active"
+              <a [routerLink]="item.rota" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: !!item.exato }"
                 class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3" (click)="fecharSidebar()">
                 <i [class]="item.icone" class="sidebar-icon"></i>
                 <span>{{ item.label }}</span>
@@ -55,12 +53,70 @@
             </li>
           }
         </ul>
+      }
+
+      @if (itensConteudo().length > 0) {
+        <button
+          type="button"
+          class="sidebar-section-btn w-100 d-flex align-items-center justify-content-between"
+          (click)="alternarGrupo('conteudo')"
+          [attr.aria-expanded]="grupoAberto('conteudo')"
+        >
+          <span>SITE PÚBLICO</span>
+          <i class="fa-solid fa-chevron-down sidebar-chevron" [class.rotated]="grupoAberto('conteudo')"></i>
+        </button>
+        @if (grupoAberto('conteudo')) {
+          <ul class="nav flex-column gap-1 mb-3">
+            @for (item of itensConteudo(); track item.rota) {
+              <li class="nav-item">
+                <a [routerLink]="item.rota" routerLinkActive="active"
+                  class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3" (click)="fecharSidebar()">
+                  <i [class]="item.icone" class="sidebar-icon"></i>
+                  <span>{{ item.label }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        }
       }
 
       @if (itensSecretaria().length > 0) {
-        <div class="sidebar-section-label">SECRETARIA</div>
-        <ul class="nav flex-column gap-1 mb-3">
-          @for (item of itensSecretaria(); track item.rota) {
+        <button
+          type="button"
+          class="sidebar-section-btn w-100 d-flex align-items-center justify-content-between"
+          (click)="alternarGrupo('secretaria')"
+          [attr.aria-expanded]="grupoAberto('secretaria')"
+        >
+          <span>SECRETARIA</span>
+          <i class="fa-solid fa-chevron-down sidebar-chevron" [class.rotated]="grupoAberto('secretaria')"></i>
+        </button>
+        @if (grupoAberto('secretaria')) {
+          <ul class="nav flex-column gap-1 mb-3">
+            @for (item of itensSecretaria(); track item.rota) {
+              <li class="nav-item">
+                <a [routerLink]="item.rota" routerLinkActive="active"
+                  class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3" (click)="fecharSidebar()">
+                  <i [class]="item.icone" class="sidebar-icon"></i>
+                  <span>{{ item.label }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      }
+
+      <button
+        type="button"
+        class="sidebar-section-btn w-100 d-flex align-items-center justify-content-between"
+        (click)="alternarGrupo('sistema')"
+        [attr.aria-expanded]="grupoAberto('sistema')"
+      >
+        <span>CONTA E ACESSO</span>
+        <i class="fa-solid fa-chevron-down sidebar-chevron" [class.rotated]="grupoAberto('sistema')"></i>
+      </button>
+      @if (grupoAberto('sistema')) {
+        <ul class="nav flex-column gap-1">
+          @for (item of itensSistema(); track item.rota) {
             <li class="nav-item">
               <a [routerLink]="item.rota" routerLinkActive="active"
                 class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3" (click)="fecharSidebar()">
@@ -71,22 +127,19 @@
           }
         </ul>
       }
-
-      <div class="sidebar-section-label">CONTA E ACESSO</div>
-      <ul class="nav flex-column gap-1">
-        @for (item of itensSistema(); track item.rota) {
-          <li class="nav-item">
-            <a [routerLink]="item.rota" routerLinkActive="active"
-              class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3" (click)="fecharSidebar()">
-              <i [class]="item.icone" class="sidebar-icon"></i>
-              <span>{{ item.label }}</span>
-            </a>
-          </li>
-        }
-      </ul>
     </nav>
 
     <div class="sidebar-footer p-3 d-flex flex-column gap-2">
+      <button type="button"
+        class="sidebar-link border-0 w-100 text-start d-flex align-items-center justify-content-between gap-2 px-3 py-2 rounded-3"
+        (click)="alternarTema()" [attr.aria-pressed]="temaEscuro()">
+        <span class="d-flex align-items-center gap-3">
+          <i class="fa-solid sidebar-icon" [class.fa-sun]="temaEscuro()" [class.fa-moon]="!temaEscuro()"></i>
+          <span>{{ temaEscuro() ? 'Tema Claro' : 'Tema Escuro' }}</span>
+        </span>
+        <span class="theme-switch-pill" [class.active]="temaEscuro()" aria-hidden="true"></span>
+      </button>
+
       <a routerLink="/" class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3">
         <i class="fa-solid fa-arrow-up-right-from-square sidebar-icon"></i>
         <span>Ver Site Público</span>
@@ -94,7 +147,8 @@
 
       <div class="sidebar-user d-flex align-items-center justify-content-between gap-2 p-2 rounded-3">
         <div class="d-flex align-items-center gap-2 min-w-0">
-          <div class="user-avatar user-avatar-sm font-poppins flex-shrink-0" [title]="authService.usuarioLogado()?.nome">
+          <div class="user-avatar user-avatar-sm font-poppins flex-shrink-0"
+            [title]="authService.usuarioLogado()?.nome">
             {{ iniciaisUsuario() }}
           </div>
           <div class="min-w-0">
@@ -105,13 +159,8 @@
           </div>
         </div>
 
-        <button
-          type="button"
-          class="sidebar-logout-btn border-0 rounded-2 flex-shrink-0"
-          (click)="sair()"
-          title="Encerrar Sessão"
-          aria-label="Encerrar Sessão"
-        >
+        <button type="button" class="sidebar-logout-btn border-0 rounded-2 flex-shrink-0" (click)="sair()"
+          title="Encerrar Sessão" aria-label="Encerrar Sessão">
           <i class="fa-solid fa-right-from-bracket"></i>
         </button>
       </div>

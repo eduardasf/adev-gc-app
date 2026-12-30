@@ -5,6 +5,7 @@ import { environment } from '@env/environment';
 import {
   AnotacaoCalendarioDto,
   AtualizarUsuarioRequest,
+  AvisoDto,
   CriarUsuarioRequest,
   EventoDto,
   InformacaoIgrejaDto,
@@ -15,6 +16,7 @@ import {
   MinisterioSecretariaDto,
   RedeSocialDto,
   SalvarAnotacaoCalendarioRequest,
+  SalvarAvisoRequest,
   SalvarEventoRequest,
   SalvarIrmaoIgrejaRequest,
   SalvarMembroEquipeRequest,
@@ -46,6 +48,20 @@ export class AdminService {
     return this.http.delete<void>(`${this.api}/eventos/${id}`);
   }
 
+  // Avisos da Página Inicial
+  listarAvisos(): Observable<AvisoDto[]> {
+    return this.http.get<AvisoDto[]>(`${this.api}/avisos`);
+  }
+  criarAviso(dados: SalvarAvisoRequest): Observable<AvisoDto> {
+    return this.http.post<AvisoDto>(`${this.api}/avisos`, dados);
+  }
+  atualizarAviso(id: string, dados: SalvarAvisoRequest): Observable<AvisoDto> {
+    return this.http.put<AvisoDto>(`${this.api}/avisos/${id}`, dados);
+  }
+  removerAviso(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.api}/avisos/${id}`);
+  }
+
   // Informações da Igreja (Sobre, Localização, Contato, Contribua)
   obterInformacoes(): Observable<InformacaoIgrejaDto> {
     return this.http.get<InformacaoIgrejaDto>(`${this.api}/informacoesigreja`);
@@ -53,7 +69,7 @@ export class AdminService {
   atualizarInformacoes(
     dados: InformacaoIgrejaDto & {
       senhaConfirmacao?: string;
-      secao?: 'contatos' | 'sobre' | 'pix';
+      secao?: 'contatos' | 'sobre' | 'pix' | 'aviso';
       publicar?: boolean;
     }
   ): Observable<InformacaoIgrejaDto> {

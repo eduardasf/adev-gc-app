@@ -149,6 +149,41 @@ import { OpcaoSelect } from '@models/admin.models';
           transform: translateY(0);
         }
       }
+
+      :host-context(.admin-shell.admin-dark) {
+        .adev-select-trigger {
+          background-color: #0b1726 !important;
+          border-color: rgba(148, 163, 184, 0.28) !important;
+          color: #f1f5f9 !important;
+        }
+
+        .adev-select-chevron {
+          color: #94a3b8;
+
+          &.rotate {
+            color: #f9a728;
+          }
+        }
+
+        .adev-select-menu {
+          background: #112236;
+          border-color: rgba(148, 163, 184, 0.24);
+          box-shadow: 0 16px 38px rgba(0, 0, 0, 0.48);
+        }
+
+        .adev-select-option {
+          color: #e2e8f0;
+
+          &:hover {
+            background-color: rgba(249, 167, 40, 0.14);
+          }
+
+          &.selected {
+            background-color: rgba(249, 167, 40, 0.22);
+            color: #fbbf24;
+          }
+        }
+      }
     `,
     ]
 })

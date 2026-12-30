@@ -359,6 +359,10 @@ body {
   }
 }
 
+.admin-shell .admin-page-eyebrow {
+  display: none !important;
+}
+
 .admin-page-title {
   font-family: $font-family-poppins;
   font-size: 1.65rem;
@@ -725,4 +729,246 @@ input[type='password'].form-control.is-invalid {
 
 ::-webkit-scrollbar-thumb:active {
   background-color: $yellow;
+}
+
+// ==========================================================================
+// Tema Escuro Administrativo (.admin-shell.admin-dark)
+// ==========================================================================
+body.admin-dark-body {
+  background-color: #07111e;
+  color: #f1f5f9;
+
+  * {
+    scrollbar-color: rgba(241, 245, 249, 0.26) transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: rgba(241, 245, 249, 0.24);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(249, 167, 40, 0.85);
+  }
+}
+
+.admin-shell.admin-dark {
+  color: #e2e8f0;
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .admin-page-title,
+  .admin-form-label {
+    color: #f1f5f9 !important;
+  }
+
+  .admin-page-subtitle,
+  .text-muted {
+    color: #94a3b8 !important;
+  }
+
+  .text-dark {
+    color: #f1f5f9 !important;
+  }
+
+  .admin-card {
+    background: #112236;
+    border-color: rgba(148, 163, 184, 0.16);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+  }
+
+  .admin-modal {
+    background: #112236;
+    border-color: rgba(148, 163, 184, 0.2);
+    color: #e2e8f0;
+  }
+
+  .admin-modal-header {
+    background: linear-gradient(180deg, #13273d 0%, #0e1d30 100%);
+    border-bottom-color: rgba(148, 163, 184, 0.18);
+  }
+
+  .btn-close:not(.btn-close-white) {
+    filter: invert(1) grayscale(100%) brightness(200%);
+  }
+
+  .admin-input,
+  .admin-select,
+  .admin-textarea,
+  .form-control,
+  .input-group-text {
+    background-color: #0b1726 !important;
+    border-color: rgba(148, 163, 184, 0.28) !important;
+    color: #f1f5f9 !important;
+
+    &::placeholder {
+      color: #64748b !important;
+    }
+  }
+
+  .form-check-input {
+    background-color: #0b1726;
+    border-color: rgba(148, 163, 184, 0.4);
+
+    &:checked {
+      background-color: $yellow;
+      border-color: $yellow;
+    }
+  }
+
+  .form-switch .form-check-input {
+    background-color: #243b55;
+    border-color: rgba(148, 163, 184, 0.55);
+    --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23e2e8f0'/%3e%3c/svg%3e");
+
+    &:checked {
+      background-color: $yellow;
+      border-color: $yellow;
+      --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23ffffff'/%3e%3c/svg%3e");
+    }
+  }
+
+  .select-trigger {
+    background-color: #0b1726 !important;
+    border-color: rgba(148, 163, 184, 0.28) !important;
+    color: #f1f5f9 !important;
+  }
+
+  .select-dropdown {
+    background-color: #112236 !important;
+    border-color: rgba(148, 163, 184, 0.24) !important;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45) !important;
+  }
+
+  .select-option {
+    color: #e2e8f0 !important;
+
+    &:hover {
+      background-color: rgba(249, 167, 40, 0.14) !important;
+    }
+
+    &.selected {
+      background-color: rgba(249, 167, 40, 0.2) !important;
+      color: #fbbf24 !important;
+    }
+  }
+
+  .admin-btn-outline {
+    background-color: #152840;
+    border-color: rgba(148, 163, 184, 0.28);
+    color: #f1f5f9;
+
+    &:hover:not(:disabled) {
+      border-color: $yellow;
+      background-color: #1c3554;
+      color: #ffffff;
+    }
+  }
+
+  .tab-btn,
+  .btn-tab {
+    &:not(.active):hover {
+      background-color: rgba(249, 167, 40, 0.16);
+    }
+  }
+
+  .bg-light {
+    background-color: #0d1b2c !important;
+    color: #e2e8f0 !important;
+  }
+
+  .bg-white {
+    background-color: #152840 !important;
+    color: #e2e8f0 !important;
+  }
+
+  .border,
+  .border-top,
+  .border-bottom {
+    border-color: rgba(148, 163, 184, 0.16) !important;
+  }
+
+  .badge.bg-light {
+    background-color: #1b314b !important;
+    color: #e2e8f0 !important;
+    border-color: rgba(148, 163, 184, 0.24) !important;
+  }
+
+  .admin-badge-muted {
+    background-color: #334155;
+    color: #e2e8f0;
+  }
+
+  .admin-badge-navy-soft {
+    background-color: rgba(56, 189, 248, 0.14);
+    color: #bae6fd;
+    border-color: rgba(56, 189, 248, 0.28);
+  }
+
+  .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: #e2e8f0;
+    --bs-table-hover-bg: rgba(255, 255, 255, 0.04);
+    --bs-table-hover-color: #ffffff;
+    --bs-table-border-color: rgba(148, 163, 184, 0.14);
+    color: #e2e8f0;
+
+    thead.table-light {
+      --bs-table-bg: #0d1b2c;
+      --bs-table-color: #e2e8f0;
+
+      th,
+      th button {
+        background-color: #0d1b2c !important;
+        color: #e2e8f0 !important;
+      }
+    }
+
+    td strong {
+      color: #f8fafc;
+    }
+  }
+
+  .admin-icon-circle.navy {
+    background: rgba(56, 189, 248, 0.14);
+    color: #93c5fd;
+  }
+
+  .admin-section-overlay {
+    background: rgba(7, 17, 30, 0.72);
+  }
+
+  .admin-lock-box {
+    background: #112236;
+    border-color: rgba(148, 163, 184, 0.24);
+    color: #f1f5f9;
+
+    .lock-icon {
+      background: rgba(249, 167, 40, 0.16);
+      color: $yellow;
+    }
+
+    p {
+      color: #94a3b8;
+    }
+  }
+
+  /* Garantir texto legível em elementos escuros herdados */
+  strong,
+  .fw-bold,
+  .fw-semibold {
+    color: inherit;
+  }
+
+  .card-title,
+  .form-check-label {
+    color: #e2e8f0;
+  }
+
+  [style*="color: #0e2032"] {
+    color: #f1f5f9 !important;
+  }
 }

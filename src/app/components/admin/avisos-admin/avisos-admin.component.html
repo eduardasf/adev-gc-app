@@ -1,0 +1,299 @@
+<div class="d-flex flex-column gap-4">
+  <app-admin-page-header
+    eyebrow="COMUNICADOS"
+    titulo="Avisos"
+    subtitulo="Cadastre um ou mais avisos para exibição no carrossel entre o banner principal e a seção de próximos eventos."
+    textoBotao="NOVO AVISO"
+    (acaoBotao)="abrirModalNovo()"
+  />
+
+  @if (feedback(); as fb) {
+    <div [class]="fb.tipo === 'sucesso' ? 'admin-alert-success' : 'admin-alert-error'">
+      <i
+        class="fa-solid"
+        [class.fa-circle-check]="fb.tipo === 'sucesso'"
+        [class.fa-circle-exclamation]="fb.tipo === 'erro'"
+      ></i>
+      <span>{{ fb.texto }}</span>
+    </div>
+  }
+
+  @if (eventosNosAvisos().length > 0) {
+    <div class="admin-card">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div class="d-flex align-items-center gap-2">
+          <i class="fa-solid fa-calendar-days text-warning"></i>
+          <h2 class="h6 fw-bold mb-0 font-poppins">Eventos Pontuais em Destaque nos Avisos</h2>
+        </div>
+        <a routerLink="/admin/eventos" class="admin-btn-outline py-1 px-3 text-decoration-none">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          <span>Gerenciar em Eventos</span>
+        </a>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        @for (ev of eventosNosAvisos(); track ev.id) {
+          <span class="badge rounded-pill admin-badge-navy px-3 py-2">
+            {{ ev.titulo }} ({{ ev.frequencia }} · {{ ev.horario }})
+          </span>
+        }
+      </div>
+    </div>
+  }
+
+  @if (carregando()) {
+    <div class="admin-card text-center py-5 text-muted">
+      <div class="spinner-border text-warning mb-2" role="status"></div>
+      <p class="mb-0 small">Carregando avisos...</p>
+    </div>
+  } @else {
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <span class="small text-muted">
+        <strong>{{ totalVisiveisAgora() }}</strong>
+        {{ totalVisiveisAgora() === 1 ? 'item visível' : 'itens visíveis' }} atualmente no carrossel da Home
+        @if (totalVisiveisAgora() > 1) {
+          (com setas de navegação)
+        }
+      </span>
+    </div>
+
+    <div class="row g-3">
+      @for (aviso of avisos(); track aviso.id) {
+        @let status = obterStatusAviso(aviso);
+        <div class="col-12 col-md-6">
+          <div
+            class="admin-card h-100 d-flex flex-column justify-content-between gap-3"
+            [style.opacity]="aviso.ativo ? '1' : '0.68'"
+          >
+            <div>
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                <div class="d-flex flex-wrap gap-1">
+                  <span class="badge rounded-pill admin-badge-navy">
+                    {{ aviso.badge || 'Aviso Importante' }}
+                  </span>
+                  <span class="badge rounded-pill" [class]="status.classe">
+                    {{ status.texto }}
+                  </span>
+                  <span class="badge rounded-pill bg-light text-dark border" title="Ordem de exibição">
+                    Ordem: {{ aviso.ordem }}
+                  </span>
+                </div>
+              </div>
+
+              <h3 class="h6 fw-bold font-poppins mb-1" style="color: #0e2032;">{{ aviso.titulo }}</h3>
+
+              @if (aviso.mensagem) {
+                <p class="small text-muted mb-2">{{ aviso.mensagem }}</p>
+              }
+
+              @if (aviso.botaoTexto && aviso.botaoLink) {
+                <div class="small text-muted mb-2">
+                  <i class="fa-solid fa-link text-warning me-1"></i>
+                  Botão: <strong>{{ aviso.botaoTexto }}</strong> ({{ aviso.botaoLink }})
+                </div>
+              }
+
+              @if (aviso.iniciaEm || aviso.expiraEm) {
+                <div class="small text-muted">
+                  @if (aviso.iniciaEm) {
+                    <div>Início: {{ formatarDataHora(aviso.iniciaEm) }}</div>
+                  }
+                  @if (aviso.expiraEm) {
+                    <div>Expira: {{ formatarDataHora(aviso.expiraEm) }}</div>
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-end gap-2 pt-3 border-top">
+              <button type="button" class="admin-btn-outline py-1 px-3" (click)="alternarAtivo(aviso)">
+                <i class="fa-solid" [class.fa-eye-slash]="aviso.ativo" [class.fa-eye]="!aviso.ativo"></i>
+                <span>{{ aviso.ativo ? 'Ocultar' : 'Exibir' }}</span>
+              </button>
+              <button type="button" class="admin-btn-outline py-1 px-3" (click)="editar(aviso)">
+                <i class="fa-solid fa-pen"></i>
+                <span>Editar</span>
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline-danger btn-sm rounded-pill px-3"
+                (click)="solicitarExclusao(aviso)"
+                aria-label="Excluir aviso"
+              >
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      } @empty {
+        <div class="col-12">
+          <div class="admin-card text-center py-5 text-muted">
+            <i class="fa-solid fa-bullhorn fa-2x text-warning mb-2"></i>
+            <p class="mb-2 fw-semibold">Nenhum aviso cadastrado.</p>
+            <p class="small mb-0">Clique em "NOVO AVISO" para adicionar um comunicado à página inicial.</p>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+@if (modalAberto()) {
+  <div class="admin-modal-backdrop">
+    <div class="admin-modal" (click)="$event.stopPropagation()">
+      <div class="admin-modal-header">
+        <div>
+          <span class="admin-page-eyebrow">COMUNICADOS</span>
+          <h2 class="h5 fw-bold mb-0 font-poppins mt-1">
+            {{ editandoId() ? 'Editar Aviso' : 'Novo Aviso' }}
+          </h2>
+        </div>
+        <button type="button" class="btn-close" (click)="fecharModal()" aria-label="Fechar"></button>
+      </div>
+
+      <div class="admin-modal-body">
+        <form [formGroup]="form" (ngSubmit)="salvar()" class="d-flex flex-column gap-3">
+          <div class="row g-3">
+            <div class="col-12 col-sm-5">
+              <label for="aviso-badge" class="admin-form-label">Etiqueta (Badge)</label>
+              <input
+                id="aviso-badge"
+                type="text"
+                class="form-control admin-input"
+                formControlName="badge"
+                maxlength="60"
+                placeholder="Ex: Aviso Importante"
+              />
+            </div>
+
+            <div class="col-12 col-sm-7">
+              <label for="aviso-titulo" class="admin-form-label">Título do Aviso</label>
+              <input
+                id="aviso-titulo"
+                type="text"
+                class="form-control admin-input"
+                formControlName="titulo"
+                maxlength="150"
+                placeholder="Ex: Culto Especial nesta quinta-feira!"
+                [class.is-invalid]="form.controls.titulo.touched && form.controls.titulo.invalid"
+              />
+              @if (form.controls.titulo.touched && form.controls.titulo.invalid) {
+                <small class="text-danger">Informe o título do aviso.</small>
+              }
+            </div>
+          </div>
+
+          <div>
+            <label for="aviso-mensagem" class="admin-form-label">Mensagem</label>
+            <textarea
+              id="aviso-mensagem"
+              rows="3"
+              class="form-control admin-textarea"
+              formControlName="mensagem"
+              maxlength="600"
+              placeholder="Escreva os detalhes do comunicado..."
+            ></textarea>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-12 col-sm-5">
+              <label for="aviso-btn-texto" class="admin-form-label">
+                Texto do Botão <span class="text-muted fw-normal">(opcional)</span>
+              </label>
+              <input
+                id="aviso-btn-texto"
+                type="text"
+                class="form-control admin-input"
+                formControlName="botaoTexto"
+                maxlength="60"
+                placeholder="Ex: Ver Programação"
+              />
+            </div>
+
+            <div class="col-12 col-sm-7">
+              <label for="aviso-btn-link" class="admin-form-label">
+                Link do Botão <span class="text-muted fw-normal">(opcional)</span>
+              </label>
+              <input
+                id="aviso-btn-link"
+                type="text"
+                class="form-control admin-input"
+                formControlName="botaoLink"
+                maxlength="500"
+                placeholder="Ex: /eventos ou https://..."
+              />
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-12 col-sm-6">
+              <label for="aviso-inicia" class="admin-form-label">
+                Exibir a partir de <span class="text-muted fw-normal">(opcional)</span>
+              </label>
+              <input
+                id="aviso-inicia"
+                type="datetime-local"
+                class="form-control admin-input"
+                formControlName="iniciaEm"
+              />
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label for="aviso-expira" class="admin-form-label">
+                Expirar automaticamente em <span class="text-muted fw-normal">(opcional)</span>
+              </label>
+              <input
+                id="aviso-expira"
+                type="datetime-local"
+                class="form-control admin-input"
+                formControlName="expiraEm"
+              />
+            </div>
+          </div>
+
+          <div class="row g-3 align-items-center">
+            <div class="col-6">
+              <label for="aviso-ordem" class="admin-form-label">Ordem</label>
+              <input
+                id="aviso-ordem"
+                type="number"
+                class="form-control admin-input"
+                formControlName="ordem"
+              />
+            </div>
+
+            <div class="col-6 pt-3">
+              <div class="form-check form-switch">
+                <input
+                  id="aviso-ativo"
+                  type="checkbox"
+                  role="switch"
+                  class="form-check-input"
+                  formControlName="ativo"
+                />
+                <label for="aviso-ativo" class="form-check-label small fw-semibold">
+                  Visível no site público
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 pt-2">
+            <button type="button" class="admin-btn-outline" (click)="fecharModal()">Cancelar</button>
+            <button type="submit" class="admin-btn-navy" [disabled]="salvando()">
+              {{ salvando() ? 'Salvando...' : (editandoId() ? 'Salvar Alterações' : 'Cadastrar Aviso') }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+}
+
+<app-confirm-modal
+  [aberto]="itemParaExcluir() !== null"
+  titulo="Excluir aviso"
+  [mensagem]="'Deseja realmente excluir &quot;' + (itemParaExcluir()?.titulo ?? '') + '&quot;? Ele também será removido do site público.'"
+  (confirmar)="confirmarExclusao()"
+  (cancelar)="itemParaExcluir.set(null)"
+/>

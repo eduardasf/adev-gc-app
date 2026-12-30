@@ -6,7 +6,6 @@ import { OpcoesService } from '@services/opcoes.service';
   template: `
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
       <div>
-        <span class="admin-page-eyebrow">{{ eyebrow() }}</span>
         <h1 class="admin-page-title">{{ tituloExibido() }}</h1>
         @if (subtitulo()) {
           <p class="admin-page-subtitle">{{ subtitulo() }}</p>
@@ -25,7 +24,7 @@ import { OpcoesService } from '@services/opcoes.service';
 export class AdminPageHeaderComponent {
   private opcoesService = inject(OpcoesService);
 
-  eyebrow = input.required<string>();
+  eyebrow = input<string>('');
   titulo = input<string>('');
   modulo = input<string>('');
   subtitulo = input<string>('');

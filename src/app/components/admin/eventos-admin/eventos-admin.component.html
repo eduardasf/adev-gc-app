@@ -52,6 +52,9 @@
               @if (ev.exibirNoFooter) {
               <span class="badge rounded-pill bg-light text-dark border">Rodapé</span>
               }
+              @if (ev.exibirNosAvisos) {
+              <span class="badge rounded-pill bg-light text-dark border">Nos Avisos</span>
+              }
               <span class="badge rounded-pill bg-light text-dark border" title="Ordem de exibição">
                 Ordem: {{ ev.ordem }}
               </span>
@@ -202,6 +205,16 @@
             </div>
           </div>
         </div>
+
+        @if (form.controls.tipo.value != 1) {
+        <div class="form-check">
+          <input id="exibirNosAvisosModal" type="checkbox" class="form-check-input"
+            formControlName="exibirNosAvisos" />
+          <label for="exibirNosAvisosModal" class="form-check-label small fw-semibold">
+            Exibir também na seção de avisos da página inicial, com acesso a Horários e Eventos.
+          </label>
+        </div>
+        }
 
         <div class="d-flex justify-content-end gap-2 pt-2">
           <button type="button" class="admin-btn-outline" (click)="fecharModal()">Cancelar</button>

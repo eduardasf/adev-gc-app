@@ -1,5 +1,5 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '@services/auth.service';
 import { OpcoesService } from '@services/opcoes.service';
 
@@ -20,18 +20,64 @@ interface MenuItemAdmin {
     templateUrl: './admin-layout.component.html',
     styleUrl: './admin-layout.component.scss'
 })
-export class AdminLayoutComponent implements OnInit {
+export class AdminLayoutComponent implements OnInit, OnDestroy {
+  private readonly temaStorageKey = 'adev-admin-theme';
+
   authService = inject(AuthService);
   private opcoesService = inject(OpcoesService);
+  private router = inject(Router);
   sidebarAberta = signal(false);
+  temaEscuro = signal(false);
+  gruposAbertos = signal<Record<MenuItemAdmin['grupo'], boolean>>({
+    principal: true,
+    conteudo: false,
+    secretaria: false,
+    sistema: false,
+  });
 
   ngOnInit(): void {
     this.opcoesService.carregar();
+    const rotaAtual = this.router.url.split('?')[0];
+    const itemAtivo = this.todosItens.find((item) =>
+      item.exato ? rotaAtual === item.rota : rotaAtual.startsWith(item.rota)
+    );
+    if (itemAtivo) {
+      this.gruposAbertos.update((atual) => ({ ...atual, [itemAtivo.grupo]: true }));
+    }
+    if (typeof window !== 'undefined') {
+      const salvo = window.localStorage.getItem(this.temaStorageKey) === 'dark';
+      this.temaEscuro.set(salvo);
+      document.body.classList.toggle('admin-dark-body', salvo);
+    }
+  }
+
+  alternarGrupo(grupo: MenuItemAdmin['grupo']): void {
+    this.gruposAbertos.update((atual) => ({ ...atual, [grupo]: !atual[grupo] }));
+  }
+
+  grupoAberto(grupo: MenuItemAdmin['grupo']): boolean {
+    return this.gruposAbertos()[grupo];
+  }
+
+  ngOnDestroy(): void {
+    if (typeof document !== 'undefined') {
+      document.body.classList.remove('admin-dark-body');
+    }
+  }
+
+  alternarTema(): void {
+    const proximo = !this.temaEscuro();
+    this.temaEscuro.set(proximo);
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(this.temaStorageKey, proximo ? 'dark' : 'light');
+      document.body.classList.toggle('admin-dark-body', proximo);
+    }
   }
 
   private readonly todosItens: MenuItemAdmin[] = [
     { rota: '/admin', label: 'Painel', icone: 'fa-solid fa-house', grupo: 'principal', exato: true },
     { rota: '/admin/eventos', label: 'Agenda e Eventos', icone: 'fa-solid fa-calendar-days', grupo: 'conteudo', modulo: 'eventos' },
+    { rota: '/admin/avisos', label: 'Avisos', icone: 'fa-solid fa-bullhorn', grupo: 'conteudo', modulos: ['informacoes'] },
     { rota: '/admin/informacoes', label: 'Sobre e Contatos', icone: 'fa-solid fa-church', grupo: 'conteudo', modulo: 'informacoes' },
     { rota: '/admin/pix', label: 'Dados do Pix e Conta', icone: 'fa-brands fa-pix', grupo: 'conteudo', modulo: 'pix' },
     { rota: '/admin/redes-sociais', label: 'Redes Sociais', icone: 'fa-solid fa-share-nodes', grupo: 'conteudo', modulo: 'redes-sociais' },

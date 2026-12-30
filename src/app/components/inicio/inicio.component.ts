@@ -41,6 +41,16 @@ export interface SlideIgreja {
   descricao: string;
 }
 
+export interface AvisoCarouselItem {
+  id: string;
+  badge: string;
+  titulo: string;
+  mensagem: string;
+  botaoTexto?: string;
+  botaoLink?: string;
+  isEvento?: boolean;
+}
+
 @Component({
     selector: 'app-inicio.component',
     imports: [CommonModule, RouterLink, ImageLightboxComponent],
@@ -55,6 +65,87 @@ export class InicioComponent implements OnInit, OnDestroy {
   private sitePublicoService = inject(SitePublicoService);
   dadosSite = this.sitePublicoService.dados;
   informacoes = computed(() => this.dadosSite()?.informacoes);
+  private agoraMs = signal(Date.now());
+  private avisoTimer: ReturnType<typeof setInterval> | null = null;
+  private avisoCarouselTimer: ReturnType<typeof setInterval> | null = null;
+  private isAvisoAutoPlayPausado = false;
+  private siteRefreshTimer: ReturnType<typeof setInterval> | null = null;
+
+  avisoAtual = signal(0);
+
+  avisosVisiveis = computed<AvisoCarouselItem[]>(() => {
+    const dados = this.dadosSite();
+    const agora = this.agoraMs();
+    const itens: AvisoCarouselItem[] = [];
+
+    const dentroDoPeriodo = (iniciaEm?: string | null, expiraEm?: string | null): boolean => {
+      if (iniciaEm) {
+        const iniciaMs = new Date(iniciaEm).getTime();
+        if (!Number.isNaN(iniciaMs) && iniciaMs > agora) {
+          return false;
+        }
+      }
+      if (expiraEm) {
+        const expiraMs = new Date(expiraEm).getTime();
+        if (!Number.isNaN(expiraMs) && expiraMs <= agora) {
+          return false;
+        }
+      }
+      return true;
+    };
+
+    const avisosApi = dados?.avisos ?? [];
+    for (const a of avisosApi) {
+      if (!a.ativo || !a.titulo?.trim()) continue;
+      if (!dentroDoPeriodo(a.iniciaEm, a.expiraEm)) continue;
+      itens.push({
+        id: a.id,
+        badge: a.badge?.trim() || 'Aviso Importante',
+        titulo: a.titulo.trim(),
+        mensagem: a.mensagem?.trim() ?? '',
+        botaoTexto: a.botaoTexto?.trim(),
+        botaoLink: a.botaoLink?.trim(),
+      });
+    }
+
+    // Eventos pontuais marcados para exibição nos avisos da Home (enquanto a data não tiver passado)
+    const eventosDestacados = (dados?.eventosEspeciais ?? []).filter(
+      (ev) => ev.ativo && ev.exibirNosAvisos && !this.eventoDataPassou(ev.dataEvento, agora)
+    );
+    for (const ev of eventosDestacados) {
+      const dataTag = ev.dia && ev.mes ? `Evento • ${ev.dia} ${ev.mes}` : 'Evento Especial';
+      const resumoData = [ev.frequencia, ev.horario ? `às ${ev.horario}` : '']
+        .filter(Boolean)
+        .join(' ');
+      const mensagem = ev.descricao?.trim()
+        ? `${resumoData ? resumoData + ' — ' : ''}${ev.descricao.trim()}`
+        : resumoData;
+
+      itens.push({
+        id: `evento-${ev.id}`,
+        badge: dataTag,
+        titulo: ev.titulo,
+        mensagem,
+        botaoTexto: 'Ver Horários e Eventos',
+        botaoLink: '/eventos',
+        isEvento: true,
+      });
+    }
+
+    return itens;
+  });
+
+  avisoIndexSeguro = computed(() => {
+    const total = this.avisosVisiveis().length;
+    if (total === 0) return 0;
+    return ((this.avisoAtual() % total) + total) % total;
+  });
+
+  avisoExibido = computed(() => {
+    const lista = this.avisosVisiveis();
+    if (lista.length === 0) return null;
+    return lista[this.avisoIndexSeguro()];
+  });
 
   // Recorte do texto "Sobre a igreja" para o card da tela inicial
   sobreRecorte = computed(() => {
@@ -79,13 +170,20 @@ export class InicioComponent implements OnInit, OnDestroy {
       const dados = this.dadosSite();
       if (!dados) return;
 
+      const horariosAbertos = new Set(
+        this.horarios.filter((h) => h.aberto).map((h) => h.titulo)
+      );
+      const eventosAbertos = new Set(
+        this.eventosEspeciais.filter((ev) => ev.aberto).map((ev) => ev.titulo)
+      );
+
       this.horarios = dados.horariosFixos.map((h) => ({
         dia: h.diaSemanaSigla ?? '',
         frequencia: h.frequencia,
         titulo: h.titulo,
         horario: h.horario,
         descricao: h.descricao,
-        aberto: false,
+        aberto: horariosAbertos.has(h.titulo),
       }));
 
       this.eventosEspeciais = dados.eventosEspeciais.map((ev) => ({
@@ -96,7 +194,7 @@ export class InicioComponent implements OnInit, OnDestroy {
         horario: ev.horario,
         descricao: ev.descricao,
         destaque: ev.destaque,
-        aberto: false,
+        aberto: eventosAbertos.has(ev.titulo),
       }));
     });
   }
@@ -106,7 +204,10 @@ export class InicioComponent implements OnInit, OnDestroy {
     if (this.isBrowser) this.atualizarPosicaoWhatsapp();
     if (this.isBrowser) {
       this.iniciarAutoPlay();
+      this.iniciarAvisoAutoPlay();
       this.iniciarTimerTooltip();
+      this.avisoTimer = setInterval(() => this.agoraMs.set(Date.now()), 10000);
+      this.siteRefreshTimer = setInterval(() => this.sitePublicoService.carregar(true), 30000);
     }
   }
 
@@ -210,15 +311,76 @@ export class InicioComponent implements OnInit, OnDestroy {
 
     this.whatsappBottom.set(sobreposicao > 0 ? margemBase + sobreposicao : margemBase);
   }
+  private eventoDataPassou(dataEvento?: string | null, agoraMs = Date.now()): boolean {
+    if (!dataEvento) return false;
+    const partes = dataEvento.slice(0, 10).split('-').map(Number);
+    if (partes.length !== 3 || partes.some(Number.isNaN)) return false;
+    const [ano, mes, dia] = partes;
+    const fimDoDiaMs = new Date(ano, mes - 1, dia, 23, 59, 59, 999).getTime();
+    return fimDoDiaMs < agoraMs;
+  }
+
   private tooltipTimer: any = null;
   private isBrowser: boolean;
 
   ngOnDestroy(): void {
     this.pararAutoPlay();
+    this.pararAvisoAutoPlay();
     if (this.tooltipTimer) {
       clearTimeout(this.tooltipTimer);
       this.tooltipTimer = null;
     }
+    if (this.avisoTimer) {
+      clearInterval(this.avisoTimer);
+      this.avisoTimer = null;
+    }
+    if (this.siteRefreshTimer) {
+      clearInterval(this.siteRefreshTimer);
+      this.siteRefreshTimer = null;
+    }
+  }
+
+  proximoAviso(): void {
+    const total = this.avisosVisiveis().length;
+    if (total <= 1) return;
+    this.avisoAtual.set((this.avisoIndexSeguro() + 1) % total);
+  }
+
+  anteriorAviso(): void {
+    const total = this.avisosVisiveis().length;
+    if (total <= 1) return;
+    this.avisoAtual.set((this.avisoIndexSeguro() - 1 + total) % total);
+  }
+
+  irParaAviso(index: number): void {
+    const total = this.avisosVisiveis().length;
+    if (total === 0) return;
+    this.avisoAtual.set(((index % total) + total) % total);
+  }
+
+  iniciarAvisoAutoPlay(): void {
+    this.pararAvisoAutoPlay();
+    if (!this.isBrowser) return;
+    this.avisoCarouselTimer = setInterval(() => {
+      if (!this.isAvisoAutoPlayPausado && this.avisosVisiveis().length > 1) {
+        this.proximoAviso();
+      }
+    }, 7000);
+  }
+
+  pararAvisoAutoPlay(): void {
+    if (this.avisoCarouselTimer) {
+      clearInterval(this.avisoCarouselTimer);
+      this.avisoCarouselTimer = null;
+    }
+  }
+
+  pausarAvisoAutoPlay(): void {
+    this.isAvisoAutoPlayPausado = true;
+  }
+
+  retomarAvisoAutoPlay(): void {
+    this.isAvisoAutoPlayPausado = false;
   }
 
   iniciarTimerTooltip(): void {

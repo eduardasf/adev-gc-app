@@ -75,6 +75,8 @@ const ROTULOS_CAMPOS: Record<string, string> = {
   PixAgencia: 'Agência',
   PixConta: 'Conta',
   PixTitular: 'Titular da conta',
+  Membros: 'Membros da equipe',
+  Gestores: 'Gestores / Líderes',
 };
 
 @Component({
@@ -116,7 +118,7 @@ export class LogsAdminComponent implements OnInit {
     const resultado: CampoAlterado[] = [];
 
     for (const chave of chaves) {
-      if (CAMPOS_IGNORADOS.has(chave)) continue;
+      if (CAMPOS_IGNORADOS.has(chave) || /(?:Id|Ids)$/.test(chave)) continue;
 
       const temAntes = chave in antesObj;
       const temDepois = chave in depoisObj;
