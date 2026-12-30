@@ -134,20 +134,20 @@
           </div>
 
           <div class="d-flex flex-wrap align-items-center gap-2">
-            <div style="min-width: 145px;">
-              <app-select
-                [ngModel]="mesAtual()"
-                (ngModelChange)="selecionarMes($event)"
-                [opcoes]="opcoesMeses()"
-                placeholder="Mês"
-              />
-            </div>
             <div style="min-width: 105px;">
               <app-select
                 [ngModel]="anoAtual()"
                 (ngModelChange)="selecionarAno($event)"
                 [opcoes]="opcoesAnos()"
                 placeholder="Ano"
+              />
+            </div>
+            <div style="min-width: 145px;">
+              <app-select
+                [ngModel]="mesAtual()"
+                (ngModelChange)="selecionarMes($event)"
+                [opcoes]="opcoesMeses()"
+                placeholder="Mês"
               />
             </div>
             <button type="button" class="admin-btn-navy" (click)="abrirModalNovaAnotacao()">
@@ -160,10 +160,12 @@
         <!-- Legenda -->
         <div class="d-flex flex-wrap align-items-center gap-3 mb-3 small text-muted">
           <span class="d-inline-flex align-items-center gap-2">
-            <span class="legend-pill evento"></span> Evento Público
+            <i class="fa-solid fa-star text-warning"></i>
+            <span>Evento Público</span>
           </span>
           <span class="d-inline-flex align-items-center gap-2">
-            <span class="legend-pill anotacao"></span> Anotação Interna (Privada)
+            <i class="fa-solid fa-lock"></i>
+            <span>Anotação Interna</span>
           </span>
         </div>
 
@@ -189,17 +191,25 @@
               [class.selecionado]="dia.dataIso === diaSelecionadoIso()"
               (click)="selecionarDia(dia.dataIso)"
             >
-              <div class="d-flex w-100 justify-content-between align-items-center">
+              <div class="d-flex w-100 justify-content-between align-items-center gap-1">
                 <span class="cal-num font-poppins">{{ dia.numero }}</span>
-                @if (dia.ehHoje) {
-                  <span class="cal-hoje-tag">Hoje</span>
-                }
+                <div class="d-flex align-items-center gap-1">
+                  @if (dia.eventos.length > 0) {
+                    <i class="fa-solid fa-star text-warning" style="font-size: 0.72rem;" title="Possui evento público"></i>
+                  }
+                  @if (dia.anotacoes.length > 0) {
+                    <i class="fa-solid fa-lock text-muted" style="font-size: 0.7rem;" title="Possui anotação interna"></i>
+                  }
+                  @if (dia.ehHoje) {
+                    <span class="cal-hoje-tag">Hoje</span>
+                  }
+                </div>
               </div>
 
               <div class="cal-items w-100">
                 @for (ev of dia.eventos.slice(0, 1); track ev.id) {
                   <span class="cal-pill-evento text-truncate" [title]="ev.titulo">
-                    <i class="fa-solid fa-star me-1"></i>{{ ev.titulo }}
+                    {{ ev.titulo }}
                   </span>
                 }
                 @for (anot of dia.anotacoes.slice(0, 2); track anot.id) {
@@ -227,7 +237,7 @@
           @for (ev of eventosDoDiaSelecionado(); track ev.id) {
             <div class="nota-item evento-item mb-2">
               <div class="d-flex align-items-center gap-2">
-                <span class="badge bg-warning text-dark">Evento Público</span>
+                <span class="badge bg-warning text-dark"><i class="fa-solid fa-star me-1"></i>Evento Público</span>
                 <strong class="small">{{ ev.titulo }}</strong>
                 <small class="text-muted ms-auto">{{ ev.horario }}</small>
               </div>

@@ -9,7 +9,7 @@
   <!-- Filtros -->
   <div class="admin-card">
     <div class="row g-3 align-items-end">
-      <div class="col-12 col-md-5">
+      <div class="col-12 col-md-3">
         <label class="admin-form-label">Área do Sistema</label>
         <app-select
           [ngModel]="filtroEntidade()"
@@ -18,7 +18,7 @@
           placeholder="Todas as áreas"
         />
       </div>
-      <div class="col-12 col-md-5">
+      <div class="col-12 col-md-3">
         <label class="admin-form-label">Ação Realizada</label>
         <app-select
           [ngModel]="filtroAcao()"
@@ -27,9 +27,34 @@
           placeholder="Todas as ações"
         />
       </div>
+      <div class="col-12 col-sm-6 col-md-2">
+        <label for="log-data-inicio" class="admin-form-label">Data Inicial</label>
+        <input
+          id="log-data-inicio"
+          type="date"
+          class="form-control admin-input"
+          [ngModel]="filtroDataInicio()"
+          (ngModelChange)="aoMudarDataInicio($event)"
+        />
+      </div>
+      <div class="col-12 col-sm-6 col-md-2">
+        <label for="log-data-fim" class="admin-form-label">Data Final</label>
+        <input
+          id="log-data-fim"
+          type="date"
+          class="form-control admin-input"
+          [ngModel]="filtroDataFim()"
+          (ngModelChange)="aoMudarDataFim($event)"
+        />
+      </div>
       <div class="col-12 col-md-2">
-        <button type="button" class="admin-btn-outline w-100" (click)="carregar()">
-          <i class="fa-solid fa-rotate"></i> Atualizar
+        <button
+          type="button"
+          class="admin-btn-outline w-100"
+          [disabled]="!filtroEntidade() && !filtroAcao() && !filtroDataInicio() && !filtroDataFim()"
+          (click)="limparFiltros()"
+        >
+          <i class="fa-solid fa-xmark"></i> Limpar
         </button>
       </div>
     </div>

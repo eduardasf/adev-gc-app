@@ -40,8 +40,12 @@ export class IrmaosAdminComponent implements OnInit {
   ordenarDirecao = signal<'asc' | 'desc'>('asc');
 
   modalAberto = signal(false);
+  modalAniversariantesAberto = signal(false);
+  aniversariantesSemanaModal = signal<Array<{ id: string; nome: string; dataFormatada: string; ordemDia: number }>>([]);
+  aniversariantesSelecionados = signal<string[]>([]);
   editandoId = signal<string | null>(null);
   salvando = signal(false);
+  gerandoAvisoAniversariantes = signal(false);
   itemParaExcluir = signal<IrmaoIgrejaDto | null>(null);
   feedback = signal<{ tipo: 'sucesso' | 'erro'; texto: string } | null>(null);
 
@@ -480,6 +484,200 @@ export class IrmaosAdminComponent implements OnInit {
     link.download = `membros-adev-${hoje}.xls`;
     link.click();
     URL.revokeObjectURL(url);
+  }
+
+  abrirModalAniversariantes(): void {
+    const aniversariantes = this.obterAniversariantesSemana();
+    if (aniversariantes.length === 0) {
+      this.mostrarFeedback('erro', 'Nenhum membro ativo faz aniversário nesta semana.');
+      return;
+    }
+
+    this.aniversariantesSemanaModal.set(aniversariantes);
+    this.aniversariantesSelecionados.set(aniversariantes.map((a) => a.id));
+    this.modalAniversariantesAberto.set(true);
+  }
+
+  fecharModalAniversariantes(): void {
+    this.modalAniversariantesAberto.set(false);
+  }
+
+  alternarAniversariante(id: string): void {
+    this.aniversariantesSelecionados.update((atual) =>
+      atual.includes(id) ? atual.filter((item) => item !== id) : [...atual, id]
+    );
+  }
+
+  alternarTodosAniversariantes(): void {
+    const todos = this.aniversariantesSemanaModal();
+    if (this.aniversariantesSelecionados().length === todos.length) {
+      this.aniversariantesSelecionados.set([]);
+    } else {
+      this.aniversariantesSelecionados.set(todos.map((a) => a.id));
+    }
+  }
+
+  async gerarAvisoAniversariantesSemana(): Promise<void> {
+    if (typeof document === 'undefined' || this.gerandoAvisoAniversariantes()) {
+      return;
+    }
+
+    const selecionadosSet = new Set(this.aniversariantesSelecionados());
+    const aniversariantes = this.aniversariantesSemanaModal().filter((a) =>
+      selecionadosSet.has(a.id)
+    );
+
+    if (aniversariantes.length === 0) {
+      this.mostrarFeedback('erro', 'Selecione pelo menos um aniversariante.');
+      return;
+    }
+
+    this.gerandoAvisoAniversariantes.set(true);
+
+    try {
+      await Promise.all([
+        document.fonts.ready,
+        document.fonts.load('700 64px "Poppins"'),
+        document.fonts.load('600 48px "Poppins"'),
+      ]);
+      const img = await this.carregarImagem('assets/img/aniversariantes-bg.jpg');
+
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth || 1600;
+      canvas.height = img.naturalHeight || 900;
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        throw new Error('Contexto 2D indisponível');
+      }
+
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      const centroX = canvas.width / 2;
+      const escala = canvas.width / 1600;
+      const larguraSegura = canvas.width * 0.56;
+
+      // Título principal ajustado à largura segura (sem encostar nos enfeites laterais)
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#0f3968';
+      ctx.shadowColor = 'rgba(255, 255, 255, 0.75)';
+      ctx.shadowBlur = 4 * escala;
+      ctx.shadowOffsetY = 2 * escala;
+
+      let fonteTitulo = Math.round(72 * escala);
+      const minFonteTitulo = Math.round(32 * escala);
+      ctx.font = `700 ${fonteTitulo}px "Poppins", sans-serif`;
+      while (fonteTitulo > minFonteTitulo && ctx.measureText('Aniversariantes da Semana').width > larguraSegura) {
+        fonteTitulo -= 2;
+        ctx.font = `700 ${fonteTitulo}px "Poppins", sans-serif`;
+      }
+      ctx.fillText('Aniversariantes da Semana', centroX, canvas.height * 0.27);
+
+      // Lista de aniversariantes ajustada tanto na largura quanto na altura útil
+      const linhasTexto = aniversariantes.map((item) => `${item.dataFormatada} ${item.nome}`);
+      const qtd = linhasTexto.length;
+      const alturaDisponivel = canvas.height * 0.44;
+      let tamanhoFonte = Math.round((qtd <= 4 ? 62 : qtd <= 6 ? 52 : qtd <= 8 ? 44 : 36) * escala);
+      const minFonteLinha = Math.round(20 * escala);
+
+      ctx.font = `700 ${tamanhoFonte}px "Poppins", sans-serif`;
+      while (tamanhoFonte > minFonteLinha) {
+        const maiorLargura = Math.max(...linhasTexto.map((t) => ctx.measureText(t).width));
+        const alturaTotal = qtd * tamanhoFonte * 1.42;
+        if (maiorLargura <= larguraSegura && alturaTotal <= alturaDisponivel) {
+          break;
+        }
+        tamanhoFonte -= 2;
+        ctx.font = `700 ${tamanhoFonte}px "Poppins", sans-serif`;
+      }
+
+      const espacoLinha = Math.round(tamanhoFonte * 1.42);
+      const blocoAltura = (qtd - 1) * espacoLinha;
+      const centroListaY = canvas.height * 0.56;
+      const inicioY = centroListaY - blocoAltura / 2;
+
+      ctx.fillStyle = '#335584';
+      linhasTexto.forEach((texto, index) => {
+        ctx.fillText(texto, centroX, inicioY + index * espacoLinha);
+      });
+
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, 'image/png')
+      );
+      if (!blob) {
+        throw new Error('Falha ao gerar imagem');
+      }
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const hoje = new Date().toISOString().slice(0, 10);
+      link.href = url;
+      link.download = `aniversariantes-semana-${hoje}.png`;
+      link.click();
+      URL.revokeObjectURL(url);
+
+      this.fecharModalAniversariantes();
+      this.mostrarFeedback(
+        'sucesso',
+        `Imagem gerada com ${aniversariantes.length} aniversariante(s) da semana!`
+      );
+    } catch {
+      this.mostrarFeedback('erro', 'Não foi possível gerar a imagem de aniversariantes.');
+    } finally {
+      this.gerandoAvisoAniversariantes.set(false);
+    }
+  }
+
+  private obterAniversariantesSemana(): Array<{ id: string; nome: string; dataFormatada: string; ordemDia: number }> {
+    const agora = new Date();
+    const inicioSemana = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() - agora.getDay());
+
+    const diasSemana = Array.from({ length: 7 }, (_, idx) => {
+      const dt = new Date(inicioSemana.getFullYear(), inicioSemana.getMonth(), inicioSemana.getDate() + idx);
+      return {
+        ordemDia: idx,
+        dia: dt.getDate(),
+        mes: dt.getMonth() + 1,
+        dataFormatada: `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}`,
+      };
+    });
+
+    const encontrados: Array<{ id: string; nome: string; dataFormatada: string; ordemDia: number }> = [];
+
+    for (const membro of this.irmaos()) {
+      if (!membro.ativo || !membro.dataNascimento || membro.dataNascimento.startsWith('1900-01-01')) {
+        continue;
+      }
+
+      const mes = Number(membro.dataNascimento.slice(5, 7));
+      const dia = Number(membro.dataNascimento.slice(8, 10));
+      const diaMatch = diasSemana.find((d) => d.dia === dia && d.mes === mes);
+
+      if (diaMatch) {
+        encontrados.push({
+          id: membro.id,
+          nome: membro.nome.trim(),
+          dataFormatada: diaMatch.dataFormatada,
+          ordemDia: diaMatch.ordemDia,
+        });
+      }
+    }
+
+    return encontrados.sort((a, b) =>
+      a.ordemDia !== b.ordemDia
+        ? a.ordemDia - b.ordemDia
+        : a.nome.localeCompare(b.nome, 'pt-BR')
+    );
+  }
+
+  private carregarImagem(src: string): Promise<HTMLImageElement> {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = (err) => reject(err);
+      img.src = src;
+    });
   }
 
   private extrairMes(iso: string): number {

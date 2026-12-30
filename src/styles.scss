@@ -780,6 +780,12 @@ body.admin-dark-body {
     color: #0e2032 !important;
   }
 
+  .badge.bg-warning-subtle {
+    background-color: rgba(249, 167, 40, 0.2) !important;
+    color: #fbbf24 !important;
+    border: 1px solid rgba(249, 167, 40, 0.4);
+  }
+
   .admin-card {
     background: #112236;
     border-color: rgba(148, 163, 184, 0.16);

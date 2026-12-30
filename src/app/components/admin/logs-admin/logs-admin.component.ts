@@ -101,6 +101,8 @@ export class LogsAdminComponent implements OnInit {
   temMais = signal(true);
   filtroEntidade = signal('');
   filtroAcao = signal('');
+  filtroDataInicio = signal('');
+  filtroDataFim = signal('');
   logSelecionado = signal<LogAuditoriaDto | null>(null);
 
   camposDetalhes = computed<CampoAlterado[]>(() => {
@@ -155,7 +157,14 @@ export class LogsAdminComponent implements OnInit {
     this.logs.set([]);
 
     this.adminService
-      .listarLogsAuditoria(this.filtroEntidade(), this.filtroAcao(), this.tamanhoPagina, 0)
+      .listarLogsAuditoria(
+        this.filtroEntidade(),
+        this.filtroAcao(),
+        this.tamanhoPagina,
+        0,
+        this.obterInicioUtcIso(),
+        this.obterFimUtcIso()
+      )
       .subscribe({
         next: (lista) => {
           this.logs.set(lista);
@@ -178,7 +187,14 @@ export class LogsAdminComponent implements OnInit {
     const pular = this.logs().length;
 
     this.adminService
-      .listarLogsAuditoria(this.filtroEntidade(), this.filtroAcao(), this.tamanhoPagina, pular)
+      .listarLogsAuditoria(
+        this.filtroEntidade(),
+        this.filtroAcao(),
+        this.tamanhoPagina,
+        pular,
+        this.obterInicioUtcIso(),
+        this.obterFimUtcIso()
+      )
       .subscribe({
         next: (lista) => {
           if (lista.length > 0) {
@@ -217,6 +233,40 @@ export class LogsAdminComponent implements OnInit {
   aoMudarAcao(valor: string | null): void {
     this.filtroAcao.set(valor ?? '');
     this.carregar();
+  }
+
+  aoMudarDataInicio(valor: string): void {
+    this.filtroDataInicio.set(valor ?? '');
+    this.carregar();
+  }
+
+  aoMudarDataFim(valor: string): void {
+    this.filtroDataFim.set(valor ?? '');
+    this.carregar();
+  }
+
+  limparFiltros(): void {
+    this.filtroEntidade.set('');
+    this.filtroAcao.set('');
+    this.filtroDataInicio.set('');
+    this.filtroDataFim.set('');
+    this.carregar();
+  }
+
+  private obterInicioUtcIso(): string {
+    const val = this.filtroDataInicio();
+    if (!val) return '';
+    const [ano, mes, dia] = val.split('-').map(Number);
+    if (!ano || !mes || !dia) return '';
+    return new Date(ano, mes - 1, dia, 0, 0, 0, 0).toISOString();
+  }
+
+  private obterFimUtcIso(): string {
+    const val = this.filtroDataFim() || this.filtroDataInicio();
+    if (!val) return '';
+    const [ano, mes, dia] = val.split('-').map(Number);
+    if (!ano || !mes || !dia) return '';
+    return new Date(ano, mes - 1, dia, 23, 59, 59, 999).toISOString();
   }
 
   corBadgeAcao(acao: string): string {

@@ -203,11 +203,15 @@ export class AdminService {
     entidade = '',
     acao = '',
     limite = 100,
-    pular = 0
+    pular = 0,
+    dataInicio = '',
+    dataFim = ''
   ): Observable<LogAuditoriaDto[]> {
     const params = new URLSearchParams();
     if (entidade) params.set('entidade', entidade);
     if (acao) params.set('acao', acao);
+    if (dataInicio) params.set('dataInicio', dataInicio);
+    if (dataFim) params.set('dataFim', dataFim);
     params.set('limite', String(limite));
     params.set('pular', String(pular));
     return this.http.get<LogAuditoriaDto[]>(`${this.api}/logsauditoria?${params.toString()}`);
