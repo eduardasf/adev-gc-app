@@ -2,11 +2,9 @@ import { DatePipe } from '@angular/common';
 import {
   Component,
   computed,
-  ElementRef,
   inject,
   OnInit,
   signal,
-  viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LogAuditoriaDto } from '@models/admin.models';
@@ -84,28 +82,67 @@ const ROTULOS_CAMPOS: Record<string, string> = {
   selector: 'app-logs-admin',
   imports: [DatePipe, FormsModule, AdevSelectComponent, AdevDatePickerComponent, AdminPageHeaderComponent],
   templateUrl: './logs-admin.component.html',
-  host: {
-    '(window:scroll)': 'verificarFimDaPagina()',
-  },
 })
 export class LogsAdminComponent implements OnInit {
   private adminService = inject(AdminService);
   opcoesService = inject(OpcoesService);
 
-  readonly tamanhoPagina = 5;
-
-  sentinelaFim = viewChild<ElementRef<HTMLElement>>('sentinelaFim');
-
   logs = signal<LogAuditoriaDto[]>([]);
   carregando = signal(true);
-  carregandoMais = signal(false);
-  temMais = signal(true);
   filtroEntidade = signal('');
   filtroAcao = signal('');
   filtroDataInicio = signal('');
   filtroDataFim = signal('');
   erroPeriodo = signal('');
+  ordenarPor = signal<'dataHora' | 'acao' | 'entidade' | 'usuarioNome' | 'resumo'>('dataHora');
+  ordenarDirecao = signal<'asc' | 'desc'>('desc');
+  itensPorPagina = signal(10);
+  paginaAtual = signal(1);
   logSelecionado = signal<LogAuditoriaDto | null>(null);
+
+  logsOrdenados = computed(() => {
+    const campo = this.ordenarPor();
+    const fator = this.ordenarDirecao() === 'asc' ? 1 : -1;
+
+    return [...this.logs()].sort((a, b) => {
+      if (campo === 'acao') {
+        return a.acao.localeCompare(b.acao, 'pt-BR') * fator || b.dataHora.localeCompare(a.dataHora);
+      }
+      if (campo === 'entidade') {
+        return a.entidade.localeCompare(b.entidade, 'pt-BR') * fator || b.dataHora.localeCompare(a.dataHora);
+      }
+      if (campo === 'usuarioNome') {
+        return a.usuarioNome.localeCompare(b.usuarioNome, 'pt-BR') * fator || b.dataHora.localeCompare(a.dataHora);
+      }
+      if (campo === 'resumo') {
+        return a.resumo.localeCompare(b.resumo, 'pt-BR') * fator || b.dataHora.localeCompare(a.dataHora);
+      }
+      return a.dataHora.localeCompare(b.dataHora) * fator;
+    });
+  });
+
+  totalPaginas = computed(() =>
+    Math.max(1, Math.ceil(this.logsOrdenados().length / this.itensPorPagina()))
+  );
+
+  logsPaginados = computed(() => {
+    const tamanho = this.itensPorPagina();
+    const pagina = Math.min(this.paginaAtual(), this.totalPaginas());
+    const inicio = (pagina - 1) * tamanho;
+    return this.logsOrdenados().slice(inicio, inicio + tamanho);
+  });
+
+  paginasVisiveis = computed(() => {
+    const total = this.totalPaginas();
+    const atual = Math.min(this.paginaAtual(), total);
+    const inicio = Math.max(1, atual - 2);
+    const fim = Math.min(total, inicio + 4);
+    const lista: number[] = [];
+    for (let i = Math.max(1, fim - 4); i <= fim; i++) {
+      lista.push(i);
+    }
+    return lista;
+  });
 
   camposDetalhes = computed<CampoAlterado[]>(() => {
     const log = this.logSelecionado();
@@ -163,14 +200,14 @@ export class LogsAdminComponent implements OnInit {
     this.erroPeriodo.set('');
 
     this.carregando.set(true);
-    this.temMais.set(true);
+    this.paginaAtual.set(1);
     this.logs.set([]);
 
     this.adminService
       .listarLogsAuditoria(
         this.filtroEntidade(),
         this.filtroAcao(),
-        this.tamanhoPagina,
+        500,
         0,
         this.obterInicioUtcIso(),
         this.obterFimUtcIso()
@@ -178,61 +215,43 @@ export class LogsAdminComponent implements OnInit {
       .subscribe({
         next: (lista) => {
           this.logs.set(lista);
-          this.temMais.set(lista.length === this.tamanhoPagina);
           this.carregando.set(false);
         },
         error: () => {
-          this.temMais.set(false);
           this.carregando.set(false);
         },
       });
   }
 
-  carregarMais(): void {
-    if (this.carregando() || this.carregandoMais() || !this.temMais()) {
-      return;
+  alternarOrdenacao(campo: 'dataHora' | 'acao' | 'entidade' | 'usuarioNome' | 'resumo'): void {
+    if (this.ordenarPor() === campo) {
+      this.ordenarDirecao.update((dir) => (dir === 'asc' ? 'desc' : 'asc'));
+    } else {
+      this.ordenarPor.set(campo);
+      this.ordenarDirecao.set(campo === 'dataHora' ? 'desc' : 'asc');
     }
-
-    this.carregandoMais.set(true);
-    const pular = this.logs().length;
-
-    this.adminService
-      .listarLogsAuditoria(
-        this.filtroEntidade(),
-        this.filtroAcao(),
-        this.tamanhoPagina,
-        pular,
-        this.obterInicioUtcIso(),
-        this.obterFimUtcIso()
-      )
-      .subscribe({
-        next: (lista) => {
-          if (lista.length > 0) {
-            this.logs.update((atual) => [...atual, ...lista]);
-          }
-          this.temMais.set(lista.length === this.tamanhoPagina);
-          this.carregandoMais.set(false);
-        },
-        error: () => {
-          this.carregandoMais.set(false);
-        },
-      });
+    this.paginaAtual.set(1);
   }
 
-  verificarFimDaPagina(): void {
-    if (this.carregando() || this.carregandoMais() || !this.temMais()) {
+  iconeOrdenacao(campo: 'dataHora' | 'acao' | 'entidade' | 'usuarioNome' | 'resumo'): string {
+    if (this.ordenarPor() !== campo) {
+      return 'fa-solid fa-sort text-muted opacity-50';
+    }
+    return this.ordenarDirecao() === 'asc'
+      ? 'fa-solid fa-sort-up text-warning'
+      : 'fa-solid fa-sort-down text-warning';
+  }
+
+  atualizarTamanhoPagina(valor: number): void {
+    this.itensPorPagina.set(Number(valor) || 10);
+    this.paginaAtual.set(1);
+  }
+
+  irParaPagina(pagina: number): void {
+    if (pagina < 1 || pagina > this.totalPaginas()) {
       return;
     }
-
-    const el = this.sentinelaFim()?.nativeElement;
-    if (!el || typeof window === 'undefined') {
-      return;
-    }
-
-    const rect = el.getBoundingClientRect();
-    if (rect.top <= window.innerHeight + 80) {
-      this.carregarMais();
-    }
+    this.paginaAtual.set(pagina);
   }
 
   aoMudarEntidade(valor: string | null): void {

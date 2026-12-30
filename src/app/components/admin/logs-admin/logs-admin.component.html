@@ -61,71 +61,172 @@
     }
   </div>
 
-  @if (carregando()) {
-    <div class="admin-card text-center py-5 text-muted">
-      <div class="spinner-border text-warning mb-2" role="status"></div>
-      <p class="mb-0 small">Carregando registros de auditoria...</p>
+  <div class="admin-card d-flex flex-column gap-3">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <small class="text-muted fw-semibold">
+        {{ logsOrdenados().length }}
+        {{ logsOrdenados().length === 1 ? 'registro encontrado' : 'registros encontrados' }}
+      </small>
     </div>
-  } @else {
-    <div class="d-flex flex-column gap-3">
-      @for (log of logs(); track log.id) {
-        <div class="admin-card overflow-hidden">
-          <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-            <div class="min-w-0">
-              <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                <span class="badge rounded-pill" [class]="corBadgeAcao(log.acao)">{{ log.acao }}</span>
-                <span class="badge rounded-pill bg-light text-dark border">{{ log.entidade }}</span>
-                <small class="text-muted">
-                  <i class="fa-regular fa-clock me-1"></i>{{ log.dataHora | date: 'dd/MM/yyyy HH:mm:ss' }}
-                </small>
-              </div>
 
-              <strong class="d-block font-poppins mb-1" style="color: #0e2032;">{{ log.resumo }}</strong>
-              <small class="text-muted d-block">
-                <i class="fa-regular fa-user me-1"></i>
-                <strong>{{ log.usuarioNome }}</strong> ({{ log.usuarioEmail }})
-              </small>
-            </div>
-
-            @if (log.valoresAntigosJson || log.valoresNovosJson) {
-              <button
-                type="button"
-                class="admin-btn-outline py-1 px-3 flex-shrink-0"
-                (click)="logSelecionado.set(log)"
-              >
-                <i class="fa-solid fa-list-check"></i>
-                <span>Ver detalhes</span>
-              </button>
+    @if (carregando()) {
+      <div class="text-center py-5 text-muted">
+        <div class="spinner-border text-warning mb-2" role="status"></div>
+        <p class="mb-0 small">Carregando registros de auditoria...</p>
+      </div>
+    } @else if (logsOrdenados().length === 0) {
+      <div class="text-center py-5 text-muted">
+        Nenhum registro de auditoria encontrado para os filtros selecionados.
+      </div>
+    } @else {
+      <div class="table-responsive rounded-top-4">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr class="text-uppercase font-poppins" style="font-size: 0.74rem; letter-spacing: 0.05em; color: #0e2032;">
+              <th class="py-3 align-middle text-nowrap fw-bold" style="color: #0e2032;">
+                <button
+                  type="button"
+                  class="btn btn-link p-0 border-0 text-decoration-none text-uppercase fw-bold text-nowrap d-inline-flex align-items-center gap-2"
+                  style="font-size: 0.74rem; letter-spacing: 0.05em; color: #0e2032;"
+                  (click)="alternarOrdenacao('dataHora')"
+                >
+                  <span>Data / Hora</span>
+                  <i [class]="iconeOrdenacao('dataHora')"></i>
+                </button>
+              </th>
+              <th class="py-3 align-middle text-nowrap fw-bold" style="color: #0e2032;">
+                <button
+                  type="button"
+                  class="btn btn-link p-0 border-0 text-decoration-none text-uppercase fw-bold text-nowrap d-inline-flex align-items-center gap-2"
+                  style="font-size: 0.74rem; letter-spacing: 0.05em; color: #0e2032;"
+                  (click)="alternarOrdenacao('acao')"
+                >
+                  <span>Ação</span>
+                  <i [class]="iconeOrdenacao('acao')"></i>
+                </button>
+              </th>
+              <th class="py-3 align-middle text-nowrap fw-bold" style="color: #0e2032;">
+                <button
+                  type="button"
+                  class="btn btn-link p-0 border-0 text-decoration-none text-uppercase fw-bold text-nowrap d-inline-flex align-items-center gap-2"
+                  style="font-size: 0.74rem; letter-spacing: 0.05em; color: #0e2032;"
+                  (click)="alternarOrdenacao('entidade')"
+                >
+                  <span>Área</span>
+                  <i [class]="iconeOrdenacao('entidade')"></i>
+                </button>
+              </th>
+              <th class="py-3 align-middle text-nowrap fw-bold" style="color: #0e2032;">
+                <button
+                  type="button"
+                  class="btn btn-link p-0 border-0 text-decoration-none text-uppercase fw-bold text-nowrap d-inline-flex align-items-center gap-2"
+                  style="font-size: 0.74rem; letter-spacing: 0.05em; color: #0e2032;"
+                  (click)="alternarOrdenacao('resumo')"
+                >
+                  <span>Resumo</span>
+                  <i [class]="iconeOrdenacao('resumo')"></i>
+                </button>
+              </th>
+              <th class="py-3 align-middle text-nowrap fw-bold" style="color: #0e2032;">
+                <button
+                  type="button"
+                  class="btn btn-link p-0 border-0 text-decoration-none text-uppercase fw-bold text-nowrap d-inline-flex align-items-center gap-2"
+                  style="font-size: 0.74rem; letter-spacing: 0.05em; color: #0e2032;"
+                  (click)="alternarOrdenacao('usuarioNome')"
+                >
+                  <span>Usuário</span>
+                  <i [class]="iconeOrdenacao('usuarioNome')"></i>
+                </button>
+              </th>
+              <th class="py-3 align-middle text-end text-nowrap fw-bold" style="color: #0e2032;">Detalhes</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (log of logsPaginados(); track log.id) {
+              <tr>
+                <td class="text-nowrap small">
+                  {{ log.dataHora | date: 'dd/MM/yyyy HH:mm:ss' }}
+                </td>
+                <td class="text-nowrap">
+                  <span class="badge rounded-pill" [class]="corBadgeAcao(log.acao)">{{ log.acao }}</span>
+                </td>
+                <td class="text-nowrap">
+                  <span class="badge rounded-pill bg-light text-dark border">{{ log.entidade }}</span>
+                </td>
+                <td style="min-width: 220px;">
+                  <strong class="font-poppins d-block" style="font-size: 0.86rem;">{{ log.resumo }}</strong>
+                </td>
+                <td class="small">
+                  <div class="fw-semibold">{{ log.usuarioNome }}</div>
+                  <div class="text-muted">{{ log.usuarioEmail }}</div>
+                </td>
+                <td class="text-end text-nowrap">
+                  @if (log.valoresAntigosJson || log.valoresNovosJson) {
+                    <button
+                      type="button"
+                      class="admin-btn-outline py-1 px-3"
+                      (click)="logSelecionado.set(log)"
+                    >
+                      <i class="fa-solid fa-list-check"></i>
+                      <span>Ver</span>
+                    </button>
+                  } @else {
+                    <span class="text-muted small">—</span>
+                  }
+                </td>
+              </tr>
             }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-3 border-top">
+        <div class="d-flex align-items-center gap-2">
+          <small class="text-muted">Itens por página:</small>
+          <div style="width: 96px;">
+            <app-select
+              [opcoes]="opcoesService.tamanhosPagina()"
+              [ngModel]="itensPorPagina()"
+              [abrirParaCima]="true"
+              (ngModelChange)="atualizarTamanhoPagina($event)"
+            />
           </div>
         </div>
-      } @empty {
-        <div class="admin-card text-center py-5 text-muted">
-          Nenhum registro de auditoria encontrado para os filtros selecionados.
-        </div>
-      }
 
-      @if (logs().length > 0) {
-        <div #sentinelaFim class="py-3 text-center">
-          @if (carregandoMais()) {
-            <div class="d-inline-flex align-items-center gap-2 text-muted small">
-              <div class="spinner-border spinner-border-sm text-warning" role="status"></div>
-              <span>Carregando próximos 5 registros...</span>
-            </div>
-          } @else if (temMais()) {
-            <div class="d-flex flex-column align-items-center gap-2">
-              <small class="text-muted">Exibindo {{ logs().length }} registros &bull; role para carregar os próximos 5</small>
-              <button type="button" class="admin-btn-outline py-1 px-3" (click)="carregarMais()">
-                Carregar mais 5
-              </button>
-            </div>
-          } @else {
-            <small class="text-muted">Todos os {{ logs().length }} registros carregados.</small>
+        <div class="d-flex align-items-center gap-1">
+          <button
+            type="button"
+            class="admin-btn-outline py-1 px-3"
+            [disabled]="paginaAtual() <= 1"
+            (click)="irParaPagina(paginaAtual() - 1)"
+            aria-label="Página anterior"
+          >
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+
+          @for (pag of paginasVisiveis(); track pag) {
+            <button
+              type="button"
+              [class]="pag === paginaAtual() ? 'admin-btn-navy py-1 px-3' : 'admin-btn-outline py-1 px-3'"
+              (click)="irParaPagina(pag)"
+            >
+              {{ pag }}
+            </button>
           }
+
+          <button
+            type="button"
+            class="admin-btn-outline py-1 px-3"
+            [disabled]="paginaAtual() >= totalPaginas()"
+            (click)="irParaPagina(paginaAtual() + 1)"
+            aria-label="Próxima página"
+          >
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
         </div>
-      }
-    </div>
-  }
+      </div>
+    }
+  </div>
 </div>
 
 <!-- Modal Detalhes Amigáveis -->
