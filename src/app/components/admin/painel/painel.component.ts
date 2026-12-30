@@ -11,6 +11,7 @@ import { AdminService } from '@services/admin.service';
 import { AuthService } from '@services/auth.service';
 import { OpcoesService } from '@services/opcoes.service';
 import { AdevSelectComponent } from '@shared/adev-select/adev-select.component';
+import { AdevDatePickerComponent } from '@shared/adev-date-picker/adev-date-picker.component';
 import { ConfirmModalComponent } from '@shared/confirm-modal/confirm-modal.component';
 
 interface DiaCalendario {
@@ -23,7 +24,7 @@ interface DiaCalendario {
 
 @Component({
     selector: 'app-painel',
-    imports: [CommonModule, RouterLink, FormsModule, ReactiveFormsModule, ConfirmModalComponent, AdevSelectComponent],
+    imports: [CommonModule, RouterLink, FormsModule, ReactiveFormsModule, ConfirmModalComponent, AdevSelectComponent, AdevDatePickerComponent],
     templateUrl: './painel.component.html',
     styleUrl: './painel.component.scss'
 })
@@ -62,6 +63,8 @@ export class PainelComponent implements OnInit {
     if (hora < 18) return 'Boa tarde';
     return 'Boa noite';
   });
+
+  ehNoite = computed(() => this.saudacao() === 'Boa noite');
 
   dataHojeFormatada = computed(() =>
     this.hoje.toLocaleDateString('pt-BR', {

@@ -4,6 +4,7 @@ import { IrmaoIgrejaDto, MinisterioDto } from '@models/admin.models';
 import { AdminService } from '@services/admin.service';
 import { OpcoesService } from '@services/opcoes.service';
 import { AdevSelectComponent } from '@shared/adev-select/adev-select.component';
+import { AdevDatePickerComponent } from '@shared/adev-date-picker/adev-date-picker.component';
 import { AdminPageHeaderComponent } from '@shared/admin-page-header/admin-page-header.component';
 import { ConfirmModalComponent } from '@shared/confirm-modal/confirm-modal.component';
 import { formatarTelefone, paraNumeroComDdi55 } from '@shared/utils/telefone.utils';
@@ -14,6 +15,7 @@ import { formatarTelefone, paraNumeroComDdi55 } from '@shared/utils/telefone.uti
     FormsModule,
     ReactiveFormsModule,
     AdevSelectComponent,
+    AdevDatePickerComponent,
     ConfirmModalComponent,
     AdminPageHeaderComponent,
   ],
@@ -538,7 +540,6 @@ export class IrmaosAdminComponent implements OnInit {
       await Promise.all([
         document.fonts.ready,
         document.fonts.load('700 64px "Poppins"'),
-        document.fonts.load('600 48px "Poppins"'),
       ]);
       const img = await this.carregarImagem('assets/img/aniversariantes-bg.jpg');
 
@@ -611,7 +612,8 @@ export class IrmaosAdminComponent implements OnInit {
 
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
-      const hoje = new Date().toISOString().slice(0, 10);
+      const agora = new Date();
+      const hoje = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}`;
       link.href = url;
       link.download = `aniversariantes-semana-${hoje}.png`;
       link.click();

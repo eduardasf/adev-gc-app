@@ -224,27 +224,17 @@
 
           <div class="row g-3">
             <div class="col-12 col-sm-6">
-              <label for="aviso-inicia" class="admin-form-label">
+              <label class="admin-form-label">
                 Exibir a partir de <span class="text-muted fw-normal">(opcional)</span>
               </label>
-              <input
-                id="aviso-inicia"
-                type="datetime-local"
-                class="form-control admin-input"
-                formControlName="iniciaEm"
-              />
+              <app-date-picker formControlName="iniciaEm" [incluirHorario]="true" />
             </div>
 
             <div class="col-12 col-sm-6">
-              <label for="aviso-expira" class="admin-form-label">
+              <label class="admin-form-label">
                 Expirar automaticamente em <span class="text-muted fw-normal">(opcional)</span>
               </label>
-              <input
-                id="aviso-expira"
-                type="datetime-local"
-                class="form-control admin-input"
-                formControlName="expiraEm"
-              />
+              <app-date-picker formControlName="expiraEm" [incluirHorario]="true" />
             </div>
           </div>
 

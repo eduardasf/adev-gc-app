@@ -11,7 +11,7 @@
     <div class="row align-items-center g-4 position-relative" style="z-index: 2;">
       <div class="col-12 col-lg-7">
         <span class="hero-eyebrow font-poppins d-inline-flex align-items-center gap-2 mb-2">
-          <i class="fa-regular fa-sun"></i>
+          <i class="fa-regular" [class.fa-moon]="ehNoite()" [class.fa-sun]="!ehNoite()"></i>
           <span class="text-capitalize">{{ dataHojeFormatada() }}</span>
         </span>
         <h1 class="hero-greeting font-poppins mb-2">
@@ -346,8 +346,7 @@
           <div class="row g-3">
             <div class="col-12 col-sm-6">
               <label class="admin-form-label">Data</label>
-              <input type="date" class="form-control admin-input" formControlName="data"
-                [class.is-invalid]="formAnotacao.controls.data.touched && formAnotacao.controls.data.invalid" />
+              <app-date-picker formControlName="data" [permitirLimpar]="false" />
               @if (formAnotacao.controls.data.touched && formAnotacao.controls.data.invalid) {
                 <small class="text-danger">Informe a data.</small>
               }

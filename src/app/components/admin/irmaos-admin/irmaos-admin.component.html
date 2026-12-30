@@ -394,14 +394,8 @@
             </div>
 
             <div class="col-12 col-sm-6">
-              <label for="irmao-nascimento" class="admin-form-label">Data de nascimento</label>
-              <input
-                id="irmao-nascimento"
-                type="date"
-                class="form-control admin-input"
-                formControlName="dataNascimento"
-                [class.is-invalid]="form.controls.dataNascimento.touched && form.controls.dataNascimento.invalid"
-              />
+              <label class="admin-form-label">Data de nascimento</label>
+              <app-date-picker formControlName="dataNascimento" />
               @if (form.controls.dataNascimento.touched && form.controls.dataNascimento.invalid) {
                 <small class="text-danger">Informe a data de nascimento.</small>
               }

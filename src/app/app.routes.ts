@@ -90,7 +90,7 @@ export const routes: Routes = [
           import('./components/admin/avisos-admin/avisos-admin.component').then(
             (m) => m.AvisosAdminComponent
           ),
-        canActivate: [permissaoGuard('informacoes')],
+        canActivate: [permissaoGuard('avisos')],
         title: 'Avisos | Administração ADEV',
       },
       {
@@ -144,8 +144,17 @@ export const routes: Routes = [
           import('./components/admin/secretaria-ministerios/secretaria-ministerios.component').then(
             (m) => m.SecretariaMinisteriosComponent
           ),
-        canActivate: [permissaoGuard('ministerios', 'irmaos')],
+        canActivate: [permissaoGuard('secretaria-ministerios')],
         title: 'Equipes dos Ministérios | Administração ADEV',
+      },
+      {
+        path: 'escala',
+        loadComponent: () =>
+          import('./components/admin/escala-admin/escala-admin.component').then(
+            (m) => m.EscalaAdminComponent
+          ),
+        canActivate: [permissaoGuard('escala')],
+        title: 'Escala Mensal | Administração ADEV',
       },
       {
         path: 'usuarios',

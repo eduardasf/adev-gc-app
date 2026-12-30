@@ -105,9 +105,26 @@
           </div>
           @if (!editandoId()) {
             <div>
-              <label class="admin-form-label">Senha Inicial</label>
-              <input type="password" class="form-control admin-input" formControlName="senha" placeholder="Mínimo 6 caracteres"
-                [class.is-invalid]="form.controls.senha.touched && form.controls.senha.invalid" />
+              <label for="usuario-senha" class="admin-form-label">Senha Inicial</label>
+              <div class="input-group">
+                <input
+                  id="usuario-senha"
+                  [type]="mostrarSenha() ? 'text' : 'password'"
+                  class="form-control admin-input"
+                  formControlName="senha"
+                  placeholder="Mínimo 6 caracteres"
+                  [class.is-invalid]="form.controls.senha.touched && form.controls.senha.invalid"
+                />
+                <button
+                  type="button"
+                  class="input-group-text"
+                  style="cursor: pointer;"
+                  (click)="mostrarSenha.set(!mostrarSenha())"
+                  aria-label="Mostrar ou ocultar senha"
+                >
+                  <i class="fa-regular" [class.fa-eye]="!mostrarSenha()" [class.fa-eye-slash]="mostrarSenha()"></i>
+                </button>
+              </div>
               @if (form.controls.senha.touched && form.controls.senha.invalid) {
                 <small class="text-danger">Informe uma senha com no mínimo 6 caracteres.</small>
               }
@@ -119,7 +136,7 @@
           </div>
 
           @if (form.controls.perfil.value == 2) {
-            <div class="rounded-4 p-3" style="background: #fbf9f5; border: 1px solid rgba(14, 32, 50, 0.08);">
+            <div class="rounded-4 p-3 bg-light border">
               <strong class="small font-poppins d-block mb-2">Permissões do Editor:</strong>
               @for (m of opcoesService.modulosPermissao(); track m.valor) {
                 <div class="form-check mb-1">

@@ -6,6 +6,7 @@ import { AvisoDto, EventoDto, SalvarAvisoRequest } from '@models/admin.models';
 import { AdminService } from '@services/admin.service';
 import { SitePublicoService } from '@services/site-publico.service';
 import { AdminPageHeaderComponent } from '@shared/admin-page-header/admin-page-header.component';
+import { AdevDatePickerComponent } from '@shared/adev-date-picker/adev-date-picker.component';
 import { ConfirmModalComponent } from '@shared/confirm-modal/confirm-modal.component';
 
 @Component({
@@ -15,6 +16,7 @@ import { ConfirmModalComponent } from '@shared/confirm-modal/confirm-modal.compo
     ReactiveFormsModule,
     RouterLink,
     AdminPageHeaderComponent,
+    AdevDatePickerComponent,
     ConfirmModalComponent,
   ],
   templateUrl: './avisos-admin.component.html',

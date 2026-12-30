@@ -28,21 +28,15 @@
         />
       </div>
       <div class="col-12 col-sm-6 col-md-2">
-        <label for="log-data-inicio" class="admin-form-label">Data Inicial</label>
-        <input
-          id="log-data-inicio"
-          type="date"
-          class="form-control admin-input"
+        <label class="admin-form-label">Data Inicial</label>
+        <app-date-picker
           [ngModel]="filtroDataInicio()"
           (ngModelChange)="aoMudarDataInicio($event)"
         />
       </div>
       <div class="col-12 col-sm-6 col-md-2">
-        <label for="log-data-fim" class="admin-form-label">Data Final</label>
-        <input
-          id="log-data-fim"
-          type="date"
-          class="form-control admin-input"
+        <label class="admin-form-label">Data Final</label>
+        <app-date-picker
           [ngModel]="filtroDataFim()"
           (ngModelChange)="aoMudarDataFim($event)"
         />
@@ -58,6 +52,13 @@
         </button>
       </div>
     </div>
+
+    @if (erroPeriodo()) {
+      <div class="alert alert-warning d-flex align-items-center gap-2 py-2 px-3 mb-0 mt-3 small" role="alert">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>{{ erroPeriodo() }}</span>
+      </div>
+    }
   </div>
 
   @if (carregando()) {

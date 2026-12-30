@@ -1,0 +1,452 @@
+<div class="d-flex flex-column gap-4">
+  <app-admin-page-header
+    eyebrow="SECRETARIA"
+    modulo="escala"
+    titulo="Escala Mensal"
+    subtitulo="Delegue funções específicas da igreja por data para cada membro, visualize em PDF e exporte o documento do mês."
+  />
+
+  @if (feedback(); as fb) {
+    <div [class]="fb.tipo === 'sucesso' ? 'admin-alert-success' : 'admin-alert-error'">
+      <i
+        class="fa-solid"
+        [class.fa-circle-check]="fb.tipo === 'sucesso'"
+        [class.fa-circle-exclamation]="fb.tipo === 'erro'"
+      ></i>
+      <span>{{ fb.texto }}</span>
+    </div>
+  }
+
+  <!-- Seletor de Ano/Mês + Ações de PDF e Limpeza -->
+  <div class="admin-card">
+    <div class="row g-3 align-items-end">
+      <div class="col-12 col-sm-6 col-md-2">
+        <label class="admin-form-label">Ano</label>
+        <app-select
+          [opcoes]="opcoesAnos()"
+          [ngModel]="anoSelecionado()"
+          (ngModelChange)="aoMudarAno($event)"
+        />
+      </div>
+
+      <div class="col-12 col-sm-6 col-md-3">
+        <label class="admin-form-label">Mês da Escala</label>
+        <app-select
+          [opcoes]="opcoesMeses"
+          [ngModel]="mesSelecionado()"
+          (ngModelChange)="aoMudarMes($event)"
+        />
+      </div>
+
+      <div class="col-12 col-md-7 d-flex flex-wrap justify-content-md-end gap-2">
+        <button
+          type="button"
+          class="admin-btn-outline"
+          [disabled]="itensOrdenados().length === 0"
+          (click)="abrirPreviewPdf()"
+        >
+          <i class="fa-solid fa-file-pdf pdf-preview-icon"></i>
+          <span>Pré-visualizar PDF</span>
+        </button>
+
+        <button
+          type="button"
+          class="admin-btn-navy"
+          [disabled]="itensOrdenados().length === 0"
+          (click)="gerarPdf()"
+        >
+          <i class="fa-solid fa-download"></i>
+          <span>Gerar PDF</span>
+        </button>
+
+        <button
+          type="button"
+          class="admin-btn-outline text-danger"
+          [disabled]="itens().length === 0"
+          (click)="confirmarExclusaoMes()"
+          title="Apagar toda a escala deste mês"
+        >
+          <i class="fa-solid fa-trash-can"></i>
+          <span>Apagar Escala do Mês</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulário de Delegação de Função -->
+  <div class="admin-card">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h2 class="h6 fw-bold font-poppins mb-0">
+        <i class="fa-solid fa-user-plus text-warning me-2"></i>
+        {{ editandoId() ? 'Editar Delegação na Escala' : 'Delegar Função na Escala' }}
+      </h2>
+      @if (editandoId()) {
+        <button type="button" class="admin-btn-outline py-1 px-3" (click)="cancelarEdicao()">
+          Cancelar edição
+        </button>
+      }
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="salvar()" class="d-flex flex-column gap-3">
+      <div class="row g-3">
+        <div class="col-12 col-md-5 position-relative">
+          <label for="escala-membro" class="admin-form-label">Nome do Membro</label>
+          <input
+            id="escala-membro"
+            type="text"
+            class="form-control admin-input"
+            autocomplete="off"
+            [ngModel]="termoMembro()"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="aoDigitarMembro($event)"
+            (focus)="autocompleteMembroAberto.set(true)"
+            (blur)="fecharAutocompleteComAtraso()"
+            placeholder="Digite para buscar o membro..."
+          />
+
+          @if (autocompleteMembroAberto()) {
+            <div
+              class="select-dropdown position-absolute start-0 end-0 mt-1 rounded-3 border overflow-auto"
+              style="z-index: 1050; max-height: 220px;"
+            >
+              @for (membro of membrosFiltradosAutocomplete(); track membro.id) {
+                <button
+                  type="button"
+                  class="select-option w-100 text-start border-0 bg-transparent px-3 py-2"
+                  (mousedown)="selecionarMembroAutocomplete(membro)"
+                >
+                  {{ membro.nome }}
+                </button>
+              } @empty {
+                <div class="px-3 py-2 text-muted small">Nenhum membro encontrado.</div>
+              }
+            </div>
+          }
+
+          @if (form.controls.irmaoIgrejaId.touched && form.controls.irmaoIgrejaId.invalid) {
+            <small class="text-danger">Selecione um membro da lista.</small>
+          }
+        </div>
+
+        <div class="col-12 col-md-4">
+          <label for="escala-funcao" class="admin-form-label">Função</label>
+          <input
+            id="escala-funcao"
+            type="text"
+            class="form-control admin-input"
+            formControlName="funcao"
+            list="funcoes-igreja-lista"
+            placeholder="Ex: Portaria, Louvor, Som..."
+          />
+          <datalist id="funcoes-igreja-lista">
+            @for (fn of funcoesSugeridas; track fn) {
+              <option [value]="fn"></option>
+            }
+          </datalist>
+          @if (form.controls.funcao.touched && form.controls.funcao.invalid) {
+            <small class="text-danger">Informe a função que o membro irá exercer.</small>
+          }
+        </div>
+
+        <div class="col-12 col-md-3">
+          <label class="admin-form-label">Data</label>
+          <app-date-picker
+            formControlName="data"
+            [min]="dataMinimaMes()"
+            [max]="dataMaximaMes()"
+            [permitirLimpar]="false"
+          />
+          @if (form.controls.data.touched && form.controls.data.invalid) {
+            <small class="text-danger">Informe a data.</small>
+          }
+        </div>
+
+        <div class="col-12">
+          <label for="escala-obs" class="admin-form-label">Observação (opcional)</label>
+          <input
+            id="escala-obs"
+            type="text"
+            class="form-control admin-input"
+            formControlName="observacao"
+            placeholder="Ex: Culto da noite às 19h, chegar 20 min antes..."
+          />
+        </div>
+      </div>
+
+      <!-- Sugestões rápidas de função -->
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <small class="text-muted fw-semibold me-1">Sugestões rápidas:</small>
+        @for (fn of funcoesSugeridas; track fn) {
+          <button
+            type="button"
+            class="admin-btn-outline py-1 px-3"
+            style="font-size: 0.78rem;"
+            (click)="selecionarFuncaoSugerida(fn)"
+          >
+            {{ fn }}
+          </button>
+        }
+      </div>
+
+      <div class="d-flex justify-content-end">
+        <button type="submit" class="admin-btn-navy" [disabled]="salvando()">
+          @if (salvando()) {
+            <span class="spinner-border spinner-border-sm"></span>
+            <span>Salvando...</span>
+          } @else {
+            <i class="fa-solid" [class.fa-check]="editandoId()" [class.fa-plus]="!editandoId()"></i>
+            <span>{{ editandoId() ? 'Salvar Alteração' : 'Adicionar à Escala' }}</span>
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Filtros e Lista da Escala do Mês -->
+  <div class="admin-card d-flex flex-column gap-3">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div>
+        <h2 class="h6 fw-bold font-poppins mb-0">
+          Escala de {{ tituloMesAno() }}
+        </h2>
+        <small class="text-muted">
+          {{ itensFiltrados().length }}
+          {{ itensFiltrados().length === 1 ? 'registro exibido' : 'registros exibidos' }}
+          &bull;
+          {{ totalMembrosEscalados() }}
+          {{ totalMembrosEscalados() === 1 ? 'membro escalado no mês' : 'membros escalados no mês' }}
+        </small>
+      </div>
+
+      <div class="row g-2 w-100 align-items-center" style="max-width: 660px;">
+        <div class="col-12 col-sm-5">
+          <app-select
+            [opcoes]="opcoesMembrosFiltro()"
+            [ngModel]="filtroMembroId()"
+            (ngModelChange)="atualizarFiltroMembro($event)"
+            placeholder="Filtrar por membro"
+          />
+        </div>
+        <div class="col-12 col-sm-4">
+          <input
+            type="text"
+            class="form-control admin-input"
+            [ngModel]="filtroFuncao()"
+            (ngModelChange)="atualizarFiltroFuncao($event)"
+            placeholder="Filtrar por função..."
+          />
+        </div>
+        <div class="col-12 col-sm-3">
+          <button
+            type="button"
+            class="admin-btn-outline w-100"
+            [disabled]="!temFiltroAtivo()"
+            (click)="limparFiltros()"
+          >
+            <i class="fa-solid fa-xmark"></i>
+            <span>Limpar</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    @if (carregando()) {
+      <div class="text-center py-5 text-muted">
+        <div class="spinner-border text-warning mb-2" role="status"></div>
+        <p class="mb-0 small">Carregando escala...</p>
+      </div>
+    } @else if (itensOrdenados().length === 0) {
+      <div class="text-center py-5 text-muted">
+        @if (temFiltroAtivo() && itens().length > 0) {
+          Nenhum registro encontrado para os filtros selecionados.
+        } @else {
+          Nenhuma função delegada para {{ tituloMesAno() }} até o momento.
+        }
+      </div>
+    } @else {
+      <div class="table-responsive rounded-top-4">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr class="text-uppercase font-poppins" style="font-size: 0.74rem; letter-spacing: 0.05em; color: #0e2032;">
+              <th class="py-3 align-middle text-nowrap fw-bold" style="color: #0e2032;">
+                <button
+                  type="button"
+                  class="btn btn-link p-0 border-0 text-decoration-none text-uppercase fw-bold text-nowrap d-inline-flex align-items-center gap-2"
+                  style="font-size: 0.74rem; letter-spacing: 0.05em; color: #0e2032;"
+                  (click)="alternarOrdenacao('data')"
+                >
+                  <span>Data</span>
+                  <i [class]="iconeOrdenacao('data')"></i>
+                </button>
+              </th>
+              <th class="py-3 align-middle text-nowrap fw-bold" style="color: #0e2032;">
+                <button
+                  type="button"
+                  class="btn btn-link p-0 border-0 text-decoration-none text-uppercase fw-bold text-nowrap d-inline-flex align-items-center gap-2"
+                  style="font-size: 0.74rem; letter-spacing: 0.05em; color: #0e2032;"
+                  (click)="alternarOrdenacao('funcao')"
+                >
+                  <span>Função</span>
+                  <i [class]="iconeOrdenacao('funcao')"></i>
+                </button>
+              </th>
+              <th class="py-3 align-middle text-nowrap fw-bold" style="color: #0e2032;">
+                <button
+                  type="button"
+                  class="btn btn-link p-0 border-0 text-decoration-none text-uppercase fw-bold text-nowrap d-inline-flex align-items-center gap-2"
+                  style="font-size: 0.74rem; letter-spacing: 0.05em; color: #0e2032;"
+                  (click)="alternarOrdenacao('membroNome')"
+                >
+                  <span>Membro</span>
+                  <i [class]="iconeOrdenacao('membroNome')"></i>
+                </button>
+              </th>
+              <th class="py-3 align-middle text-nowrap fw-bold" style="color: #0e2032;">Observação</th>
+              <th class="py-3 align-middle text-end text-nowrap fw-bold" style="color: #0e2032;">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of itensPaginados(); track item.id) {
+              <tr>
+                <td class="text-nowrap">
+                  <span class="fw-semibold">{{ formatarDataBr(item.data) }}</span>
+                  <small class="text-muted ms-1">({{ obterDiaSemana(item.data) }})</small>
+                </td>
+                <td>
+                  <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-2">
+                    {{ item.funcao }}
+                  </span>
+                </td>
+                <td class="fw-semibold">{{ item.membroNome }}</td>
+                <td class="text-muted small">{{ item.observacao || '—' }}</td>
+                <td class="text-end text-nowrap">
+                  <button
+                    type="button"
+                    class="admin-btn-outline py-1 px-2 me-1"
+                    (click)="editar(item)"
+                    title="Editar"
+                  >
+                    <i class="fa-solid fa-pen"></i>
+                  </button>
+                  <button
+                    type="button"
+                    class="admin-btn-outline py-1 px-2 text-danger"
+                    (click)="confirmarExclusao(item)"
+                    title="Excluir"
+                  >
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-3 border-top">
+        <div class="d-flex align-items-center gap-2">
+          <small class="text-muted">Itens por página:</small>
+          <div style="width: 96px;">
+            <app-select
+              [opcoes]="opcoesService.tamanhosPagina()"
+              [ngModel]="itensPorPagina()"
+              [abrirParaCima]="true"
+              (ngModelChange)="atualizarTamanhoPagina($event)"
+            />
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-1">
+          <button
+            type="button"
+            class="admin-btn-outline py-1 px-3"
+            [disabled]="paginaAtual() <= 1"
+            (click)="irParaPagina(paginaAtual() - 1)"
+            aria-label="Página anterior"
+          >
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+
+          @for (pag of paginasVisiveis(); track pag) {
+            <button
+              type="button"
+              [class]="pag === paginaAtual() ? 'admin-btn-navy py-1 px-3' : 'admin-btn-outline py-1 px-3'"
+              (click)="irParaPagina(pag)"
+            >
+              {{ pag }}
+            </button>
+          }
+
+          <button
+            type="button"
+            class="admin-btn-outline py-1 px-3"
+            [disabled]="paginaAtual() >= totalPaginas()"
+            (click)="irParaPagina(paginaAtual() + 1)"
+            aria-label="Próxima página"
+          >
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Modal de Pré-visualização em PDF -->
+@if (previewPdfAberto()) {
+  <div class="admin-modal-backdrop" (click)="fecharPreviewPdf()">
+    <div class="admin-modal" style="max-width: 1040px;" (click)="$event.stopPropagation()">
+      <div class="admin-modal-header">
+        <div>
+          <span class="admin-page-eyebrow">PRÉ-VISUALIZAÇÃO DO DOCUMENTO</span>
+          <h2 class="h5 fw-bold mb-0 font-poppins mt-1">Escala Mensal — {{ tituloMesAno() }}</h2>
+        </div>
+        <button
+          type="button"
+          class="btn-close"
+          (click)="fecharPreviewPdf()"
+          aria-label="Fechar"
+        ></button>
+      </div>
+
+      <div class="admin-modal-body">
+        @if (previewPdfUrl(); as pdfUrl) {
+          <iframe
+            [src]="pdfUrl"
+            title="Pré-visualização da escala em PDF"
+            class="w-100 rounded-3 border"
+            style="height: min(72vh, 680px); min-height: 360px;"
+          ></iframe>
+        }
+      </div>
+
+      <div class="d-flex flex-wrap justify-content-end gap-2 px-3 px-sm-4 py-3 border-top">
+        <button type="button" class="admin-btn-outline" (click)="fecharPreviewPdf()">
+          Fechar
+        </button>
+        <button type="button" class="admin-btn-navy" (click)="gerarPdf()">
+          <i class="fa-solid fa-download"></i>
+          <span>Gerar PDF</span>
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<app-confirm-modal
+  [aberto]="itemParaExcluir() !== null"
+  titulo="Remover da escala"
+  [mensagem]="'Deseja remover ' + (itemParaExcluir()?.membroNome || '') + ' da função ' + (itemParaExcluir()?.funcao || '') + ' em ' + (itemParaExcluir() ? formatarDataBr(itemParaExcluir()!.data) : '') + '?'"
+  textoConfirmar="Remover"
+  (confirmar)="excluirConfirmado()"
+  (cancelar)="itemParaExcluir.set(null)"
+/>
+
+<app-confirm-modal
+  [aberto]="confirmarExclusaoMesAberto()"
+  titulo="Apagar escala do mês"
+  [mensagem]="itens().length === 1 ? 'Deseja apagar o registro da escala de ' + tituloMesAno() + '?' : 'Deseja apagar todos os ' + itens().length + ' registros da escala de ' + tituloMesAno() + '?'"
+  textoConfirmar="Apagar escala"
+  (confirmar)="excluirMesConfirmado()"
+  (cancelar)="confirmarExclusaoMesAberto.set(false)"
+/>

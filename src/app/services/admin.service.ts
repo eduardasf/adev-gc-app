@@ -7,16 +7,19 @@ import {
   AtualizarUsuarioRequest,
   AvisoDto,
   CriarUsuarioRequest,
+  EscalaItemDto,
   EventoDto,
   InformacaoIgrejaDto,
   IrmaoIgrejaDto,
   LogAuditoriaDto,
   MembroEquipeDto,
+  MembroEscalaResumoDto,
   MinisterioDto,
   MinisterioSecretariaDto,
   RedeSocialDto,
   SalvarAnotacaoCalendarioRequest,
   SalvarAvisoRequest,
+  SalvarEscalaItemRequest,
   SalvarEventoRequest,
   SalvarIrmaoIgrejaRequest,
   SalvarMembroEquipeRequest,
@@ -215,5 +218,30 @@ export class AdminService {
     params.set('limite', String(limite));
     params.set('pular', String(pular));
     return this.http.get<LogAuditoriaDto[]>(`${this.api}/logsauditoria?${params.toString()}`);
+  }
+
+  // Escala Mensal
+  listarEscala(ano: number, mes: number): Observable<EscalaItemDto[]> {
+    return this.http.get<EscalaItemDto[]>(`${this.api}/escala?ano=${ano}&mes=${mes}`);
+  }
+
+  listarMembrosEscala(): Observable<MembroEscalaResumoDto[]> {
+    return this.http.get<MembroEscalaResumoDto[]>(`${this.api}/escala/membros`);
+  }
+
+  criarItemEscala(req: SalvarEscalaItemRequest): Observable<EscalaItemDto> {
+    return this.http.post<EscalaItemDto>(`${this.api}/escala`, req);
+  }
+
+  atualizarItemEscala(id: string, req: SalvarEscalaItemRequest): Observable<EscalaItemDto> {
+    return this.http.put<EscalaItemDto>(`${this.api}/escala/${id}`, req);
+  }
+
+  removerItemEscala(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.api}/escala/${id}`);
+  }
+
+  removerEscalaMes(ano: number, mes: number): Observable<{ removidos: number }> {
+    return this.http.delete<{ removidos: number }>(`${this.api}/escala/mes?ano=${ano}&mes=${mes}`);
   }
 }

@@ -300,12 +300,39 @@ export interface SalvarMembrosMinisterioRequest {
   gestorIds: string[];
 }
 
+export interface EscalaItemDto {
+  id: string;
+  ano: number;
+  mes: number;
+  data: string;
+  irmaoIgrejaId: string;
+  membroNome: string;
+  funcao: string;
+  observacao?: string | null;
+}
+
+export interface MembroEscalaResumoDto {
+  id: string;
+  nome: string;
+}
+
+export interface SalvarEscalaItemRequest {
+  irmaoIgrejaId: string;
+  funcao: string;
+  data: string;
+  observacao?: string | null;
+}
+
 export const MODULOS_PERMISSAO = [
   { chave: 'eventos', label: 'Eventos e Horários' },
+  { chave: 'avisos', label: 'Avisos' },
   { chave: 'informacoes', label: 'Sobre e Contatos' },
   { chave: 'redes-sociais', label: 'Redes Sociais' },
   { chave: 'ministerios', label: 'Ministérios' },
   { chave: 'pessoas', label: 'Equipe' },
   { chave: 'irmaos', label: 'Membros' },
+  { chave: 'secretaria-ministerios', label: 'Equipes dos Ministérios' },
+  { chave: 'escala', label: 'Escala Mensal' },
   { chave: 'pix', label: 'Dados do Pix e Conta' },
+  { chave: 'logs', label: 'Histórico de Ações' },
 ] as const;

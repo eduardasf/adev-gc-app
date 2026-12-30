@@ -13,6 +13,7 @@ import { LogAuditoriaDto } from '@models/admin.models';
 import { AdminService } from '@services/admin.service';
 import { OpcoesService } from '@services/opcoes.service';
 import { AdevSelectComponent } from '@shared/adev-select/adev-select.component';
+import { AdevDatePickerComponent } from '@shared/adev-date-picker/adev-date-picker.component';
 import { AdminPageHeaderComponent } from '@shared/admin-page-header/admin-page-header.component';
 
 export interface CampoAlterado {
@@ -81,7 +82,7 @@ const ROTULOS_CAMPOS: Record<string, string> = {
 
 @Component({
   selector: 'app-logs-admin',
-  imports: [DatePipe, FormsModule, AdevSelectComponent, AdminPageHeaderComponent],
+  imports: [DatePipe, FormsModule, AdevSelectComponent, AdevDatePickerComponent, AdminPageHeaderComponent],
   templateUrl: './logs-admin.component.html',
   host: {
     '(window:scroll)': 'verificarFimDaPagina()',
@@ -103,6 +104,7 @@ export class LogsAdminComponent implements OnInit {
   filtroAcao = signal('');
   filtroDataInicio = signal('');
   filtroDataFim = signal('');
+  erroPeriodo = signal('');
   logSelecionado = signal<LogAuditoriaDto | null>(null);
 
   camposDetalhes = computed<CampoAlterado[]>(() => {
@@ -152,6 +154,14 @@ export class LogsAdminComponent implements OnInit {
   }
 
   carregar(): void {
+    const inicio = this.filtroDataInicio();
+    const fim = this.filtroDataFim();
+    if (inicio && fim && fim < inicio) {
+      this.erroPeriodo.set('A data final não pode ser menor que a data inicial. Ajuste o período para filtrar.');
+      return;
+    }
+    this.erroPeriodo.set('');
+
     this.carregando.set(true);
     this.temMais.set(true);
     this.logs.set([]);
@@ -250,6 +260,7 @@ export class LogsAdminComponent implements OnInit {
     this.filtroAcao.set('');
     this.filtroDataInicio.set('');
     this.filtroDataFim.set('');
+    this.erroPeriodo.set('');
     this.carregar();
   }
 
@@ -262,7 +273,7 @@ export class LogsAdminComponent implements OnInit {
   }
 
   private obterFimUtcIso(): string {
-    const val = this.filtroDataFim() || this.filtroDataInicio();
+    const val = this.filtroDataFim();
     if (!val) return '';
     const [ano, mes, dia] = val.split('-').map(Number);
     if (!ano || !mes || !dia) return '';

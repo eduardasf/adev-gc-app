@@ -24,6 +24,7 @@ export class UsuariosAdminComponent implements OnInit {
   editandoId = signal<string | null>(null);
   private emailEmEdicao = signal<string | null>(null);
   salvando = signal(false);
+  mostrarSenha = signal(false);
   feedback = signal<{ tipo: 'sucesso' | 'erro'; texto: string } | null>(null);
   erroModal = signal<string | null>(null);
   permissoesSelecionadas = signal<string[]>(['eventos', 'informacoes', 'ministerios', 'redes-sociais']);
@@ -54,6 +55,7 @@ export class UsuariosAdminComponent implements OnInit {
   abrirModalNovo(): void {
     this.editandoId.set(null);
     this.erroModal.set(null);
+    this.mostrarSenha.set(false);
     this.form.reset({
       nome: '',
       email: '',
@@ -82,6 +84,7 @@ export class UsuariosAdminComponent implements OnInit {
     this.modalAberto.set(false);
     this.editandoId.set(null);
     this.erroModal.set(null);
+    this.mostrarSenha.set(false);
   }
 
   salvar(): void {

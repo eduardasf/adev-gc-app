@@ -5,12 +5,13 @@ import { EventoDto, OpcaoSelect, SalvarEventoRequest, TipoEvento } from '@models
 import { AdminService } from '@services/admin.service';
 import { OpcoesService } from '@services/opcoes.service';
 import { AdevSelectComponent } from '@shared/adev-select/adev-select.component';
+import { AdevDatePickerComponent } from '@shared/adev-date-picker/adev-date-picker.component';
 import { ConfirmModalComponent } from '@shared/confirm-modal/confirm-modal.component';
 import { AdminPageHeaderComponent } from '@shared/admin-page-header/admin-page-header.component';
 
 @Component({
   selector: 'app-eventos-admin',
-  imports: [CommonModule, ReactiveFormsModule, ConfirmModalComponent, AdevSelectComponent, AdminPageHeaderComponent],
+  imports: [CommonModule, ReactiveFormsModule, ConfirmModalComponent, AdevSelectComponent, AdevDatePickerComponent, AdminPageHeaderComponent],
   templateUrl: './eventos-admin.component.html'
 })
 export class EventosAdminComponent implements OnInit {
