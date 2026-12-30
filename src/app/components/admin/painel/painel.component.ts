@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
   AnotacaoCalendarioDto,
@@ -23,7 +23,7 @@ interface DiaCalendario {
 
 @Component({
     selector: 'app-painel',
-    imports: [CommonModule, RouterLink, ReactiveFormsModule, ConfirmModalComponent, AdevSelectComponent],
+    imports: [CommonModule, RouterLink, FormsModule, ReactiveFormsModule, ConfirmModalComponent, AdevSelectComponent],
     templateUrl: './painel.component.html',
     styleUrl: './painel.component.scss'
 })
@@ -70,6 +70,19 @@ export class PainelComponent implements OnInit {
       month: 'long',
     })
   );
+
+  opcoesMeses = computed(() =>
+    this.opcoesService.mesesAno().filter((m) => Number(m.valor) >= 1)
+  );
+
+  opcoesAnos = computed(() => {
+    const anoBase = this.hoje.getFullYear();
+    const anos: { valor: number; label: string }[] = [];
+    for (let ano = anoBase - 5; ano <= anoBase + 5; ano++) {
+      anos.push({ valor: ano, label: String(ano) });
+    }
+    return anos;
+  });
 
   nomeMesAtual = computed(() => {
     const data = new Date(this.anoAtual(), this.mesAtual() - 1, 1);
@@ -158,6 +171,27 @@ export class PainelComponent implements OnInit {
 
     this.mesAtual.set(novoMes);
     this.anoAtual.set(novoAno);
+    this.diaSelecionadoIso.set(this.dataPadraoDoMes(novoAno, novoMes));
+    this.carregarAnotacoes();
+  }
+
+  selecionarMes(mes: number | string | null): void {
+    const novoMes = Number(mes);
+    if (!novoMes || novoMes < 1 || novoMes > 12 || novoMes === this.mesAtual()) {
+      return;
+    }
+    this.mesAtual.set(novoMes);
+    this.diaSelecionadoIso.set(this.dataPadraoDoMes(this.anoAtual(), novoMes));
+    this.carregarAnotacoes();
+  }
+
+  selecionarAno(ano: number | string | null): void {
+    const novoAno = Number(ano);
+    if (!novoAno || novoAno === this.anoAtual()) {
+      return;
+    }
+    this.anoAtual.set(novoAno);
+    this.diaSelecionadoIso.set(this.dataPadraoDoMes(novoAno, this.mesAtual()));
     this.carregarAnotacoes();
   }
 
@@ -166,7 +200,13 @@ export class PainelComponent implements OnInit {
   }
 
   abrirModalNovaAnotacao(dataIso?: string): void {
-    const dataAlvo = dataIso ?? this.diaSelecionadoIso();
+    const prefixoMes = `${this.anoAtual()}-${String(this.mesAtual()).padStart(2, '0')}`;
+    const selecionadoAtual = this.diaSelecionadoIso();
+    const dataAlvo =
+      dataIso ??
+      (selecionadoAtual.startsWith(prefixoMes)
+        ? selecionadoAtual
+        : this.dataPadraoDoMes(this.anoAtual(), this.mesAtual()));
     this.diaSelecionadoIso.set(dataAlvo);
     this.editandoId.set(null);
     this.formAnotacao.reset({
@@ -176,6 +216,14 @@ export class PainelComponent implements OnInit {
       cor: '#f9a728',
     });
     this.modalAberto.set(true);
+  }
+
+  private dataPadraoDoMes(ano: number, mes: number): string {
+    const ehMesAtual = ano === this.hoje.getFullYear() && mes === this.hoje.getMonth() + 1;
+    if (ehMesAtual) {
+      return this.formatarIso(this.hoje);
+    }
+    return `${ano}-${String(mes).padStart(2, '0')}-01`;
   }
 
   abrirModalEditarAnotacao(anotacao: AnotacaoCalendarioDto): void {

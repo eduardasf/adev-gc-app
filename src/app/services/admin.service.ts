@@ -183,11 +183,17 @@ export class AdminService {
   }
 
   // Logs de Auditoria (Apenas Administrador)
-  listarLogsAuditoria(entidade = '', acao = '', limite = 100): Observable<LogAuditoriaDto[]> {
+  listarLogsAuditoria(
+    entidade = '',
+    acao = '',
+    limite = 100,
+    pular = 0
+  ): Observable<LogAuditoriaDto[]> {
     const params = new URLSearchParams();
     if (entidade) params.set('entidade', entidade);
     if (acao) params.set('acao', acao);
     params.set('limite', String(limite));
+    params.set('pular', String(pular));
     return this.http.get<LogAuditoriaDto[]>(`${this.api}/logsauditoria?${params.toString()}`);
   }
 }

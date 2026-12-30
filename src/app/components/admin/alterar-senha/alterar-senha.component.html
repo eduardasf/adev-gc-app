@@ -31,15 +31,27 @@
       <form [formGroup]="form" (ngSubmit)="salvar()" class="d-flex flex-column gap-3">
         <div>
           <label class="admin-form-label">Senha Atual</label>
-          <input type="password" class="form-control admin-input" formControlName="senhaAtual" />
+          <input type="password" class="form-control admin-input" formControlName="senhaAtual"
+            [class.is-invalid]="form.controls.senhaAtual.touched && form.controls.senhaAtual.invalid" />
+          @if (form.controls.senhaAtual.touched && form.controls.senhaAtual.invalid) {
+            <small class="text-danger">Informe sua senha atual.</small>
+          }
         </div>
         <div>
           <label class="admin-form-label">Nova Senha (mínimo 6 caracteres)</label>
-          <input type="password" class="form-control admin-input" formControlName="novaSenha" />
+          <input type="password" class="form-control admin-input" formControlName="novaSenha"
+            [class.is-invalid]="form.controls.novaSenha.touched && form.controls.novaSenha.invalid" />
+          @if (form.controls.novaSenha.touched && form.controls.novaSenha.invalid) {
+            <small class="text-danger">Informe a nova senha com no mínimo 6 caracteres.</small>
+          }
         </div>
         <div>
           <label class="admin-form-label">Confirmar Nova Senha</label>
-          <input type="password" class="form-control admin-input" formControlName="confirmacaoNovaSenha" />
+          <input type="password" class="form-control admin-input" formControlName="confirmacaoNovaSenha"
+            [class.is-invalid]="form.controls.confirmacaoNovaSenha.touched && form.controls.confirmacaoNovaSenha.invalid" />
+          @if (form.controls.confirmacaoNovaSenha.touched && form.controls.confirmacaoNovaSenha.invalid) {
+            <small class="text-danger">Confirme a nova senha.</small>
+          }
         </div>
 
         <div class="pt-2">

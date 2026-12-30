@@ -31,6 +31,7 @@ export class IrmaosAdminComponent implements OnInit {
 
   termoBusca = signal('');
   mesFiltro = signal<number>(0);
+  ministerioFiltro = signal<string>('');
   statusFiltro = signal<'todos' | 'ativos' | 'inativos'>('todos');
 
   itensPorPagina = signal(10);
@@ -46,9 +47,19 @@ export class IrmaosAdminComponent implements OnInit {
 
   readonly mesAtual = new Date().getMonth() + 1;
 
+  opcoesMinisteriosFiltro = computed(() => [
+    { valor: '', label: 'Todos os ministérios' },
+    { valor: 'sem-ministerio', label: 'Sem ministério' },
+    ...this.ministeriosDisponiveis()
+      .slice()
+      .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+      .map((m) => ({ valor: m.id, label: m.nome })),
+  ]);
+
   irmaosFiltrados = computed(() => {
     const termo = this.termoBusca().trim().toLowerCase();
     const mes = Number(this.mesFiltro()) || 0;
+    const ministerioId = this.ministerioFiltro();
     const status = this.statusFiltro();
 
     return this.irmaos().filter((item) => {
@@ -59,6 +70,17 @@ export class IrmaosAdminComponent implements OnInit {
         return false;
       }
       if (mes > 0 && this.extrairMes(item.dataNascimento) !== mes) {
+        return false;
+      }
+      const ministeriosItem = item.ministerios ?? [];
+      if (ministerioId === 'sem-ministerio' && ministeriosItem.length > 0) {
+        return false;
+      }
+      if (
+        ministerioId &&
+        ministerioId !== 'sem-ministerio' &&
+        !ministeriosItem.some((m) => m.ministerioId === ministerioId)
+      ) {
         return false;
       }
       if (!termo) {
@@ -136,6 +158,7 @@ export class IrmaosAdminComponent implements OnInit {
     () =>
       this.termoBusca().trim().length > 0 ||
       this.mesFiltro() > 0 ||
+      this.ministerioFiltro() !== '' ||
       this.statusFiltro() !== 'todos'
   );
 
@@ -178,6 +201,11 @@ export class IrmaosAdminComponent implements OnInit {
     this.paginaAtual.set(1);
   }
 
+  atualizarMinisterioFiltro(ministerioId: string | null): void {
+    this.ministerioFiltro.set(ministerioId ?? '');
+    this.paginaAtual.set(1);
+  }
+
   atualizarStatusFiltro(status: 'todos' | 'ativos' | 'inativos'): void {
     this.statusFiltro.set(status);
     this.paginaAtual.set(1);
@@ -191,6 +219,7 @@ export class IrmaosAdminComponent implements OnInit {
   limparFiltros(): void {
     this.termoBusca.set('');
     this.mesFiltro.set(0);
+    this.ministerioFiltro.set('');
     this.statusFiltro.set('todos');
     this.paginaAtual.set(1);
   }
@@ -366,6 +395,91 @@ export class IrmaosAdminComponent implements OnInit {
   linkWhatsapp(telefone: string): string {
     const numero = paraNumeroComDdi55(telefone);
     return numero ? `https://wa.me/${numero}` : '';
+  }
+
+  exportarExcel(): void {
+    const dados = this.irmaosOrdenados();
+    if (dados.length === 0 || typeof document === 'undefined') {
+      return;
+    }
+
+    const escaparXml = (valor: string): string =>
+      valor
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+
+    const celula = (valor: string, estilo = 'Body'): string =>
+      `<Cell ss:StyleID="${estilo}"><Data ss:Type="String">${escaparXml(valor)}</Data></Cell>`;
+
+    const cabecalho = [
+      'Nome',
+      'Telefone / WhatsApp',
+      'Data de Nascimento',
+      'Status',
+      'Ministérios',
+    ]
+      .map((col) => celula(col, 'Header'))
+      .join('');
+
+    const linhas = dados
+      .map((membro) => {
+        const telefone = membro.telefone ? `+55 ${membro.telefone}` : 'Não informado';
+        const nascimento = this.formatarDataNascimento(membro.dataNascimento);
+        const status = membro.ativo ? 'Ativo' : 'Inativo';
+        const ministerios = membro.ministerios?.length
+          ? membro.ministerios
+              .map((min) => (min.ehLider ? `${min.ministerioNome} (Gestor)` : min.ministerioNome))
+              .join(', ')
+          : '—';
+
+        return `<Row>${[
+          celula(membro.nome),
+          celula(telefone),
+          celula(nascimento),
+          celula(status),
+          celula(ministerios),
+        ].join('')}</Row>`;
+      })
+      .join('');
+
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Styles>
+  <Style ss:ID="Header">
+   <Font ss:Bold="1" ss:Color="#FFFFFF" ss:Size="11"/>
+   <Interior ss:Color="#1E3A5F" ss:Pattern="Solid"/>
+   <Alignment ss:Vertical="Center"/>
+  </Style>
+  <Style ss:ID="Body">
+   <Alignment ss:Vertical="Center"/>
+  </Style>
+ </Styles>
+ <Worksheet ss:Name="Membros">
+  <Table>
+   <Column ss:Width="200"/>
+   <Column ss:Width="140"/>
+   <Column ss:Width="120"/>
+   <Column ss:Width="80"/>
+   <Column ss:Width="240"/>
+   <Row ss:Height="24">${cabecalho}</Row>
+   ${linhas}
+  </Table>
+ </Worksheet>
+</Workbook>`;
+
+    const blob = new Blob([xml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const hoje = new Date().toISOString().slice(0, 10);
+    link.href = url;
+    link.download = `membros-adev-${hoje}.xls`;
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
   private extrairMes(iso: string): number {

@@ -133,15 +133,24 @@
             <h2 class="h5 fw-bold mb-0 font-poppins mt-1">Calendário Administrativo</h2>
           </div>
 
-          <div class="d-flex align-items-center gap-2">
-            <button type="button" class="cal-nav-btn" (click)="mudarMes(-1)" aria-label="Mês anterior">
-              <i class="fa-solid fa-chevron-left"></i>
-            </button>
-            <span class="cal-month-label font-poppins text-capitalize">{{ nomeMesAtual() }}</span>
-            <button type="button" class="cal-nav-btn" (click)="mudarMes(1)" aria-label="Próximo mês">
-              <i class="fa-solid fa-chevron-right"></i>
-            </button>
-            <button type="button" class="admin-btn-navy ms-2" (click)="abrirModalNovaAnotacao()">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <div style="min-width: 145px;">
+              <app-select
+                [ngModel]="mesAtual()"
+                (ngModelChange)="selecionarMes($event)"
+                [opcoes]="opcoesMeses()"
+                placeholder="Mês"
+              />
+            </div>
+            <div style="min-width: 105px;">
+              <app-select
+                [ngModel]="anoAtual()"
+                (ngModelChange)="selecionarAno($event)"
+                [opcoes]="opcoesAnos()"
+                placeholder="Ano"
+              />
+            </div>
+            <button type="button" class="admin-btn-navy" (click)="abrirModalNovaAnotacao()">
               <i class="fa-solid fa-plus"></i>
               <span class="d-none d-sm-inline">Nova Anotação</span>
             </button>
@@ -317,13 +326,21 @@
         <form [formGroup]="formAnotacao" (ngSubmit)="salvarAnotacao()" class="d-flex flex-column gap-3">
           <div>
             <label class="admin-form-label">Título</label>
-            <input type="text" class="form-control admin-input" formControlName="titulo" placeholder="Ex: Reunião de obreiros" />
+            <input type="text" class="form-control admin-input" formControlName="titulo" placeholder="Ex: Reunião de obreiros"
+              maxlength="150" [class.is-invalid]="formAnotacao.controls.titulo.touched && formAnotacao.controls.titulo.invalid" />
+            @if (formAnotacao.controls.titulo.touched && formAnotacao.controls.titulo.invalid) {
+              <small class="text-danger">Informe o título da anotação.</small>
+            }
           </div>
 
           <div class="row g-3">
             <div class="col-12 col-sm-6">
               <label class="admin-form-label">Data</label>
-              <input type="date" class="form-control admin-input" formControlName="data" />
+              <input type="date" class="form-control admin-input" formControlName="data"
+                [class.is-invalid]="formAnotacao.controls.data.touched && formAnotacao.controls.data.invalid" />
+              @if (formAnotacao.controls.data.touched && formAnotacao.controls.data.invalid) {
+                <small class="text-danger">Informe a data.</small>
+              }
             </div>
             <div class="col-12 col-sm-6">
               <label class="admin-form-label">Cor de Identificação</label>

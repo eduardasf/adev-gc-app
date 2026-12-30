@@ -21,7 +21,7 @@
 
   <!-- Filtros -->
   <div class="admin-card d-flex flex-column gap-3">
-    <div class="row g-3 align-items-end">
+    <div class="row g-3">
       <div class="col-12 col-md-5">
         <label for="busca-irmao" class="admin-form-label">Buscar membro</label>
         <input
@@ -43,27 +43,18 @@
         />
       </div>
 
-      <div class="col-12 col-sm-6 col-md-4 d-flex flex-wrap align-items-center justify-content-md-end gap-2">
-        <button
-          type="button"
-          [class]="mesFiltro() === mesAtual ? 'admin-btn-navy' : 'admin-btn-outline'"
-          (click)="alternarAniversariantesMes()"
-        >
-          <i class="fa-solid fa-cake-candles"></i>
-          <span>Aniversariantes ({{ totalAniversariantesMes() }})</span>
-        </button>
-
-        @if (temFiltroAtivo()) {
-          <button type="button" class="admin-btn-outline" (click)="limparFiltros()">
-            <i class="fa-solid fa-xmark"></i>
-            <span>Limpar</span>
-          </button>
-        }
+      <div class="col-12 col-sm-6 col-md-4">
+        <label class="admin-form-label">Ministério</label>
+        <app-select
+          [opcoes]="opcoesMinisteriosFiltro()"
+          [ngModel]="ministerioFiltro()"
+          (ngModelChange)="atualizarMinisterioFiltro($event)"
+        />
       </div>
     </div>
 
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-      <div class="d-flex flex-wrap gap-2">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-3 border-top">
+      <div class="d-flex flex-wrap align-items-center gap-2">
         <button
           type="button"
           [class]="statusFiltro() === 'todos' ? 'admin-btn-navy py-1 px-3' : 'admin-btn-outline py-1 px-3'"
@@ -85,16 +76,48 @@
         >
           Inativos
         </button>
+
+        <span class="vr d-none d-sm-inline-block mx-1 text-muted"></span>
+
+        <button
+          type="button"
+          [class]="mesFiltro() === mesAtual ? 'admin-btn-navy py-1 px-3' : 'admin-btn-outline py-1 px-3'"
+          (click)="alternarAniversariantesMes()"
+        >
+          <i class="fa-solid fa-cake-candles"></i>
+          <span>Aniversariantes ({{ totalAniversariantesMes() }})</span>
+        </button>
       </div>
 
-      <small class="text-muted fw-semibold">
-        {{ irmaosFiltrados().length }} resultado(s) encontrado(s)
-      </small>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        @if (temFiltroAtivo()) {
+          <button type="button" class="admin-btn-outline py-1 px-3" (click)="limparFiltros()">
+            <i class="fa-solid fa-xmark"></i>
+            <span>Limpar</span>
+          </button>
+        }
+
+        <button
+          type="button"
+          class="admin-btn-outline py-1 px-3"
+          [disabled]="irmaosOrdenados().length === 0"
+          (click)="exportarExcel()"
+          title="Exportar membros filtrados para Excel"
+        >
+          <i class="fa-solid fa-file-excel text-success"></i>
+          <span>Exportar Excel</span>
+        </button>
+
+        <small class="text-muted fw-semibold ms-1">
+          {{ irmaosFiltrados().length }}
+          {{ irmaosFiltrados().length === 1 ? 'resultado encontrado' : 'resultados encontrados' }}
+        </small>
+      </div>
     </div>
   </div>
 
   <!-- Tabela -->
-  <div class="admin-card p-0 overflow-hidden">
+  <div class="admin-card p-0">
     @if (carregando()) {
       <div class="text-center py-5 text-muted">
         <i class="fa-solid fa-spinner fa-spin me-2"></i>
@@ -106,52 +129,56 @@
         Nenhum membro encontrado para os filtros selecionados.
       </div>
     } @else {
-      <div class="table-responsive">
+      <div class="table-responsive rounded-top-4 overflow-hidden">
         <table class="table table-hover align-middle mb-0">
           <thead class="table-light">
-            <tr class="small text-uppercase text-muted">
-              <th class="ps-4 py-3">
+            <tr class="text-uppercase font-poppins" style="font-size: 0.74rem; letter-spacing: 0.05em; color: #0e2032;">
+              <th class="ps-4 py-3 align-middle text-nowrap fw-bold" style="color: #0e2032;">
                 <button
                   type="button"
-                  class="btn btn-link p-0 border-0 text-decoration-none text-uppercase fw-bold small text-muted d-inline-flex align-items-center gap-2"
+                  class="btn btn-link p-0 border-0 text-decoration-none text-uppercase fw-bold text-nowrap d-inline-flex align-items-center gap-2"
+                  style="font-size: 0.74rem; letter-spacing: 0.05em; color: #0e2032;"
                   (click)="alternarOrdenacao('nome')"
                 >
                   <span>Nome</span>
                   <i [class]="iconeOrdenacao('nome')"></i>
                 </button>
               </th>
-              <th class="py-3">
+              <th class="py-3 align-middle text-nowrap fw-bold" style="color: #0e2032;">
                 <button
                   type="button"
-                  class="btn btn-link p-0 border-0 text-decoration-none text-uppercase fw-bold small text-muted d-inline-flex align-items-center gap-2"
+                  class="btn btn-link p-0 border-0 text-decoration-none text-uppercase fw-bold text-nowrap d-inline-flex align-items-center gap-2"
+                  style="font-size: 0.74rem; letter-spacing: 0.05em; color: #0e2032;"
                   (click)="alternarOrdenacao('telefone')"
                 >
                   <span>Telefone / WhatsApp</span>
                   <i [class]="iconeOrdenacao('telefone')"></i>
                 </button>
               </th>
-              <th class="py-3">
+              <th class="py-3 align-middle text-nowrap fw-bold" style="color: #0e2032;">
                 <button
                   type="button"
-                  class="btn btn-link p-0 border-0 text-decoration-none text-uppercase fw-bold small text-muted d-inline-flex align-items-center gap-2"
+                  class="btn btn-link p-0 border-0 text-decoration-none text-uppercase fw-bold text-nowrap d-inline-flex align-items-center gap-2"
+                  style="font-size: 0.74rem; letter-spacing: 0.05em; color: #0e2032;"
                   (click)="alternarOrdenacao('dataNascimento')"
                 >
                   <span>Nascimento</span>
                   <i [class]="iconeOrdenacao('dataNascimento')"></i>
                 </button>
               </th>
-              <th class="py-3">
+              <th class="py-3 align-middle text-nowrap fw-bold" style="color: #0e2032;">
                 <button
                   type="button"
-                  class="btn btn-link p-0 border-0 text-decoration-none text-uppercase fw-bold small text-muted d-inline-flex align-items-center gap-2"
+                  class="btn btn-link p-0 border-0 text-decoration-none text-uppercase fw-bold text-nowrap d-inline-flex align-items-center gap-2"
+                  style="font-size: 0.74rem; letter-spacing: 0.05em; color: #0e2032;"
                   (click)="alternarOrdenacao('ativo')"
                 >
                   <span>Status</span>
                   <i [class]="iconeOrdenacao('ativo')"></i>
                 </button>
               </th>
-              <th class="py-3">Ministérios</th>
-              <th class="pe-4 py-3 text-end">Ações</th>
+              <th class="py-3 align-middle text-nowrap fw-bold" style="color: #0e2032;">Ministérios</th>
+              <th class="pe-4 py-3 align-middle text-nowrap text-end fw-bold" style="color: #0e2032;">Ações</th>
             </tr>
           </thead>
           <tbody>
@@ -204,7 +231,7 @@
                   <span
                     class="badge rounded-pill"
                     [class.bg-success]="irmao.ativo"
-                    [class.bg-dark]="!irmao.ativo"
+                    [class.admin-badge-muted]="!irmao.ativo"
                   >
                     {{ irmao.ativo ? 'Ativo' : 'Inativo' }}
                   </span>
@@ -253,7 +280,7 @@
       </div>
 
       <!-- Paginação -->
-      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 px-4 py-3 border-top bg-light bg-opacity-50">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 px-4 py-3 border-top bg-light bg-opacity-50 rounded-bottom-4">
         <div class="d-flex flex-wrap align-items-center gap-3">
           <small class="text-muted">
             Exibindo <strong>{{ inicioExibicao() }}–{{ fimExibicao() }}</strong> de
@@ -264,6 +291,7 @@
             <app-select
               [opcoes]="opcoesService.tamanhosPagina()"
               [ngModel]="itensPorPagina()"
+              [abrirParaCima]="true"
               (ngModelChange)="atualizarTamanhoPagina($event)"
             />
           </div>
@@ -329,6 +357,7 @@
               formControlName="nome"
               placeholder="Ex.: Maria da Silva"
               maxlength="150"
+              [class.is-invalid]="form.controls.nome.touched && form.controls.nome.invalid"
             />
             @if (form.controls.nome.touched && form.controls.nome.invalid) {
               <small class="text-danger">Informe o nome completo.</small>
@@ -353,6 +382,7 @@
                   formControlName="telefone"
                   placeholder="(61) 9 9999-9999"
                   maxlength="30"
+                  [class.is-invalid]="form.controls.telefone.touched && form.controls.telefone.invalid"
                   (input)="aoDigitarTelefone($event)"
                 />
               </div>
@@ -368,6 +398,7 @@
                 type="date"
                 class="form-control admin-input"
                 formControlName="dataNascimento"
+                [class.is-invalid]="form.controls.dataNascimento.touched && form.controls.dataNascimento.invalid"
               />
               @if (form.controls.dataNascimento.touched && form.controls.dataNascimento.invalid) {
                 <small class="text-danger">Informe a data de nascimento.</small>

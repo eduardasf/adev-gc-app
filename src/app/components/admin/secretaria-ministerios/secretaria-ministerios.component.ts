@@ -18,6 +18,7 @@ export class SecretariaMinisteriosComponent implements OnInit {
 
   ministerioSelecionado = signal<MinisterioSecretariaDto | null>(null);
   termoBuscaModal = signal('');
+  filtroParticipacaoModal = signal<'todos' | 'participam' | 'nao-participam'>('todos');
   membrosSelecionados = signal<string[]>([]);
   gestoresSelecionados = signal<string[]>([]);
   salvando = signal(false);
@@ -39,12 +40,21 @@ export class SecretariaMinisteriosComponent implements OnInit {
 
   membrosFiltradosModal = computed(() => {
     const termo = this.termoBuscaModal().trim().toLowerCase();
-    const ativos = this.todosMembros().filter((m) => m.ativo);
-    if (!termo) {
-      return ativos;
+    const participacao = this.filtroParticipacaoModal();
+    const selecionados = new Set(this.membrosSelecionados());
+
+    let lista = this.todosMembros().filter((m) => m.ativo);
+    if (participacao === 'participam') {
+      lista = lista.filter((m) => selecionados.has(m.id));
+    } else if (participacao === 'nao-participam') {
+      lista = lista.filter((m) => !selecionados.has(m.id));
     }
 
-    return ativos.filter(
+    if (!termo) {
+      return lista;
+    }
+
+    return lista.filter(
       (m) => m.nome.toLowerCase().includes(termo) || m.telefone.toLowerCase().includes(termo)
     );
   });
@@ -82,6 +92,7 @@ export class SecretariaMinisteriosComponent implements OnInit {
   abrirModalEquipe(ministerio: MinisterioSecretariaDto): void {
     this.ministerioSelecionado.set(ministerio);
     this.termoBuscaModal.set('');
+    this.filtroParticipacaoModal.set('todos');
     this.membrosSelecionados.set(ministerio.membros.map((m) => m.irmaoId));
     this.gestoresSelecionados.set(ministerio.gestores.map((g) => g.irmaoId));
   }
@@ -89,6 +100,7 @@ export class SecretariaMinisteriosComponent implements OnInit {
   fecharModalEquipe(): void {
     this.ministerioSelecionado.set(null);
     this.termoBuscaModal.set('');
+    this.filtroParticipacaoModal.set('todos');
   }
 
   estaSelecionado(irmaoId: string): boolean {

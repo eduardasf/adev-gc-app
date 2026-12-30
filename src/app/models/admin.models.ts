@@ -85,6 +85,7 @@ export interface MinisterioDto {
   icone: string;
   encontros: string;
   lider: string;
+  liderIrmaoIds?: string[];
   descricao: string;
   ordem: number;
   ativo: boolean;
@@ -97,6 +98,7 @@ export interface SalvarMinisterioRequest {
   icone: string;
   encontros: string;
   lider: string;
+  liderIrmaoIds?: string[];
   descricao: string;
   ordem: number;
   ativo: boolean;

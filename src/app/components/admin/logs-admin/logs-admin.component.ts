@@ -1,5 +1,13 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LogAuditoriaDto } from '@models/admin.models';
 import { AdminService } from '@services/admin.service';
@@ -73,13 +81,22 @@ const ROTULOS_CAMPOS: Record<string, string> = {
   selector: 'app-logs-admin',
   imports: [DatePipe, FormsModule, AdevSelectComponent, AdminPageHeaderComponent],
   templateUrl: './logs-admin.component.html',
+  host: {
+    '(window:scroll)': 'verificarFimDaPagina()',
+  },
 })
 export class LogsAdminComponent implements OnInit {
   private adminService = inject(AdminService);
   opcoesService = inject(OpcoesService);
 
+  readonly tamanhoPagina = 5;
+
+  sentinelaFim = viewChild<ElementRef<HTMLElement>>('sentinelaFim');
+
   logs = signal<LogAuditoriaDto[]>([]);
   carregando = signal(true);
+  carregandoMais = signal(false);
+  temMais = signal(true);
   filtroEntidade = signal('');
   filtroAcao = signal('');
   logSelecionado = signal<LogAuditoriaDto | null>(null);
@@ -132,15 +149,62 @@ export class LogsAdminComponent implements OnInit {
 
   carregar(): void {
     this.carregando.set(true);
+    this.temMais.set(true);
+    this.logs.set([]);
+
     this.adminService
-      .listarLogsAuditoria(this.filtroEntidade(), this.filtroAcao(), 150)
+      .listarLogsAuditoria(this.filtroEntidade(), this.filtroAcao(), this.tamanhoPagina, 0)
       .subscribe({
         next: (lista) => {
           this.logs.set(lista);
+          this.temMais.set(lista.length === this.tamanhoPagina);
           this.carregando.set(false);
         },
-        error: () => this.carregando.set(false),
+        error: () => {
+          this.temMais.set(false);
+          this.carregando.set(false);
+        },
       });
+  }
+
+  carregarMais(): void {
+    if (this.carregando() || this.carregandoMais() || !this.temMais()) {
+      return;
+    }
+
+    this.carregandoMais.set(true);
+    const pular = this.logs().length;
+
+    this.adminService
+      .listarLogsAuditoria(this.filtroEntidade(), this.filtroAcao(), this.tamanhoPagina, pular)
+      .subscribe({
+        next: (lista) => {
+          if (lista.length > 0) {
+            this.logs.update((atual) => [...atual, ...lista]);
+          }
+          this.temMais.set(lista.length === this.tamanhoPagina);
+          this.carregandoMais.set(false);
+        },
+        error: () => {
+          this.carregandoMais.set(false);
+        },
+      });
+  }
+
+  verificarFimDaPagina(): void {
+    if (this.carregando() || this.carregandoMais() || !this.temMais()) {
+      return;
+    }
+
+    const el = this.sentinelaFim()?.nativeElement;
+    if (!el || typeof window === 'undefined') {
+      return;
+    }
+
+    const rect = el.getBoundingClientRect();
+    if (rect.top <= window.innerHeight + 80) {
+      this.carregarMais();
+    }
   }
 
   aoMudarEntidade(valor: string | null): void {
@@ -161,11 +225,13 @@ export class LogsAdminComponent implements OnInit {
       case 'Excluir':
       case 'Desativar':
         return 'bg-danger';
+      case 'Login':
+        return 'admin-badge-sky';
       case 'Atualizar':
       case 'AlterarSenha':
-        return 'bg-warning text-dark';
+        return 'admin-badge-yellow';
       default:
-        return 'bg-secondary';
+        return 'admin-badge-yellow';
     }
   }
 

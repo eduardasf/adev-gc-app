@@ -64,25 +64,45 @@
         <form [formGroup]="form" (ngSubmit)="salvar()" class="d-flex flex-column gap-3">
           <div>
             <label class="admin-form-label">Nome</label>
-            <input type="text" class="form-control admin-input" formControlName="nome" />
+            <input type="text" class="form-control admin-input" formControlName="nome" maxlength="150"
+              [class.is-invalid]="form.controls.nome.touched && form.controls.nome.invalid" />
+            @if (form.controls.nome.touched && form.controls.nome.invalid) {
+              <small class="text-danger">Informe o nome.</small>
+            }
           </div>
           <div class="row g-3">
             <div class="col-12 col-sm-6">
               <label class="admin-form-label">Cargo</label>
-              <input type="text" class="form-control admin-input" formControlName="cargo" />
+              <input type="text" class="form-control admin-input" formControlName="cargo" maxlength="150"
+                [class.is-invalid]="form.controls.cargo.touched && form.controls.cargo.invalid" />
+              @if (form.controls.cargo.touched && form.controls.cargo.invalid) {
+                <small class="text-danger">Informe o cargo.</small>
+              }
             </div>
             <div class="col-12 col-sm-6">
               <label class="admin-form-label">Departamento</label>
-              <input type="text" class="form-control admin-input" formControlName="departamento" />
+              <input type="text" class="form-control admin-input" formControlName="departamento" maxlength="150"
+                [class.is-invalid]="form.controls.departamento.touched && form.controls.departamento.invalid" />
+              @if (form.controls.departamento.touched && form.controls.departamento.invalid) {
+                <small class="text-danger">Informe o departamento.</small>
+              }
             </div>
           </div>
           <div>
             <label class="admin-form-label">URL / Caminho da Foto</label>
-            <input type="text" class="form-control admin-input" formControlName="fotoUrl" />
+            <input type="text" class="form-control admin-input" formControlName="fotoUrl" maxlength="500"
+              [class.is-invalid]="form.controls.fotoUrl.touched && form.controls.fotoUrl.invalid" />
+            @if (form.controls.fotoUrl.touched && form.controls.fotoUrl.invalid) {
+              <small class="text-danger">Informe o caminho ou URL da foto.</small>
+            }
           </div>
           <div>
             <label class="admin-form-label">Descrição</label>
-            <textarea rows="3" class="form-control admin-textarea" formControlName="descricao"></textarea>
+            <textarea rows="3" class="form-control admin-textarea" formControlName="descricao"
+              [class.is-invalid]="form.controls.descricao.touched && form.controls.descricao.invalid"></textarea>
+            @if (form.controls.descricao.touched && form.controls.descricao.invalid) {
+              <small class="text-danger">Informe a descrição.</small>
+            }
           </div>
           <div class="row g-3 align-items-center">
             <div class="col-6">

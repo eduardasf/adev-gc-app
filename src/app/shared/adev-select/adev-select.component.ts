@@ -42,7 +42,7 @@ import { OpcaoSelect } from '@models/admin.models';
       </button>
 
       @if (aberto()) {
-        <div class="adev-select-menu" role="listbox">
+        <div class="adev-select-menu" [class.drop-up]="abrirParaCima()" role="listbox">
           @for (op of opcoes(); track op.valor) {
             <button
               type="button"
@@ -106,6 +106,11 @@ import { OpcaoSelect } from '@models/admin.models';
         max-height: 360px;
         overflow-y: auto;
         animation: adevDropdownIn 0.16s ease-out;
+
+        &.drop-up {
+          top: auto;
+          bottom: calc(100% + 6px);
+        }
       }
 
       .adev-select-option {
@@ -153,6 +158,7 @@ export class AdevSelectComponent<T = unknown> implements ControlValueAccessor {
   opcoes = input<OpcaoSelect<T>[]>([]);
   placeholder = input<string>('Selecione...');
   exibirIcone = input<boolean>(false);
+  abrirParaCima = input<boolean>(false);
 
   aberto = signal(false);
   valorAtual = signal<T | null>(null);

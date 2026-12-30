@@ -36,36 +36,59 @@
         <div class="row g-3">
           <div class="col-md-6">
             <label for="pix-chave" class="admin-form-label">Chave Pix</label>
-            <input id="pix-chave" type="text" class="form-control admin-input" formControlName="pixChave" maxlength="200" />
+            <input id="pix-chave" type="text" class="form-control admin-input" formControlName="pixChave" maxlength="200"
+              [class.is-invalid]="form.controls.pixChave.touched && form.controls.pixChave.invalid" />
+            @if (form.controls.pixChave.touched && form.controls.pixChave.invalid) {
+              <small class="text-danger">Informe a chave Pix.</small>
+            }
           </div>
           <div class="col-md-6">
             <label class="admin-form-label">Tipo da Chave</label>
             <app-select formControlName="pixTipoChave" [opcoes]="opcoesService.tiposChavePix()" />
+            @if (form.controls.pixTipoChave.touched && form.controls.pixTipoChave.invalid) {
+              <small class="text-danger">Selecione o tipo da chave.</small>
+            }
           </div>
           <div class="col-md-4">
             <label for="pix-banco" class="admin-form-label">Banco</label>
-            <input id="pix-banco" type="text" class="form-control admin-input" formControlName="pixBanco" maxlength="100" />
+            <input id="pix-banco" type="text" class="form-control admin-input" formControlName="pixBanco" maxlength="100"
+              [class.is-invalid]="form.controls.pixBanco.touched && form.controls.pixBanco.invalid" />
+            @if (form.controls.pixBanco.touched && form.controls.pixBanco.invalid) {
+              <small class="text-danger">Informe o banco.</small>
+            }
           </div>
           <div class="col-md-4">
             <label for="pix-agencia" class="admin-form-label">Agência</label>
-            <input id="pix-agencia" type="text" class="form-control admin-input" formControlName="pixAgencia" maxlength="30" />
+            <input id="pix-agencia" type="text" class="form-control admin-input" formControlName="pixAgencia" maxlength="30"
+              [class.is-invalid]="form.controls.pixAgencia.touched && form.controls.pixAgencia.invalid" />
+            @if (form.controls.pixAgencia.touched && form.controls.pixAgencia.invalid) {
+              <small class="text-danger">Informe a agência.</small>
+            }
           </div>
           <div class="col-md-4">
             <label for="pix-conta" class="admin-form-label">Conta</label>
-            <input id="pix-conta" type="text" class="form-control admin-input" formControlName="pixConta" maxlength="30" />
+            <input id="pix-conta" type="text" class="form-control admin-input" formControlName="pixConta" maxlength="30"
+              [class.is-invalid]="form.controls.pixConta.touched && form.controls.pixConta.invalid" />
+            @if (form.controls.pixConta.touched && form.controls.pixConta.invalid) {
+              <small class="text-danger">Informe a conta.</small>
+            }
           </div>
           <div class="col-12">
             <label for="pix-titular" class="admin-form-label">Titular da Conta</label>
-            <input id="pix-titular" type="text" class="form-control admin-input" formControlName="pixTitular" maxlength="200" />
+            <input id="pix-titular" type="text" class="form-control admin-input" formControlName="pixTitular" maxlength="200"
+              [class.is-invalid]="form.controls.pixTitular.touched && form.controls.pixTitular.invalid" />
+            @if (form.controls.pixTitular.touched && form.controls.pixTitular.invalid) {
+              <small class="text-danger">Informe o titular da conta.</small>
+            }
           </div>
         </div>
-      </div>
 
-      <div class="d-flex justify-content-end">
-        <button type="submit" class="btn-yellow-solid" [disabled]="salvando()">
-          <i class="fa-solid fa-lock"></i>
-          <span>SALVAR DADOS DO PIX</span>
-        </button>
+        <div class="d-flex justify-content-end mt-4">
+          <button type="submit" class="btn-yellow-solid" [disabled]="salvando()">
+            <i class="fa-solid fa-lock"></i>
+            <span>SALVAR DADOS DO PIX</span>
+          </button>
+        </div>
       </div>
     </form>
   }

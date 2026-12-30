@@ -26,7 +26,7 @@
             <div class="flex-grow-1 min-w-0 overflow-hidden">
               <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                 <strong class="font-poppins">{{ rede.nome }}</strong>
-                <span class="badge rounded-pill" [class.bg-success]="rede.ativo" [class.bg-secondary]="!rede.ativo">
+                <span class="badge rounded-pill" [class.bg-success]="rede.ativo" [class.admin-badge-muted]="!rede.ativo">
                   {{ rede.ativo ? 'Ativa' : 'Inativa' }}
                 </span>
               </div>
@@ -69,11 +69,19 @@
         <form [formGroup]="form" (ngSubmit)="salvar()" class="d-flex flex-column gap-3">
           <div>
             <label class="admin-form-label">Nome</label>
-            <input type="text" class="form-control admin-input" formControlName="nome" placeholder="Ex: Facebook" />
+            <input type="text" class="form-control admin-input" formControlName="nome" placeholder="Ex: Facebook"
+              maxlength="80" [class.is-invalid]="form.controls.nome.touched && form.controls.nome.invalid" />
+            @if (form.controls.nome.touched && form.controls.nome.invalid) {
+              <small class="text-danger">Informe o nome da rede social.</small>
+            }
           </div>
           <div>
             <label class="admin-form-label">URL</label>
-            <input type="url" class="form-control admin-input" formControlName="url" placeholder="https://..." />
+            <input type="url" class="form-control admin-input" formControlName="url" placeholder="https://..."
+              maxlength="500" [class.is-invalid]="form.controls.url.touched && form.controls.url.invalid" />
+            @if (form.controls.url.touched && form.controls.url.invalid) {
+              <small class="text-danger">Informe uma URL válida.</small>
+            }
           </div>
           <div>
             <label class="admin-form-label">Ícone</label>

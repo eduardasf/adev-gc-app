@@ -37,8 +37,7 @@ export class MinisteriosAdminComponent implements OnInit {
     categoria: [1 as CategoriaMinisterio, [Validators.required]],
     categoriaBadge: ['', [Validators.required]],
     icone: ['fa-solid fa-hands-praying', [Validators.required]],
-    encontros: ['', [Validators.required]],
-    lider: ['', [Validators.required]],
+    encontros: ['', [Validators.maxLength(200)]],
     descricao: ['', [Validators.required]],
     ordem: [1],
     ativo: [true],
@@ -62,7 +61,6 @@ export class MinisteriosAdminComponent implements OnInit {
       categoriaBadge: '',
       icone: 'fa-solid fa-hands-praying',
       encontros: '',
-      lider: '',
       descricao: '',
       ordem: 1,
       ativo: true,
@@ -72,7 +70,16 @@ export class MinisteriosAdminComponent implements OnInit {
 
   editar(m: MinisterioDto): void {
     this.editandoId.set(m.id);
-    this.form.patchValue(m);
+    this.form.patchValue({
+      nome: m.nome,
+      categoria: m.categoria,
+      categoriaBadge: m.categoriaBadge,
+      icone: m.icone,
+      encontros: m.encontros,
+      descricao: m.descricao,
+      ordem: m.ordem,
+      ativo: m.ativo,
+    });
     this.modalAberto.set(true);
   }
 
@@ -89,7 +96,20 @@ export class MinisteriosAdminComponent implements OnInit {
 
     this.salvando.set(true);
     const raw = this.form.getRawValue();
-    const payload = { ...raw, categoria: Number(raw.categoria) as CategoriaMinisterio };
+    const atual = this.editandoId()
+      ? this.ministerios().find((m) => m.id === this.editandoId())
+      : undefined;
+    const payload = {
+      nome: raw.nome,
+      categoria: Number(raw.categoria) as CategoriaMinisterio,
+      categoriaBadge: raw.categoriaBadge,
+      icone: raw.icone,
+      encontros: raw.encontros,
+      lider: atual?.lider ?? '',
+      descricao: raw.descricao,
+      ordem: raw.ordem,
+      ativo: raw.ativo,
+    };
 
     const req$ = this.editandoId()
       ? this.adminService.atualizarMinisterio(this.editandoId()!, payload)

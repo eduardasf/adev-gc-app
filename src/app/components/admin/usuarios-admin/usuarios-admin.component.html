@@ -30,13 +30,17 @@
                   <small class="text-muted">{{ u.email }}</small>
                 </div>
               </div>
-              <span class="badge rounded-pill" [class.bg-success]="u.ativo" [class.bg-danger]="!u.ativo">
+              <span class="badge rounded-pill" [class.bg-success]="u.ativo" [class.admin-badge-muted]="!u.ativo">
                 {{ u.ativo ? 'Ativo' : 'Inativo' }}
               </span>
             </div>
 
             <div class="d-flex flex-wrap gap-1 mt-2">
-              <span class="badge rounded-pill" [style.background-color]="u.perfil === 'Administrador' ? '#0e2032' : '#f9a728'" [style.color]="u.perfil === 'Administrador' ? '#fff' : '#0e2032'">
+              <span
+                class="badge rounded-pill"
+                [class.admin-badge-navy]="u.perfil === 'Administrador'"
+                [class.admin-badge-yellow]="u.perfil !== 'Administrador'"
+              >
                 {{ u.perfil }}
               </span>
               @if (u.perfil === 'Editor') {
@@ -85,16 +89,28 @@
         <form [formGroup]="form" (ngSubmit)="salvar()" class="d-flex flex-column gap-3">
           <div>
             <label class="admin-form-label">Nome</label>
-            <input type="text" class="form-control admin-input" formControlName="nome" />
+            <input type="text" class="form-control admin-input" formControlName="nome" maxlength="150"
+              [class.is-invalid]="form.controls.nome.touched && form.controls.nome.invalid" />
+            @if (form.controls.nome.touched && form.controls.nome.invalid) {
+              <small class="text-danger">Informe o nome completo.</small>
+            }
           </div>
           <div>
             <label class="admin-form-label">E-mail</label>
-            <input type="email" class="form-control admin-input" formControlName="email" />
+            <input type="email" class="form-control admin-input" formControlName="email" maxlength="200"
+              [class.is-invalid]="form.controls.email.touched && form.controls.email.invalid" />
+            @if (form.controls.email.touched && form.controls.email.invalid) {
+              <small class="text-danger">Informe um e-mail válido.</small>
+            }
           </div>
           @if (!editandoId()) {
             <div>
               <label class="admin-form-label">Senha Inicial</label>
-              <input type="password" class="form-control admin-input" formControlName="senha" placeholder="Mínimo 6 caracteres" />
+              <input type="password" class="form-control admin-input" formControlName="senha" placeholder="Mínimo 6 caracteres"
+                [class.is-invalid]="form.controls.senha.touched && form.controls.senha.invalid" />
+              @if (form.controls.senha.touched && form.controls.senha.invalid) {
+                <small class="text-danger">Informe uma senha com no mínimo 6 caracteres.</small>
+              }
             </div>
           }
           <div>

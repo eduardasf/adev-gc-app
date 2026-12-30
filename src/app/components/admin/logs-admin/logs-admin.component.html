@@ -78,6 +78,26 @@
           Nenhum registro de auditoria encontrado para os filtros selecionados.
         </div>
       }
+
+      @if (logs().length > 0) {
+        <div #sentinelaFim class="py-3 text-center">
+          @if (carregandoMais()) {
+            <div class="d-inline-flex align-items-center gap-2 text-muted small">
+              <div class="spinner-border spinner-border-sm text-warning" role="status"></div>
+              <span>Carregando próximos 5 registros...</span>
+            </div>
+          } @else if (temMais()) {
+            <div class="d-flex flex-column align-items-center gap-2">
+              <small class="text-muted">Exibindo {{ logs().length }} registros &bull; role para carregar os próximos 5</small>
+              <button type="button" class="admin-btn-outline py-1 px-3" (click)="carregarMais()">
+                Carregar mais 5
+              </button>
+            </div>
+          } @else {
+            <small class="text-muted">Todos os {{ logs().length }} registros carregados.</small>
+          }
+        </div>
+      }
     </div>
   }
 </div>

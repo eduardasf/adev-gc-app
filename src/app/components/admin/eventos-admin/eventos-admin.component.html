@@ -39,16 +39,19 @@
         <div>
           <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
             <div class="d-flex flex-wrap gap-1">
-              <span class="badge rounded-pill" [style.background-color]="ev.tipo === 1 ? '#0e2032' : '#f9a728'"
-                [style.color]="ev.tipo === 1 ? '#fff' : '#0e2032'">
+              <span
+                class="badge rounded-pill"
+                [class.admin-badge-navy]="ev.tipo === 1"
+                [class.admin-badge-yellow]="ev.tipo !== 1"
+              >
                 {{ ev.tipo === 1 ? 'Programação Recorrente' : 'Evento Pontual' }}
+              </span>
+              <span class="badge rounded-pill" [class.bg-success]="ev.ativo" [class.admin-badge-muted]="!ev.ativo">
+                {{ ev.ativo ? 'Ativo' : 'Inativo' }}
               </span>
               @if (ev.exibirNoFooter) {
               <span class="badge rounded-pill bg-light text-dark border">Rodapé</span>
               }
-              <span class="badge rounded-pill" [class.bg-success]="ev.ativo" [class.bg-secondary]="!ev.ativo">
-                {{ ev.ativo ? 'Ativo' : 'Inativo' }}
-              </span>
               <span class="badge rounded-pill bg-light text-dark border" title="Ordem de exibição">
                 Ordem: {{ ev.ordem }}
               </span>
@@ -112,18 +115,30 @@
         <div>
           <label class="admin-form-label">Título</label>
           <input type="text" class="form-control admin-input" formControlName="titulo"
-            placeholder="Ex: Culto de Ensino" />
+            placeholder="Ex: Culto de Ensino" maxlength="200"
+            [class.is-invalid]="form.controls.titulo.touched && form.controls.titulo.invalid" />
+          @if (form.controls.titulo.touched && form.controls.titulo.invalid) {
+            <small class="text-danger">Informe o título.</small>
+          }
         </div>
 
         <div class="row g-3">
           <div class="col-12 col-sm-6">
             <label class="admin-form-label">Horário</label>
-            <input type="text" class="form-control admin-input" formControlName="horario" placeholder="Ex: 19:30H" />
+            <input type="text" class="form-control admin-input" formControlName="horario" placeholder="Ex: 19:30H"
+              maxlength="50" [class.is-invalid]="form.controls.horario.touched && form.controls.horario.invalid" />
+            @if (form.controls.horario.touched && form.controls.horario.invalid) {
+              <small class="text-danger">Informe o horário.</small>
+            }
           </div>
           <div class="col-12 col-sm-6">
             <label class="admin-form-label">Frequência / Data</label>
             <input type="text" class="form-control admin-input" formControlName="frequencia"
-              placeholder="Ex: Terça-feira" />
+              placeholder="Ex: Terça-feira" maxlength="120"
+              [class.is-invalid]="form.controls.frequencia.touched && form.controls.frequencia.invalid" />
+            @if (form.controls.frequencia.touched && form.controls.frequencia.invalid) {
+              <small class="text-danger">Informe a frequência ou data.</small>
+            }
           </div>
         </div>
 
@@ -162,7 +177,11 @@
 
         <div>
           <label class="admin-form-label">Descrição</label>
-          <textarea rows="3" class="form-control admin-textarea" formControlName="descricao"></textarea>
+          <textarea rows="3" class="form-control admin-textarea" formControlName="descricao"
+            [class.is-invalid]="form.controls.descricao.touched && form.controls.descricao.invalid"></textarea>
+          @if (form.controls.descricao.touched && form.controls.descricao.invalid) {
+            <small class="text-danger">Informe a descrição.</small>
+          }
         </div>
 
         <div class="row g-3 align-items-center">

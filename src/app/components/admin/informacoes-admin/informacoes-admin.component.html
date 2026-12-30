@@ -29,7 +29,7 @@
       </div>
 
       @if (temRascunhoContatos()) {
-      <span class="badge rounded-pill bg-dark text-white px-3 py-2">
+      <span class="badge rounded-pill admin-badge-navy px-3 py-2">
         <i class="fa-solid fa-file-pen me-1"></i>Rascunho não publicado
       </span>
       }
@@ -38,15 +38,27 @@
     <div class="row g-3">
       <div class="col-md-6">
         <label class="admin-form-label">Nome da Localização</label>
-        <input type="text" class="form-control admin-input" formControlName="localizacaoNome" maxlength="200" />
+        <input type="text" class="form-control admin-input" formControlName="localizacaoNome" maxlength="200"
+          [class.is-invalid]="contatosForm.controls.localizacaoNome.touched && contatosForm.controls.localizacaoNome.invalid" />
+        @if (contatosForm.controls.localizacaoNome.touched && contatosForm.controls.localizacaoNome.invalid) {
+          <small class="text-danger">Informe o nome da localização.</small>
+        }
       </div>
       <div class="col-md-6">
         <label class="admin-form-label">Cidade / Região</label>
-        <input type="text" class="form-control admin-input" formControlName="localizacaoCidade" maxlength="150" />
+        <input type="text" class="form-control admin-input" formControlName="localizacaoCidade" maxlength="150"
+          [class.is-invalid]="contatosForm.controls.localizacaoCidade.touched && contatosForm.controls.localizacaoCidade.invalid" />
+        @if (contatosForm.controls.localizacaoCidade.touched && contatosForm.controls.localizacaoCidade.invalid) {
+          <small class="text-danger">Informe a cidade ou região.</small>
+        }
       </div>
       <div class="col-12 col-xl-4">
         <label class="admin-form-label">Link do Google Maps</label>
-        <input type="url" class="form-control admin-input" formControlName="mapsUrl" maxlength="500" />
+        <input type="url" class="form-control admin-input" formControlName="mapsUrl" maxlength="500"
+          [class.is-invalid]="contatosForm.controls.mapsUrl.touched && contatosForm.controls.mapsUrl.invalid" />
+        @if (contatosForm.controls.mapsUrl.touched && contatosForm.controls.mapsUrl.invalid) {
+          <small class="text-danger">Informe o link do Google Maps.</small>
+        }
       </div>
       <div class="col-12 col-md-6 col-xl-4">
         <label class="admin-form-label">WhatsApp</label>
@@ -55,8 +67,12 @@
             style="border-radius: 12px 0 0 12px; border: 1.5px solid rgba(14, 32, 50, 0.12); border-right: 0;">+55</span>
           <input type="text" class="form-control admin-input" style="border-radius: 0 12px 12px 0 !important;"
             formControlName="whatsapp" placeholder="(61) 9 9999-9999" maxlength="25"
+            [class.is-invalid]="contatosForm.controls.whatsapp.touched && contatosForm.controls.whatsapp.invalid"
             (input)="aplicarMascara('whatsapp', $event)" />
         </div>
+        @if (contatosForm.controls.whatsapp.touched && contatosForm.controls.whatsapp.invalid) {
+          <small class="text-danger">Informe o WhatsApp.</small>
+        }
       </div>
       <div class="col-12 col-md-6 col-xl-4">
         <label class="admin-form-label">Telefone Fixo</label>
@@ -65,12 +81,20 @@
             style="border-radius: 12px 0 0 12px; border: 1.5px solid rgba(14, 32, 50, 0.12); border-right: 0;">+55</span>
           <input type="text" class="form-control admin-input" style="border-radius: 0 12px 12px 0 !important;"
             formControlName="telefoneFixo" placeholder="(61) 3333-3333" maxlength="25"
+            [class.is-invalid]="contatosForm.controls.telefoneFixo.touched && contatosForm.controls.telefoneFixo.invalid"
             (input)="aplicarMascara('telefoneFixo', $event)" />
         </div>
+        @if (contatosForm.controls.telefoneFixo.touched && contatosForm.controls.telefoneFixo.invalid) {
+          <small class="text-danger">Informe o telefone fixo.</small>
+        }
       </div>
       <div class="col-12">
         <label class="admin-form-label">Mensagem Padrão de Oração</label>
-        <input type="text" class="form-control admin-input" formControlName="whatsappMensagemOracao" maxlength="500" />
+        <input type="text" class="form-control admin-input" formControlName="whatsappMensagemOracao" maxlength="500"
+          [class.is-invalid]="contatosForm.controls.whatsappMensagemOracao.touched && contatosForm.controls.whatsappMensagemOracao.invalid" />
+        @if (contatosForm.controls.whatsappMensagemOracao.touched && contatosForm.controls.whatsappMensagemOracao.invalid) {
+          <small class="text-danger">Informe a mensagem padrão de oração.</small>
+        }
       </div>
     </div>
 
@@ -117,7 +141,7 @@
       </div>
 
       @if (temRascunhoSobre()) {
-      <span class="badge rounded-pill bg-dark text-white px-3 py-2">
+      <span class="badge rounded-pill admin-badge-navy px-3 py-2">
         <i class="fa-solid fa-file-pen me-1"></i>Rascunho não publicado
       </span>
       }
@@ -126,15 +150,27 @@
     <div class="row g-3">
       <div class="col-12">
         <label class="admin-form-label">Título Principal</label>
-        <input type="text" class="form-control admin-input" formControlName="sobreTitulo" maxlength="250" />
+        <input type="text" class="form-control admin-input" formControlName="sobreTitulo" maxlength="250"
+          [class.is-invalid]="sobreForm.controls.sobreTitulo.touched && sobreForm.controls.sobreTitulo.invalid" />
+        @if (sobreForm.controls.sobreTitulo.touched && sobreForm.controls.sobreTitulo.invalid) {
+          <small class="text-danger">Informe o título principal.</small>
+        }
       </div>
       <div class="col-12">
         <label class="admin-form-label">Subtítulo</label>
-        <input type="text" class="form-control admin-input" formControlName="sobreSubtitulo" maxlength="400" />
+        <input type="text" class="form-control admin-input" formControlName="sobreSubtitulo" maxlength="400"
+          [class.is-invalid]="sobreForm.controls.sobreSubtitulo.touched && sobreForm.controls.sobreSubtitulo.invalid" />
+        @if (sobreForm.controls.sobreSubtitulo.touched && sobreForm.controls.sobreSubtitulo.invalid) {
+          <small class="text-danger">Informe o subtítulo.</small>
+        }
       </div>
       <div class="col-12">
         <label class="admin-form-label">Título da História</label>
-        <input type="text" class="form-control admin-input" formControlName="sobreHistoriaTitulo" maxlength="250" />
+        <input type="text" class="form-control admin-input" formControlName="sobreHistoriaTitulo" maxlength="250"
+          [class.is-invalid]="sobreForm.controls.sobreHistoriaTitulo.touched && sobreForm.controls.sobreHistoriaTitulo.invalid" />
+        @if (sobreForm.controls.sobreHistoriaTitulo.touched && sobreForm.controls.sobreHistoriaTitulo.invalid) {
+          <small class="text-danger">Informe o título da história.</small>
+        }
       </div>
       <div class="col-12">
         <div class="d-flex justify-content-between align-items-center">
@@ -142,7 +178,11 @@
           <small class="text-muted">{{ sobreForm.controls.sobreConteudo.value.length }}/4000</small>
         </div>
         <textarea rows="15" class="form-control admin-textarea" formControlName="sobreConteudo"
-          maxlength="4000"></textarea>
+          maxlength="4000"
+          [class.is-invalid]="sobreForm.controls.sobreConteudo.touched && sobreForm.controls.sobreConteudo.invalid"></textarea>
+        @if (sobreForm.controls.sobreConteudo.touched && sobreForm.controls.sobreConteudo.invalid) {
+          <small class="text-danger">Informe o conteúdo da seção Sobre.</small>
+        }
       </div>
     </div>
 
